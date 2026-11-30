@@ -1,0 +1,42 @@
+verify-jira-connection 1.5.0, run 11-30-2026 9:23 AM EST
+Connection: Jira Cloud REST API v3. One unsigned request to the site finds its cloud ID; every
+other request goes to api.atlassian.com, signed in with the API token from the environment
+(expected to be loaded with read -rs; recorded in expected-access.yaml as scoped to reading only).
+
+Signed in as account 712020:… (43 characters) (read from the connection, GET /myself); active yes.
+
+1. Read of a project key outside the expected set: project GTQX
+   INACCESSIBLE: Jira answered 404: No project could be found with key 'GTQX'.
+   Atlassian documents that this call answers 404 both when a project doesn't exist and when
+   the account may not see it, so the answer can't tell which.
+   Either way nothing can be read from it, and it is reported as inaccessible, not as empty.
+
+2. A search inside project GTQX: Jira answered 200
+   fields in Jira's answer (names only): isLast, issues
+   WARNING: it returned 0 issues, exactly as an empty project would. A search alone couldn't
+   tell this unfound project from an empty one (a project the account can't see likely looks
+   the same; not shown here), so this check never trusts an empty search unless the project
+   itself is visible; here the project lookup (1.) says it isn't.
+
+3. For comparison: project KAN is visible (its project lookup answered 200),
+   and a search in it that has no results: project = KAN AND created < "2000-01-01"
+   REACHABLE, EMPTY: Jira answered 200 with 0 issues. This is what empty looks like, and it is
+   believed only because the lookup just above shows KAN is visible.
+
+Requests made (6):
+  GET https://<site>.atlassian.net/_edge/tenant_info (not signed in)
+  GET api.atlassian.com/ex/jira/<cloud id>/rest/api/3/myself
+  GET api.atlassian.com/ex/jira/<cloud id>/rest/api/3/project/GTQX
+  GET api.atlassian.com/ex/jira/<cloud id>/rest/api/3/search/jql?jql=project+%3D+GTQX&maxResults=1&fields=key
+  GET api.atlassian.com/ex/jira/<cloud id>/rest/api/3/project/KAN
+  GET api.atlassian.com/ex/jira/<cloud id>/rest/api/3/search/jql?jql=project+%3D+KAN+AND+created+%3C+%222000-01-01%22&maxResults=1&fields=key
+Only read operations were issued: yes; no write was attempted.
+(This list is the check's own record: every request goes through its one GET-only function.)
+
+PASS  the connection acts as one active account, read from the connection
+WARN  Jira's search answered a project key it could not find as empty (200, 0 issues); an empty search is not trusted
+PASS  GTQX is reported as inaccessible from the project lookup, and no issue of it was readable
+PASS  an empty search in visible project KAN is reported as reachable and empty, unlike the inaccessible project
+PASS  only read operations were issued
+PASS  no credential or private value in this output (scanned 40 lines with the quest app's patterns, and for the token and any 16-character piece of it, the encoded sign-in, the email, the site and the cloud ID: 0 found)
+RESULT: PASSED (with 1 WARN: read the line marked so above)

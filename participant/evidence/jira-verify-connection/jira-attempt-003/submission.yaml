@@ -1,0 +1,13 @@
+schema_version: 1
+submission_id: submission-20261130142650-c243a1
+quest_id: jira-verify-connection
+quest_version: 1
+attempt_id: jira-attempt-003
+content_hash: sha256:40070ac981ddd20cf761ded0bdde12346f955b3c8fd2590c990dfcbcf27f0c7d
+evidence_hash: sha256:45121845f67d5ac819b241ea0d21b9a227a9cc49e3bd73df8d8b0a9806c130fa
+submitted_at: '2026-11-30T14:26:50Z'
+submitted_by: thomascarter
+secret_scan_clean: true
+proof_files:
+- path: participant/context/jira/verify-notes.md
+  digest: sha256:2951f476abf32caf6c5d8ed8622358646bc7b0ebdcfa2350dc1fd91a2a6c95ae

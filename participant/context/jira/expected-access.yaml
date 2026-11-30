@@ -1,0 +1,39 @@
+# What the Jira sandbox connection is meant to reach, and nothing more.
+# Read by participant/tools/verify-jira-connection.py. It reports as a FAIL: an inactive or
+# mismatched account, an incomplete project list, a missing or extra project, a visible
+# should_not_see project, a failed sample read, permissions it couldn't read, or a missing
+# should_have permission. A should_not_have permission the account holds is FLAGged (shown, counted
+# in the result line, not failed), because Jira reports the account's permissions, not the token's.
+# The site, the sign-in email and the token are never written here: they are loaded into the
+# terminal (GTQ_JIRA_SITE, GTQ_JIRA_EMAIL, GTQ_JIRA_TOKEN) for each run.
+
+# Projects the connection must see, by key (the run prints each project's ID beside its key, since
+# an admin can rename a key; the ID stays the same). Any other visible project is reported too.
+visible_projects:
+  - KAN
+
+# A project key this connection must not reach (the "denied" check).
+should_not_see: GTQX
+
+# One issue read to prove reading works (the read changes nothing).
+sample_issue: KAN-4
+
+# Project permissions, as Jira reports them for the signed-in account in the visible project.
+should_have:
+  - BROWSE_PROJECTS
+should_not_have:
+  - CREATE_ISSUES
+  - EDIT_ISSUES
+  - DELETE_ISSUES
+  - TRANSITION_ISSUES
+  - ASSIGN_ISSUES
+  - ADD_COMMENTS
+  - CREATE_ATTACHMENTS
+  - LINK_ISSUES
+  - ADMINISTER_PROJECTS
+
+# The token was created with only these scopes (Atlassian doesn't report a token's scopes back,
+# so this is recorded, not checked).
+token_scopes:
+  - read:jira-work
+  - read:jira-user

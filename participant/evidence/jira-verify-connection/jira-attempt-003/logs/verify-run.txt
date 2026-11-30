@@ -1,0 +1,53 @@
+verify-jira-connection 1.5.0, run 11-30-2026 9:23 AM EST
+Connection: Jira Cloud REST API v3. One unsigned request to the site finds its cloud ID; every
+other request goes to api.atlassian.com, signed in with the API token from the environment
+(expected to be loaded with read -rs; recorded in expected-access.yaml as scoped to reading only).
+
+1. Identity, read from the connection (GET /myself), not typed in:
+   account ID 712020:… (43 characters); account type atlassian; active yes
+   display name: present, not shown (a personal name)
+   the account's email matches the email used to sign in
+
+2. Projects this connection can see (1; Jira's total 1; 1 page(s)), by key, with the project ID that stays the same if a key is renamed:
+   KAN (ID 10001)
+
+3. Safe read: issue KAN-4 answered 200
+   key KAN-4; project KAN; type Story; status To Do
+   summary: 28 characters (third-party text, not printed)
+
+4. Permissions Jira reports for this ACCOUNT in KAN (GET /mypermissions):
+   BROWSE_PROJECTS      yes   (needed)
+   CREATE_ISSUES        yes   (should not have)   FLAG
+   EDIT_ISSUES          yes   (should not have)   FLAG
+   DELETE_ISSUES        yes   (should not have)   FLAG
+   TRANSITION_ISSUES    yes   (should not have)   FLAG
+   ASSIGN_ISSUES        yes   (should not have)   FLAG
+   ADD_COMMENTS         yes   (should not have)   FLAG
+   CREATE_ATTACHMENTS   yes   (should not have)   FLAG
+   LINK_ISSUES          yes   (should not have)   FLAG
+   ADMINISTER_PROJECTS  yes   (should not have)   FLAG
+   Jira reports what the ACCOUNT may do, not what this token may do. expected-access.yaml
+   records the token as created with only read:jira-work, read:jira-user; Atlassian doesn't report a token's scopes
+   back, and no write is tried, so the token's refusal of a write is not shown here.
+
+Requests made (5):
+  GET https://<site>.atlassian.net/_edge/tenant_info (not signed in)
+  GET api.atlassian.com/ex/jira/<cloud id>/rest/api/3/myself
+  GET api.atlassian.com/ex/jira/<cloud id>/rest/api/3/project/search?startAt=0&maxResults=50
+  GET api.atlassian.com/ex/jira/<cloud id>/rest/api/3/issue/KAN-4?fields=summary%2Cstatus%2Cissuetype%2Cproject
+  GET api.atlassian.com/ex/jira/<cloud id>/rest/api/3/mypermissions?projectKey=KAN&permissions=BROWSE_PROJECTS%2CCREATE_ISSUES%2CEDIT_ISSUES%2CDELETE_ISSUES%2CTRANSITION_ISSUES%2CASSIGN_ISSUES%2CADD_COMMENTS%2CCREATE_ATTACHMENTS%2CLINK_ISSUES%2CADMINISTER_PROJECTS
+Only read operations were issued: yes; no write was attempted.
+(This list is the check's own record: every request goes through its one GET-only function.)
+
+PASS  the connection acts as one active account, read from the connection
+PASS  the project list is complete (received 1, 1 different, of Jira's total 1)
+PASS  every expected project is visible
+PASS  no project beyond the expected ones is visible
+PASS  GTQX is not among the visible projects
+PASS  the safe read of KAN-4 succeeded and answered for KAN-4
+PASS  Jira reported every permission asked about
+PASS  the account has the needed permissions in every expected project (KAN)
+FLAG  permissions the connection should not have: 9 of 9 held by the account (CREATE_ISSUES, EDIT_ISSUES, DELETE_ISSUES, TRANSITION_ISSUES, ASSIGN_ISSUES, ADD_COMMENTS, CREATE_ATTACHMENTS, LINK_ISSUES, ADMINISTER_PROJECTS; the read-only token scope is expected to keep them unused, not shown by this run)
+PASS  only read operations were issued
+PASS  no credential or private value in this output (scanned 51 lines with the quest app's patterns, and for the token and any 16-character piece of it, the encoded sign-in, the email, the site and the cloud ID: 0 found)
+RESULT: PASSED (with 1 FLAG: read the line marked so above)

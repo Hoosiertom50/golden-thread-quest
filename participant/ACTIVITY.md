@@ -193,3 +193,8 @@ Every change this application made to your files, newest last.
 - `2026-11-24T19:25:42Z` context-canonical-work-item: locally_validated → submitted (Ask a reviewer to decide.)
 - `2026-11-24T19:25:42Z` Submitted context-canonical-work-item for review as submission-20261124192542-bd95b5.
 - `2026-11-24T19:36:25Z` Review of context-canonical-work-item: approved by Claude (automated reviewer).
+- `2026-11-30T12:40:41Z` Started jira-verify-connection as attempt jira-attempt-003.
+- `2026-11-30T14:26:15Z` jira-verify-connection: in_progress → evidence_ready (Assert that the required proof is assembled.)
+- `2026-11-30T14:26:32Z` jira-verify-connection: evidence_ready → locally_validated (Record that every required validator returned a qualifying result.)
+- `2026-11-30T14:26:50Z` jira-verify-connection: locally_validated → submitted (Ask a reviewer to decide.)
+- `2026-11-30T14:26:50Z` Submitted jira-verify-connection for review as submission-20261130142650-c243a1.
