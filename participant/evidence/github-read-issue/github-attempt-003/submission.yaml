@@ -1,0 +1,13 @@
+schema_version: 1
+submission_id: submission-20261130175138-7b3235
+quest_id: github-read-issue
+quest_version: 1
+attempt_id: github-attempt-003
+content_hash: sha256:c2b44a1570d436c52cf3cfffdddcbf51256ff38f2fd731d0d2449013290c8c75
+evidence_hash: sha256:118e1f26fc94b172e9a623213196deeaba6b81d6affdcb1538a53288193ea57d
+submitted_at: '2026-11-30T17:51:38Z'
+submitted_by: thomascarter
+secret_scan_clean: true
+proof_files:
+- path: participant/context/github/issues/issue-sample.md
+  digest: sha256:365840e051572d23b82366e498b0aeae5706ed25dde42f2cf554da9bdff929dd

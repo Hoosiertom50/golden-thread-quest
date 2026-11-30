@@ -1,0 +1,23 @@
+read-github-issue 2.4.0, run 11-30-2026 12:43 PM EST
+Read Hoosiertom50/gtq-practice-kettlebook-web#8: node ID I_kwDOV40wwM8AAAABj0oLSQ, state open, last updated on GitHub 11-30-2026 2:47 PM UTC (2026-11-30T14:47:03Z).
+Fields GitHub returned: 35; in the front matter exactly: 9; the body: 1; in the preserved section: 25.
+Body: 601 characters, 608 bytes, SHA-256 3d68d02b5ce90ccebe4b409a9bdf70df154d5a19e5b5b6c4b1a600a287b75bfa; invisible or format characters in it: 0 (kept, byte for byte).
+Scan of the file and of every value before writing (the quest app's credential patterns, the token, e-mail addresses): 0 findings.
+participant/context/github/issues/issue-sample.md: WRITTEN (no earlier file), 7250 bytes, SHA-256 f21858e51b3bd1bf5705ecf2ab52802fa595a78464660cfd049f0dc3abfff035.
+
+Requests made (1): GET https://api.github.com/repos/Hoosiertom50/gtq-practice-kettlebook-web/issues/8
+Only GET requests were made; this tool changed nothing on GitHub.
+Redacted in this output: nothing was replaced (no folder of this computer appears); the token is never printed (it is sent only in a request header); the public GitHub login is kept by decision.
+
+========================================================================
+
+read-github-issue 2.4.0, run 11-30-2026 12:43 PM EST
+Read Hoosiertom50/gtq-practice-kettlebook-web#8: node ID I_kwDOV40wwM8AAAABj0oLSQ, state open, last updated on GitHub 11-30-2026 2:47 PM UTC (2026-11-30T14:47:03Z).
+Fields GitHub returned: 35; in the front matter exactly: 9; the body: 1; in the preserved section: 25.
+Body: 601 characters, 608 bytes, SHA-256 3d68d02b5ce90ccebe4b409a9bdf70df154d5a19e5b5b6c4b1a600a287b75bfa; invisible or format characters in it: 0 (kept, byte for byte).
+Scan of the file and of every value before writing (the quest app's credential patterns, the token, e-mail addresses): 0 findings.
+participant/context/github/issues/issue-sample.md: UNCHANGED. It already holds exactly this content (SHA-256 f21858e51b3bd1bf5705ecf2ab52802fa595a78464660cfd049f0dc3abfff035), so it was left untouched, byte-identical.
+
+Requests made (1): GET https://api.github.com/repos/Hoosiertom50/gtq-practice-kettlebook-web/issues/8
+Only GET requests were made; this tool changed nothing on GitHub.
+Redacted in this output: nothing was replaced (no folder of this computer appears); the token is never printed (it is sent only in a request header); the public GitHub login is kept by decision.

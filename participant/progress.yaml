@@ -304,4 +304,13 @@ attempts:
   evidence_path: participant/evidence/jira-verify-connection/jira-attempt-003
   submission_id: submission-20261130142650-c243a1
   review_id: review-20261130143535-ad41d8
-updated_at: '2026-11-30T14:35:35Z'
+- attempt_id: github-attempt-003
+  quest_id: github-read-issue
+  quest_version: 1
+  content_hash: sha256:c2b44a1570d436c52cf3cfffdddcbf51256ff38f2fd731d0d2449013290c8c75
+  state: submitted
+  started_at: '2026-11-30T14:52:17Z'
+  updated_at: '2026-11-30T17:51:38Z'
+  evidence_path: participant/evidence/github-read-issue/github-attempt-003
+  submission_id: submission-20261130175138-7b3235
+updated_at: '2026-11-30T17:51:38Z'

@@ -199,3 +199,8 @@ Every change this application made to your files, newest last.
 - `2026-11-30T14:26:50Z` jira-verify-connection: locally_validated → submitted (Ask a reviewer to decide.)
 - `2026-11-30T14:26:50Z` Submitted jira-verify-connection for review as submission-20261130142650-c243a1.
 - `2026-11-30T14:35:35Z` Review of jira-verify-connection: approved by Claude (automated reviewer).
+- `2026-11-30T14:52:17Z` Started github-read-issue as attempt github-attempt-003.
+- `2026-11-30T17:45:55Z` github-read-issue: in_progress → evidence_ready (Assert that the required proof is assembled.)
+- `2026-11-30T17:46:11Z` github-read-issue: evidence_ready → locally_validated (Record that every required validator returned a qualifying result.)
+- `2026-11-30T17:51:38Z` github-read-issue: locally_validated → submitted (Ask a reviewer to decide.)
+- `2026-11-30T17:51:39Z` Submitted github-read-issue for review as submission-20261130175138-7b3235.
