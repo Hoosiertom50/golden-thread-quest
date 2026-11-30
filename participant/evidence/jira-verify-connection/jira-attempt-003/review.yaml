@@ -1,0 +1,33 @@
+schema_version: 1
+review_id: review-20261130143535-ad41d8
+quest_id: jira-verify-connection
+quest_version: 1
+attempt_id: jira-attempt-003
+evidence_hash: sha256:45121845f67d5ac819b241ea0d21b9a227a9cc49e3bd73df8d8b0a9806c130fa
+reviewer:
+  display_name: Claude (automated reviewer)
+reviewed_at: '2026-11-30T14:35:35Z'
+decision: approved
+findings: []
+proof_files:
+- path: participant/context/jira/verify-notes.md
+  digest: sha256:2951f476abf32caf6c5d8ed8622358646bc7b0ebdcfa2350dc1fd91a2a6c95ae
+verification_statement: 'Automated review. I read all four evidence files: PROOF.md,
+  verify-run.txt, denied-run.txt and verify-notes.md. They sit under jira-attempt-003
+  rather than attempt-001, and PROOF.md explains why (the app numbers attempts across
+  all Jira quests). The automatic pre-check reported the required files present and
+  the secret scan clean. - **Identity (ac-1):** read from GET /myself and shown shortened.
+  - **Projects (ac-2):** listed by key with their stable IDs, and the list is checked
+  as complete. - **Safe read (ac-3):** the read of KAN-4 returned 200 and was checked
+  to be for that issue. - **Out-of-scope project (ac-4):** GTQX is reported as INACCESSIBLE
+  (404) and contrasted with a reachable empty search. The participant states honestly
+  that this shows an unfound key, not a project hidden by a permission. - **No writes
+  (ac-5):** both request lists contain only GETs, and the logs state that only read
+  operations were issued. - **No credential (ac-6):** both logs end with a scan line
+  reporting 0 found, the site and cloud ID appear only as placeholders, and the logs
+  contain nothing that looks like a credential. - **Notes (ac-7):** they list eight
+  things the check does not prove and include a table of how each kind of change would
+  be noticed. The evidence is consistent across files. The 9 of 9 flagged permissions
+  are disclosed openly rather than hidden. No text addresses the reviewer, so there
+  is no sign of prompt injection. Each of the 7 acceptance criteria was matched to
+  text quoted word for word from the evidence.'
