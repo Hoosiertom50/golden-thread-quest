@@ -1,0 +1,60 @@
+failure-triage-check, run 12-01-2026 4:22 PM
+Report: context/playwright/triage-report.md; bundles: evidence/playwright-failure-triage/playwright-attempt-014/failures/ (6 failure folders)
+
+Self-test: copies of the report's own sections, each with one thing broken, must all be rejected
+  PASS  a citation removed: rejected
+  PASS  another failure's file cited: rejected
+  PASS  a cited file that doesn't exist: rejected
+  PASS  a path out of the bundle: rejected
+  PASS  a path in the wrong letter case: rejected
+  PASS  two classes: rejected
+  PASS  a class not among the five: rejected
+  PASS  a negated class: rejected
+  PASS  no next action: rejected
+  PASS  nobody named: rejected
+  PASS  a placeholder for who: rejected
+  PASS  a formatted placeholder for who: rejected
+  PASS  an inconclusive with nothing to settle it: rejected
+  PASS  a duplicate section with another class: rejected
+  PASS  a failure left out: rejected
+  PASS  a second class line: rejected
+  PASS  a class hidden in a comment: rejected
+  PASS  a comment that ends where it starts: rejected
+  PASS  a second class line as another kind of bullet: rejected
+  PASS  a class hidden in an HTML element: rejected
+  PASS  a section above the first heading, as an indented heading: rejected
+  PASS  a section above the first heading, underlined with dashes: rejected
+  PASS  a section above the first heading, inside a quote: rejected
+  PASS  a section above the first heading, inside a numbered item: rejected
+  PASS  a citation struck through with single tildes: rejected
+  PASS  an owner hidden behind a link: rejected
+  PASS  a citation struck through: rejected
+  PASS  a second class after a bare carriage return: rejected
+  PASS  a field in plain text above the first heading: rejected
+  PASS  a second class as a nested bullet: rejected
+  PASS  a line joined to the class line without an indent: rejected
+  PASS  a second class written with underscores: rejected
+  PASS  a second class spelled with an entity: rejected
+  PASS  a second class with an invisible character: rejected
+
+The report
+PASS  failure-A: inconclusive; cites 1 file(s) (failed-requests.txt); also seen 1 (error-context.md); next: open that saved orders file, and reseed it if a record is wrong. (Here the file was thrown away with the copy of the app, so this means making failure-A again with the data kept.); who: the test data owner.; settled by: the saved orders file the test's copy of the app read (its `data/orders.json`): whether its records are valid, and whether it is there and readable at all.
+PASS  failure-B: product bug; cites 1 file(s) (error.txt); also seen 2 (run.txt, trace.zip); next: file the bug.; who: the developers.
+PASS  failure-C: inconclusive; cites 1 file(s) (error.txt); also seen 3 (error-context.md, failed-requests.txt, console.txt); next: get the server's log.; who: the developers.; settled by: the server's log for the save request.
+PASS  failure-D: test defect; cites 1 file(s) (error.txt); next: fix the test.; who: QA.
+PASS  failure-E: product bug; cites 1 file(s) (run.txt); also seen 1 (error.txt); next: file the bug.; who: the developers.
+PASS  failure-F: environment problem; cites 1 file(s) (error.txt); next: restore the server.; who: the environment owner.
+
+Failures: 6 (at least six needed). Classes used: product bug 2, test defect 1, environment problem 1, data problem 0, inconclusive 2.
+Every classification cites a file in its own bundle: yes. Failures classified without a cited file: 0.
+
+For information: each class compared with the ground truth written before the triage (not a check)
+  failure-A: report "inconclusive", ground truth "data problem": DIFFERENT
+  failure-B: report "product bug", ground truth "product bug": same
+  failure-C: report "inconclusive", ground truth "inconclusive": same
+  failure-D: report "test defect", ground truth "test defect": same
+  failure-E: report "product bug", ground truth "product bug (it passes on retry)": same
+  failure-F: report "environment problem", ground truth "environment problem": same
+  5 of 6 the same
+
+RESULT: PASSED

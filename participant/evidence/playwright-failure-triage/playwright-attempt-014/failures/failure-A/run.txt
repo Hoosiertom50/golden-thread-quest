@@ -1,0 +1,47 @@
+$ npx playwright test --config triage.config.ts orders-list.triage.ts
+
+
+Running 1 test using 1 worker
+
+  ✘  1 [chromium] › triage-tests/orders-list.triage.ts:7:1 › Your orders lists the saved orders @triage (5.1s)
+
+
+  1) [chromium] › triage-tests/orders-list.triage.ts:7:1 › Your orders lists the saved orders @triage 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('cell', { name: 'Avery Seed', exact: true })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('cell', { name: 'Avery Seed', exact: true }) with timeout 5000ms
+      - waiting for getByRole('cell', { name: 'Avery Seed', exact: true })
+
+
+      10 |   async ({ page }) => {
+      11 |     await page.goto("/orders");
+    > 12 |     await expect(page.getByRole("cell", { name: "Avery Seed", exact: true })).toBeVisible();
+         |                                                                               ^
+      13 |   },
+      14 | );
+      15 |
+        at ~/golden-thread-quest/participant/tests/playwright/triage-tests/orders-list.triage.ts:12:79
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/triage/A/orders-list.triage.ts-Your-orders-lists-the-saved-orders-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/triage/A/orders-list.triage.ts-Your-orders-lists-the-saved-orders-chromium/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/triage/A/orders-list.triage.ts-Your-orders-lists-the-saved-orders-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/triage/A/orders-list.triage.ts-Your-orders-lists-the-saved-orders-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [chromium] › triage-tests/orders-list.triage.ts:7:1 › Your orders lists the saved orders @triage 

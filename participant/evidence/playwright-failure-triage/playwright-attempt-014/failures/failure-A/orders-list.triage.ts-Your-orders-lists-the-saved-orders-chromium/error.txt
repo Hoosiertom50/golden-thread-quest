@@ -1,0 +1,16 @@
+Test: Your orders lists the saved orders
+File: orders-list.triage.ts
+Result: failed (expected passed) after 5.1s
+
+Error: expect(locator).toBeVisible() failed
+
+Locator: getByRole('cell', { name: 'Avery Seed', exact: true })
+Expected: visible
+Timeout: 5000ms
+Error: element(s) not found
+
+Call log:
+  - Expect "toBeVisible" getByRole('cell', { name: 'Avery Seed', exact: true }) with timeout 5000ms
+  - waiting for getByRole('cell', { name: 'Avery Seed', exact: true })
+
+    at triage-tests/orders-list.triage.ts:12:79

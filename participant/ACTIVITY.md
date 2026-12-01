@@ -210,4 +210,9 @@ Every change this application made to your files, newest last.
 - `2026-12-01T17:38:34Z` jira-read-story: evidence_ready → locally_validated (Record that every required validator returned a qualifying result.)
 - `2026-12-01T17:38:56Z` jira-read-story: locally_validated → submitted (Ask a reviewer to decide.)
 - `2026-12-01T17:38:56Z` Submitted jira-read-story for review as submission-20261201173856-da3f66.
+- `2026-12-01T17:41:01Z` Started playwright-failure-triage as attempt playwright-attempt-014.
 - `2026-12-01T17:47:28Z` Review of jira-read-story: approved by Claude (automated reviewer).
+- `2026-12-01T21:37:27Z` playwright-failure-triage: in_progress → evidence_ready (Assert that the required proof is assembled.)
+- `2026-12-01T21:37:45Z` playwright-failure-triage: evidence_ready → locally_validated (Record that every required validator returned a qualifying result.)
+- `2026-12-01T21:38:04Z` playwright-failure-triage: locally_validated → submitted (Ask a reviewer to decide.)
+- `2026-12-01T21:38:04Z` Submitted playwright-failure-triage for review as submission-20261201213804-8fac4d.

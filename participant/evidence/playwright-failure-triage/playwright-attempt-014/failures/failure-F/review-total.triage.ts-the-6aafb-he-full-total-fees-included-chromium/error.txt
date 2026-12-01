@@ -1,0 +1,9 @@
+Test: the review page shows the full total, fees included
+File: review-total.triage.ts
+Result: failed (expected passed) after 0.1s
+
+Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:4305/review?event=spring-concert&quantity=6
+Call log:
+  - navigating to "http://127.0.0.1:4305/review?event=spring-concert&quantity=6", waiting until "load"
+
+    at triage-tests/review-total.triage.ts:11:16

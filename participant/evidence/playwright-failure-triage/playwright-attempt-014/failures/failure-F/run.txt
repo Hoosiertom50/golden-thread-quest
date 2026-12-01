@@ -1,0 +1,40 @@
+$ npx playwright test --config triage.config.ts review-total.triage.ts
+
+
+Running 1 test using 1 worker
+
+  ✘  1 [chromium] › triage-tests/review-total.triage.ts:7:1 › the review page shows the full total, fees included @triage (134ms)
+
+
+  1) [chromium] › triage-tests/review-total.triage.ts:7:1 › the review page shows the full total, fees included @triage 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:4305/review?event=spring-concert&quantity=6
+    Call log:
+      - navigating to "http://127.0.0.1:4305/review?event=spring-concert&quantity=6", waiting until "load"
+
+
+       9 |   { tag: ["@triage"], annotation: [{ type: "requirement", description: "CHK-07" }] },
+      10 |   async ({ page }) => {
+    > 11 |     await page.goto("/review?event=spring-concert&quantity=6");
+         |                ^
+      12 |     await expect(page.locator("#order-event")).toHaveText("Spring Concert");
+      13 |     await expect(page.locator("#order-total")).toHaveText("$165.00");
+      14 |   },
+        at ~/golden-thread-quest/participant/tests/playwright/triage-tests/review-total.triage.ts:11:16
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/triage/F/review-total.triage.ts-the-6aafb-he-full-total-fees-included-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/triage/F/review-total.triage.ts-the-6aafb-he-full-total-fees-included-chromium/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/triage/F/review-total.triage.ts-the-6aafb-he-full-total-fees-included-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/triage/F/review-total.triage.ts-the-6aafb-he-full-total-fees-included-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [chromium] › triage-tests/review-total.triage.ts:7:1 › the review page shows the full total, fees included @triage 

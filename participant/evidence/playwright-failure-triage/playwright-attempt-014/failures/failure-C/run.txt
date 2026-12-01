@@ -1,0 +1,49 @@
+$ npx playwright test --config triage.config.ts save-order.triage.ts
+
+
+Running 1 test using 1 worker
+
+  ✘  1 [chromium] › triage-tests/save-order.triage.ts:7:1 › saving an order confirms it @triage (10.2s)
+
+
+  1) [chromium] › triage-tests/save-order.triage.ts:7:1 › saving an order confirms it @triage ──────
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByRole('status')
+    Expected substring: "Order saved for Triage Buyer"
+    Received string:    ""
+    Timeout: 10000ms
+
+    Call log:
+      - Expect "toContainText" getByRole('status') with timeout 10000ms
+      - waiting for getByRole('status')
+        24 × locator resolved to <p role="status" id="save-message"></p>
+           - unexpected value ""
+
+
+      12 |     await page.getByLabel("Your name").fill("Triage Buyer");
+      13 |     await page.getByRole("button", { name: "Save order" }).click();
+    > 14 |     await expect(page.getByRole("status")).toContainText("Order saved for Triage Buyer", { timeout: 10_000 });
+         |                                            ^
+      15 |   },
+      16 | );
+      17 |
+        at ~/golden-thread-quest/participant/tests/playwright/triage-tests/save-order.triage.ts:14:44
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/triage/C/save-order.triage.ts-saving-an-order-confirms-it-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/triage/C/save-order.triage.ts-saving-an-order-confirms-it-chromium/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/triage/C/save-order.triage.ts-saving-an-order-confirms-it-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/triage/C/save-order.triage.ts-saving-an-order-confirms-it-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [chromium] › triage-tests/save-order.triage.ts:7:1 › saving an order confirms it @triage ───────

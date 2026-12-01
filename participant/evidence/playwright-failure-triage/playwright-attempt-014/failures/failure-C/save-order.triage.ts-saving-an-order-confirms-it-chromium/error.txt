@@ -1,0 +1,18 @@
+Test: saving an order confirms it
+File: save-order.triage.ts
+Result: failed (expected passed) after 10.1s
+
+Error: expect(locator).toContainText(expected) failed
+
+Locator: getByRole('status')
+Expected substring: "Order saved for Triage Buyer"
+Received string:    ""
+Timeout: 10000ms
+
+Call log:
+  - Expect "toContainText" getByRole('status') with timeout 10000ms
+  - waiting for getByRole('status')
+    24 × locator resolved to <p role="status" id="save-message"></p>
+       - unexpected value ""
+
+    at triage-tests/save-order.triage.ts:14:44

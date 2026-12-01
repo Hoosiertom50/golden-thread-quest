@@ -1,0 +1,92 @@
+Supporting checks for playwright-failure-triage, run 12-01-2026 4:22 PM
+
+1. Privacy scan of each bundle (tools/failure-evidence-check.ts)
+   failure-A: PASS
+   failure-B: PASS
+   failure-C: PASS
+   failure-D: PASS
+   failure-E: PASS
+   failure-F: PASS
+   Personal data: e-mail addresses (also written with %40 for @), and phone numbers written with
+   separators, US style (555-123-4567, (555)123-4567) or starting with + and a country code; in every
+   text file and every text file inside a zip, read as UTF-8 and, where it looks like UTF-16, as UTF-16, and with JSON escapes undone (files are told apart by content, not name). Not searched: images, and digits run together
+   (traces are full of 10-digit time stamps).
+   failure-A: none
+   failure-B: none
+   failure-C: none
+   failure-D: none
+   failure-E: none
+   failure-F: none
+
+2. When each failure was recorded: the start and end of every zip in its bundle (at any depth, whatever its name). A trace gives the clock time only
+   at its start (wallTime) and times every later event from a counter (monotonicTime), so each trace
+   file's end is its start plus its last event's counter time. Every trace file must end before Tom's
+   first triage answer, 12-01-2026 12:47:32 PM -0500 (his last came at 12-01-2026 12:49:22 PM -0500; both times are the time stamps
+   of his messages in the Claude Code session).
+   failure-A/orders-list.triage.ts-Your-orders-lists-the-saved-orders-chromium/trace.zip: 12-01-2026 12:45:51 PM -0500 to 12-01-2026 12:45:56 PM -0500
+   failure-B/review-total.triage.ts-the-6aafb-he-full-total-fees-included-chromium/trace.zip: 12-01-2026 12:45:58 PM -0500 to 12-01-2026 12:46:03 PM -0500
+   failure-C/save-order.triage.ts-saving-an-order-confirms-it-chromium/trace.zip: 12-01-2026 12:46:04 PM -0500 to 12-01-2026 12:46:14 PM -0500
+   failure-D/save-message.triage.ts-the-0831d-uyer-the-order-went-through-chromium/trace.zip: 12-01-2026 12:46:16 PM -0500 to 12-01-2026 12:46:21 PM -0500
+   failure-E/review-total.triage.ts-the-6aafb-he-full-total-fees-included-chromium/trace.zip: 12-01-2026 12:46:22 PM -0500 to 12-01-2026 12:46:27 PM -0500
+   failure-F/review-total.triage.ts-the-6aafb-he-full-total-fees-included-chromium/trace.zip: 12-01-2026 12:46:29 PM -0500 to 12-01-2026 12:46:29 PM -0500
+
+3. The real demo app's saved orders, against the commit this quest's work sits on (6bb5b6d)
+   at 6bb5b6d: 1b8682460d6d389c154ccdcb31d905099e5aeed8ef8f78e86f1f951d9866e3c4
+   on disk:       1b8682460d6d389c154ccdcb31d905099e5aeed8ef8f78e86f1f951d9866e3c4
+   byte-identical: yes
+   files changed or added under demo-app/ since then (committed or not): 0
+
+4. The saved ground truth against the answer key in tools/make-triage-failures.ts (its FAILURES list)
+   failure-A: the same
+   failure-B: the same
+   failure-C: the same
+   failure-D: the same
+   failure-E: the same
+   failure-F: the same
+   all six sections, byte for byte: the same
+
+5. SHA-256 of every file in the six bundles (a link or anything else that isn't an ordinary file fails)
+   948cbc20bdb74e1cc0e7e4ec69198315e934c6ad29aed8c2dfed5cfeccf24400  failure-A/orders-list.triage.ts-Your-orders-lists-the-saved-orders-chromium/console.txt
+   dd78f4e25f5de008042eaa3cb68a502e7198d91580a34535da0ce219c509eb85  failure-A/orders-list.triage.ts-Your-orders-lists-the-saved-orders-chromium/error-context.md
+   1b42b176c294a39bf798454c3682e583aaaf4f3b623cf868f5466711d7ff0f07  failure-A/orders-list.triage.ts-Your-orders-lists-the-saved-orders-chromium/error.txt
+   acef55cfb8b802edd8fc25156610b3b9b4635762b940e3534b894a1038140005  failure-A/orders-list.triage.ts-Your-orders-lists-the-saved-orders-chromium/failed-requests.txt
+   b8c52c1d2f401945cc14b2bc198ff411154beacaa57127d9e1971aa0172cb34f  failure-A/orders-list.triage.ts-Your-orders-lists-the-saved-orders-chromium/test-failed-1.png
+   3cb33b0ee31bdb8629d6b49629b613da02bf6e20117119c7f9ca6d6ffee8728f  failure-A/orders-list.triage.ts-Your-orders-lists-the-saved-orders-chromium/trace.zip
+   b5c2683d88400a4343e49a22fb294e3d3bf16badeb71703f99d9c7111d480910  failure-A/run.txt
+   cd4c447de74dfc0ada3419e9db4ebae851a4bfe29a586b64d34948a6f8b87445  failure-B/review-total.triage.ts-the-6aafb-he-full-total-fees-included-chromium/console.txt
+   c6b58cea92390cc5e04e9ba2faed90df4f30533eeae6838563e1e9f8ffa48f37  failure-B/review-total.triage.ts-the-6aafb-he-full-total-fees-included-chromium/error-context.md
+   880e095aa1b13e97807e84c83ecb511fd01e22435564cf5e9c356a12bef15053  failure-B/review-total.triage.ts-the-6aafb-he-full-total-fees-included-chromium/error.txt
+   7bd89ab4a5887bb2a20e2e673747f66ac470fedd47fe9aec402e9c10dc7edb73  failure-B/review-total.triage.ts-the-6aafb-he-full-total-fees-included-chromium/failed-requests.txt
+   b81607e4dd42cbcdbf8216da8c903a6296441c97e7fe1e39da0ed9738e4781f7  failure-B/review-total.triage.ts-the-6aafb-he-full-total-fees-included-chromium/test-failed-1.png
+   e94c1682c25984a64309a8591146e38e9241d39fa8f79d56259a97a58774a082  failure-B/review-total.triage.ts-the-6aafb-he-full-total-fees-included-chromium/trace.zip
+   6166872584d8059e5795d8092c109b8fdfac21262aad5d7ab603e49584d7d6df  failure-B/run.txt
+   aad7ff4663d86818f66017d1178d281748a86b481939edb289e5ba52316a71fa  failure-C/run.txt
+   cd4c447de74dfc0ada3419e9db4ebae851a4bfe29a586b64d34948a6f8b87445  failure-C/save-order.triage.ts-saving-an-order-confirms-it-chromium/console.txt
+   911743b0c9390899461d4debaff1ec828fef8e3fb1baae0a2c7633f046bc53ea  failure-C/save-order.triage.ts-saving-an-order-confirms-it-chromium/error-context.md
+   561bc9b909f3b2d671860bf61062cd897e8885a3262f915b02959f26b5a1a304  failure-C/save-order.triage.ts-saving-an-order-confirms-it-chromium/error.txt
+   7bd89ab4a5887bb2a20e2e673747f66ac470fedd47fe9aec402e9c10dc7edb73  failure-C/save-order.triage.ts-saving-an-order-confirms-it-chromium/failed-requests.txt
+   8979644f7993f4d6c768c1dd61548d27487f09bdc0647685c7cc5de08315a57f  failure-C/save-order.triage.ts-saving-an-order-confirms-it-chromium/test-failed-1.png
+   ac079bd3c14c35e68318062a523ebdb3a6d5501fe4919dd9bd4f97d36e0bfd03  failure-C/save-order.triage.ts-saving-an-order-confirms-it-chromium/trace.zip
+   cedb3eaf9118f30a6392100c6ee853cb83d356cb8b9a8b478ebd3097bff7cc58  failure-D/run.txt
+   cd4c447de74dfc0ada3419e9db4ebae851a4bfe29a586b64d34948a6f8b87445  failure-D/save-message.triage.ts-the-0831d-uyer-the-order-went-through-chromium/console.txt
+   c15cd316545f495e2f18f4796d93c324c022f60d07e79749d1e5b4a4aec99b7e  failure-D/save-message.triage.ts-the-0831d-uyer-the-order-went-through-chromium/error-context.md
+   ea572e62e09467f1f0212a3c1d80f51ed330555b5c994a69b17c1d551674651e  failure-D/save-message.triage.ts-the-0831d-uyer-the-order-went-through-chromium/error.txt
+   7bd89ab4a5887bb2a20e2e673747f66ac470fedd47fe9aec402e9c10dc7edb73  failure-D/save-message.triage.ts-the-0831d-uyer-the-order-went-through-chromium/failed-requests.txt
+   1b857d20fa1fee8a2b4adc15ffaf1aaf5263d56cf6509efb5cbb71f2a9d9bb89  failure-D/save-message.triage.ts-the-0831d-uyer-the-order-went-through-chromium/test-failed-1.png
+   467a47c6cf2787e07da2dc5dc3dd7fcc057cf659ddee2d5be644e2d23fa494f9  failure-D/save-message.triage.ts-the-0831d-uyer-the-order-went-through-chromium/trace.zip
+   cd4c447de74dfc0ada3419e9db4ebae851a4bfe29a586b64d34948a6f8b87445  failure-E/review-total.triage.ts-the-6aafb-he-full-total-fees-included-chromium/console.txt
+   c6b58cea92390cc5e04e9ba2faed90df4f30533eeae6838563e1e9f8ffa48f37  failure-E/review-total.triage.ts-the-6aafb-he-full-total-fees-included-chromium/error-context.md
+   880e095aa1b13e97807e84c83ecb511fd01e22435564cf5e9c356a12bef15053  failure-E/review-total.triage.ts-the-6aafb-he-full-total-fees-included-chromium/error.txt
+   7bd89ab4a5887bb2a20e2e673747f66ac470fedd47fe9aec402e9c10dc7edb73  failure-E/review-total.triage.ts-the-6aafb-he-full-total-fees-included-chromium/failed-requests.txt
+   b81607e4dd42cbcdbf8216da8c903a6296441c97e7fe1e39da0ed9738e4781f7  failure-E/review-total.triage.ts-the-6aafb-he-full-total-fees-included-chromium/test-failed-1.png
+   47401b9d0a6f8987095f84bd11a08c0d2a6ff8000ce2a3fb3e5840c635ed88b7  failure-E/review-total.triage.ts-the-6aafb-he-full-total-fees-included-chromium/trace.zip
+   1ca7aae6ef6579468c05845be8161f3778fc2c3f57908d2881afa0fc0818c64b  failure-E/run.txt
+   cd4c447de74dfc0ada3419e9db4ebae851a4bfe29a586b64d34948a6f8b87445  failure-F/review-total.triage.ts-the-6aafb-he-full-total-fees-included-chromium/console.txt
+   c169cd146b02348d2258f36f60ccebce008d1726e4f2a97e1feb4281f2a13ea1  failure-F/review-total.triage.ts-the-6aafb-he-full-total-fees-included-chromium/error-context.md
+   948bf50b62fdeacaf5e95890c277c2491bc1ec5e0fb285821556866617951a4f  failure-F/review-total.triage.ts-the-6aafb-he-full-total-fees-included-chromium/error.txt
+   a85ece066beda04505367872d4d9b420d8f1475eef56e1b4eeded5f2de992c31  failure-F/review-total.triage.ts-the-6aafb-he-full-total-fees-included-chromium/failed-requests.txt
+   3878570f4a62a0d65f57cf1754e0269e56ec797f4e36e26b44c172eb6e800401  failure-F/review-total.triage.ts-the-6aafb-he-full-total-fees-included-chromium/test-failed-1.png
+   b56aeb5bdb0114dad7e6de41b78dd77eae543db8617860388174bf24ae77e20b  failure-F/review-total.triage.ts-the-6aafb-he-full-total-fees-included-chromium/trace.zip
+   8729a4211bdbe072cd8bbb5d1a72de90e94fae25252564ee574685d06ae53806  failure-F/run.txt
+
+RESULT: PASSED

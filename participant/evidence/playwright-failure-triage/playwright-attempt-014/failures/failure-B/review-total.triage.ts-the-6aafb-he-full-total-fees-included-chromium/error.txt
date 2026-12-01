@@ -1,0 +1,18 @@
+Test: the review page shows the full total, fees included
+File: review-total.triage.ts
+Result: failed (expected passed) after 5.1s
+
+Error: expect(locator).toHaveText(expected) failed
+
+Locator:  locator('#order-total')
+Expected: "$165.00"
+Received: "$150.00"
+Timeout:  5000ms
+
+Call log:
+  - Expect "toHaveText" locator('#order-total') with timeout 5000ms
+  - waiting for locator('#order-total')
+    14 × locator resolved to <td id="order-total">$150.00</td>
+       - unexpected value "$150.00"
+
+    at triage-tests/review-total.triage.ts:13:48

@@ -1,0 +1,49 @@
+$ npx playwright test --config triage.config.ts review-total.triage.ts
+
+
+Running 1 test using 1 worker
+
+  ✘  1 [chromium] › triage-tests/review-total.triage.ts:7:1 › the review page shows the full total, fees included @triage (5.1s)
+
+
+  1) [chromium] › triage-tests/review-total.triage.ts:7:1 › the review page shows the full total, fees included @triage 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator:  locator('#order-total')
+    Expected: "$165.00"
+    Received: "$150.00"
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveText" locator('#order-total') with timeout 5000ms
+      - waiting for locator('#order-total')
+        14 × locator resolved to <td id="order-total">$150.00</td>
+           - unexpected value "$150.00"
+
+
+      11 |     await page.goto("/review?event=spring-concert&quantity=6");
+      12 |     await expect(page.locator("#order-event")).toHaveText("Spring Concert");
+    > 13 |     await expect(page.locator("#order-total")).toHaveText("$165.00");
+         |                                                ^
+      14 |   },
+      15 | );
+      16 |
+        at ~/golden-thread-quest/participant/tests/playwright/triage-tests/review-total.triage.ts:13:48
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/triage/B/review-total.triage.ts-the-6aafb-he-full-total-fees-included-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/triage/B/review-total.triage.ts-the-6aafb-he-full-total-fees-included-chromium/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/triage/B/review-total.triage.ts-the-6aafb-he-full-total-fees-included-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/triage/B/review-total.triage.ts-the-6aafb-he-full-total-fees-included-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [chromium] › triage-tests/review-total.triage.ts:7:1 › the review page shows the full total, fees included @triage 

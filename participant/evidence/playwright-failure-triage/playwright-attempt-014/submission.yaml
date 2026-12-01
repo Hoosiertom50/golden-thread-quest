@@ -1,0 +1,19 @@
+schema_version: 1
+submission_id: submission-20261201213804-8fac4d
+quest_id: playwright-failure-triage
+quest_version: 1
+attempt_id: playwright-attempt-014
+content_hash: sha256:65e01068fb063db2895ed559dbb517d2c447a4fce55286cfa68a474f863e3bd6
+evidence_hash: sha256:39e8d0239c732bdcb0d38449948fed108cf3e7b84ebd74c5680edaa14b35444b
+submitted_at: '2026-12-01T21:38:04Z'
+submitted_by: thomascarter
+secret_scan_clean: true
+proof_files:
+- path: participant/context/playwright/ground-truth.md
+  digest: sha256:11a85761ecdfd1be1beff1360aa68224059b30e89dc86c9f1d93ebcfbd43b114
+- path: participant/context/playwright/triage-report.md
+  digest: sha256:4a96d3b5b2303e7116028132cf491b7eb7123877d94b22953c2ac353cb0337a4
+- path: participant/context/playwright/triage-rules.md
+  digest: sha256:271457e0b08eb062f7ab26e6065665de3332490e999fcc55a7492173f14fd3f6
+- path: participant/tests/playwright/tools/failure-triage-check.ts
+  digest: sha256:5ef888f197069e32c5550ecd9a35324be308bd8fe1eade2422a347cf529b480f
