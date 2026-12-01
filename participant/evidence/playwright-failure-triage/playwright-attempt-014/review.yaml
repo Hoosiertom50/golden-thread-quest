@@ -1,0 +1,37 @@
+schema_version: 1
+review_id: review-20261201214446-74db9e
+quest_id: playwright-failure-triage
+quest_version: 1
+attempt_id: playwright-attempt-014
+evidence_hash: sha256:39e8d0239c732bdcb0d38449948fed108cf3e7b84ebd74c5680edaa14b35444b
+reviewer:
+  display_name: Claude (automated reviewer)
+reviewed_at: '2026-12-01T21:44:46Z'
+decision: approved
+findings: []
+proof_files:
+- path: participant/context/playwright/ground-truth.md
+  digest: sha256:11a85761ecdfd1be1beff1360aa68224059b30e89dc86c9f1d93ebcfbd43b114
+- path: participant/context/playwright/triage-report.md
+  digest: sha256:4a96d3b5b2303e7116028132cf491b7eb7123877d94b22953c2ac353cb0337a4
+- path: participant/context/playwright/triage-rules.md
+  digest: sha256:271457e0b08eb062f7ab26e6065665de3332490e999fcc55a7492173f14fd3f6
+- path: participant/tests/playwright/tools/failure-triage-check.ts
+  digest: sha256:5ef888f197069e32c5550ecd9a35324be308bd8fe1eade2422a347cf529b480f
+verification_statement: 'Automated review. I read the six bundles (A–F), the ground
+  truth, the rules, the report, the check script and its output log, the supporting-checks
+  log, and PROOF.md. Each report section matches what its bundle shows: A''s failed-requests.txt
+  has the 500 with "The saved orders file can''t be read.", B''s error.txt shows $150.00
+  against $165.00, C''s error.txt shows an empty status for 10s, D''s error.txt shows
+  "Order saved" where the test expected "Order confirmed", E''s run.txt shows a fail
+  then a pass on retry with "1 flaky", and F''s error.txt shows ERR_CONNECTION_REFUSED.
+  triage-check.txt shows six PASS lines, a self-test that rejects all 34 broken copies,
+  0 failures without a cited file, and RESULT: PASSED. The script''s code matches
+  what the log describes. The ground truth is a separate file. The supporting checks
+  show every trace ended before the first triage answer. PROOF.md cites the criteria
+  by number and explains failure-A, which was first classified wrongly. The folder
+  name playwright-attempt-014 differs from the quest''s attempt-001, but PROOF.md
+  explains why. I could not view the PNG screenshots or the compressed trace contents,
+  so I judged from the text files and logs. No text in the evidence addresses the
+  reviewer, so no injection was found. Each of the 7 acceptance criteria was matched
+  to text quoted word for word from the evidence.'

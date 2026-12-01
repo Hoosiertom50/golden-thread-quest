@@ -328,9 +328,10 @@ attempts:
   quest_id: playwright-failure-triage
   quest_version: 1
   content_hash: sha256:65e01068fb063db2895ed559dbb517d2c447a4fce55286cfa68a474f863e3bd6
-  state: submitted
+  state: verified
   started_at: '2026-12-01T17:41:01Z'
-  updated_at: '2026-12-01T21:38:04Z'
+  updated_at: '2026-12-01T21:44:46Z'
   evidence_path: participant/evidence/playwright-failure-triage/playwright-attempt-014
   submission_id: submission-20261201213804-8fac4d
-updated_at: '2026-12-01T21:38:04Z'
+  review_id: review-20261201214446-74db9e
+updated_at: '2026-12-01T21:44:46Z'
