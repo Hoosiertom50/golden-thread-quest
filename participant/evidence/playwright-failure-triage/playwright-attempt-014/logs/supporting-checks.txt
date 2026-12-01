@@ -1,4 +1,4 @@
-Supporting checks for playwright-failure-triage, run 12-01-2026 4:01 PM
+Supporting checks for playwright-failure-triage, run 12-01-2026 4:07 PM
 
 1. Privacy scan of each bundle (tools/failure-evidence-check.ts)
    failure-A: PASS
@@ -30,11 +30,11 @@ Supporting checks for playwright-failure-triage, run 12-01-2026 4:01 PM
    failure-E/review-total.triage.ts-the-6aafb-he-full-total-fees-included-chromium/trace.zip: 12-01-2026 12:46:22 PM -0500 to 12-01-2026 12:46:27 PM -0500
    failure-F/review-total.triage.ts-the-6aafb-he-full-total-fees-included-chromium/trace.zip: 12-01-2026 12:46:29 PM -0500 to 12-01-2026 12:46:29 PM -0500
 
-3. The real demo app's saved orders
-   in Git:  1b8682460d6d389c154ccdcb31d905099e5aeed8ef8f78e86f1f951d9866e3c4
-   on disk: 1b8682460d6d389c154ccdcb31d905099e5aeed8ef8f78e86f1f951d9866e3c4
+3. The real demo app's saved orders, against the last commit before this quest's work (6bb5b6d)
+   at 6bb5b6d: 1b8682460d6d389c154ccdcb31d905099e5aeed8ef8f78e86f1f951d9866e3c4
+   on disk:       1b8682460d6d389c154ccdcb31d905099e5aeed8ef8f78e86f1f951d9866e3c4
    byte-identical: yes
-   files changed under demo-app/: 0
+   files changed or added under demo-app/ since then (committed or not): 0
 
 4. The saved ground truth against the answer key in tools/make-triage-failures.ts (its FAILURES list)
    failure-A: the same

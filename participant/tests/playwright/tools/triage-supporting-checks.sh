@@ -13,7 +13,8 @@
 #      from the start's clock time plus the last event's counter time), failing if any trace ends at or
 #      after Tom's first triage answer (TRIAGE_FIRST below);
 #   3. that the real demo app's saved orders (demo-app/data/orders.json) are byte-identical to the
-#      version in Git, and that nothing under demo-app/ is changed;
+#      version in the last commit before this quest's work (BASE below), and that nothing under demo-app/
+#      has changed since then, committed or not;
 #   4. that each failure's section of the saved ground truth is exactly what the failure maker's answer key
 #      (its FAILURES list) writes. Only the header above the sections can differ: the maker's header wording
 #      was changed after this ground truth was written;
@@ -22,6 +23,8 @@
 # exit 2 when run from the wrong folder.
 F=../../evidence/playwright-failure-triage/playwright-attempt-014/failures
 GT=../../context/playwright/ground-truth.md
+# The last commit before this quest's work began (the review of the previous quest, 12-01-2026).
+BASE=6bb5b6d
 # When Tom gave his last triage answer: the time stamp of his message in the Claude Code session (that log
 # isn't in this repository; triage-report.md gives the same time).
 # Both are written with their UTC offset (US Eastern time, UTC-5 on that date), so the comparison means the
@@ -106,8 +109,13 @@ def texts(root):
                     if z.comment:
                         yield os.path.relpath(p, root) + " (the zip's comment)", z.comment
                 with zipfile.ZipFile(p) as z:
-                    for n in z.namelist():
-                        member = z.read(n)
+                    # Two entries with the same name: reading by name gives only the last, so refuse them, and
+                    # read every entry itself rather than by name.
+                    if len(set(z.namelist())) != len(z.namelist()):
+                        raise SystemExit(f"a zip with two entries of the same name: {os.path.relpath(p, root)}")
+                    for info in z.infolist():
+                        n = info.filename
+                        member = z.read(info)
                         # Each member gets the same tests as a file: no zip (wherever it starts) and no
                         # other compressed data inside a zip, since neither scan would read it.
                         if zipfile.is_zipfile(io.BytesIO(member)):
@@ -181,11 +189,14 @@ for dp, _, fs in os.walk(sys.argv[1]):
 import datetime, json, sys, zipfile
 starts, ends, unanchored = [], [], 0
 with zipfile.ZipFile(sys.argv[1]) as z:
-    for n in z.namelist():
+    if len(set(z.namelist())) != len(z.namelist()):
+        sys.exit(0)  # two entries of the same name: no time printed, so the check fails below
+    for info in z.infolist():
+        n = info.filename
         if not n.endswith(".trace"):
             continue
         anchor, last = None, 0.0
-        for line in z.read(n).decode("utf-8", "replace").splitlines():
+        for line in z.read(info).decode("utf-8", "replace").splitlines():
             try:
                 e = json.loads(line)
             except ValueError:
@@ -228,18 +239,23 @@ $zips
 EOF
 done
 echo
-echo "3. The real demo app's saved orders"
+echo "3. The real demo app's saved orders, against the last commit before this quest's work ($BASE)"
+# Compared with that fixed commit, not with HEAD: after the hand-in commit, HEAD would hold whatever is on
+# disk, so a changed file would look unchanged.
 ORDERS=participant/tests/playwright/demo-app/data/orders.json
-if git cat-file -e "HEAD:$ORDERS" 2>/dev/null && changed=$(git status --porcelain -- demo-app 2>/dev/null) && [ -f demo-app/data/orders.json ]; then
-  committed=$(git show "HEAD:$ORDERS" | shasum -a 256 | cut -c1-64)
+if [ -f demo-app/data/orders.json ] && git cat-file -e "$BASE:$ORDERS" 2>/dev/null \
+   && since=$(git diff --name-only "$BASE" -- demo-app 2>/dev/null) \
+   && status=$(git status --porcelain --untracked-files=all -- demo-app 2>/dev/null); then
+  untracked=$(printf '%s\n' "$status" | grep '^??')
+  committed=$(git show "$BASE:$ORDERS" | shasum -a 256 | cut -c1-64)
   now=$(shasum -a 256 demo-app/data/orders.json | cut -c1-64)
-  echo "   in Git:  $committed"
-  echo "   on disk: $now"
+  echo "   at $BASE: $committed"
+  echo "   on disk:       $now"
   if [ "$committed" = "$now" ]; then echo "   byte-identical: yes"; else bad "byte-identical: NO"; fi
-  n=$(printf '%s' "$changed" | grep -c .)
-  if [ "$n" = "0" ]; then echo "   files changed under demo-app/: 0"; else bad "files changed under demo-app/: $n"; fi
+  n=$(printf '%s\n%s' "$since" "$untracked" | grep -c .)
+  if [ "$n" = "0" ]; then echo "   files changed or added under demo-app/ since then (committed or not): 0"; else bad "files changed or added under demo-app/ since then: $n"; fi
 else
-  bad "couldn't check (Git or the file isn't available)"
+  bad "couldn't check (Git, the commit $BASE or the file isn't available)"
 fi
 echo
 echo "4. The saved ground truth against the answer key in tools/make-triage-failures.ts (its FAILURES list)"
