@@ -21,8 +21,9 @@
 // answer key) and is written to participant/context/playwright/ground-truth.md, both kept apart from the
 // triage: whoever triages the bundles (Tom) reads neither until the triage is done, only the evidence.
 //
-// Safety: a copy is started only on a port where nothing is listening, and the run stops if the copy's
-// own server isn't the one answering (so a test can never save orders into another server, such as the
+// Safety: a copy is started only on a port where nothing is listening, it answers GET /__triage-copy with a
+// random ID made for this run (checked by the maker and by the tests' globalSetup, triage-copy-check.ts), and
+// the run stops if the copy's own server isn't the one answering (so a test can never save orders into another server, such as the
 // real demo app); the copy's data folder must be a real folder, not a link; each bundle is first built in
 // a new folder and only then put in place; each test run is limited to 3 minutes.
 //
@@ -35,6 +36,7 @@
 // Exit 0 when all six bundles are made, 1 when a failure didn't fail as planned, 2 for anything else.
 
 import { spawn, spawnSync } from "node:child_process";
+import { randomUUID } from "node:crypto";
 import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -189,23 +191,30 @@ async function makeOne(failure: Failure, index: number): Promise<boolean> {
     mkdirSync(join(copy, "data"));                       // a new, real folder in the copy (never the real data)
     writeFileSync(join(copy, "data", "orders.json"), failure.seed);
     for (const change of failure.changes) replaceOnce(join(copy, change.file), change.before, change.after);
+    // The copy answers GET /__triage-copy with this run's random ID, so the maker and the tests' globalSetup
+    // (triage-copy-check.ts) can tell it from any other server, the real demo app included.
+    const copyId = randomUUID();
+    replaceOnce(join(copy, "server.js"), "createServer((request, response) => {",
+      'createServer((request, response) => {\n  if (request.url === "/__triage-copy") { response.end(process.env.TRIAGE_COPY_ID ?? ""); return; }');
     if (!(await closedPort(port))) {
       throw new Error(`port ${port} is in use; stop whatever is running there and try again`);
     }
     if (failure.startServer) {
       server = spawn(process.execPath, [join(copy, "server.js")], {
-        env: { ...process.env, TIXLY_DEMO_PORT: String(port), TIXLY_API_KEY: "" },
+        env: { ...process.env, TIXLY_DEMO_PORT: String(port), TIXLY_API_KEY: "", TRIAGE_COPY_ID: copyId },
         stdio: "ignore",
       });
       await waitForServer(`http://127.0.0.1:${port}/`);
       if (server.exitCode !== null) throw new Error(`the copy's server stopped; something else answered on port ${port}`);
+      const id = await fetch(`http://127.0.0.1:${port}/__triage-copy`).then((r) => r.text()).catch(() => "");
+      if (id.trim() !== copyId) throw new Error(`the server on port ${port} isn't this run's copy; stopping before any test runs`);
     }
     rmSync(output, { recursive: true, force: true });
     const run = spawnSync("npx", ["playwright", "test", "--config", "triage.config.ts", failure.test], {
       cwd: here,
       encoding: "utf8",
       timeout: 180_000,
-      env: { ...process.env, TIXLY_BASE_URL: `http://127.0.0.1:${port}`, TRIAGE_RETRIES: String(failure.retries), TRIAGE_OUTPUT: output, FORCE_COLOR: "0" },
+      env: { ...process.env, TIXLY_BASE_URL: `http://127.0.0.1:${port}`, TRIAGE_COPY_ID: copyId, TRIAGE_RETRIES: String(failure.retries), TRIAGE_OUTPUT: output, FORCE_COLOR: "0" },
     });
     const log = hideFolders(`${run.stdout ?? ""}${run.stderr ?? ""}`, [copy, temp]);
     const errors = existsSync(output) ? readdirSync(output, { withFileTypes: true }).filter((e) => e.isDirectory())

@@ -45,7 +45,7 @@ for d in "$F"/failure-*; do
 done
 echo "   Personal data: e-mail addresses (also written with %40 for @), and phone numbers written with"
 echo "   separators, US style (555-123-4567, (555)123-4567) or starting with + and a country code; in every"
-echo "   text file and every text file inside a zip (files are told apart by content, not name). Not searched: images, and digits run together"
+echo "   text file and every text file inside a zip, read as UTF-8 and, where it looks like UTF-16, as UTF-16 (files are told apart by content, not name). Not searched: images, and digits run together"
 echo "   (traces are full of 10-digit time stamps)."
 for d in "$F"/failure-*; do
   # A crash's details (which name files on this computer) go to the screen, not the log.
@@ -72,8 +72,16 @@ def texts(root):
                             yield f"{os.path.relpath(p, root)} > {n}", member
             elif not data.startswith(IMAGE):
                 yield os.path.relpath(p, root), data
+def readings(data):
+    # The bytes as they are, and, for text that looks like UTF-16 (a byte-order mark, or many zero bytes),
+    # the same text decoded both ways, so an address written in UTF-16 is found too.
+    yield data
+    if data[:2] in (b"\xff\xfe", b"\xfe\xff") or data.count(b"\x00") > len(data) // 4:
+        for enc in ("utf-16-le", "utf-16-be"):
+            yield data.decode(enc, "replace").encode("utf-8", "replace")
 n = 0
-for name, data in texts(sys.argv[1]):
+for name, raw in texts(sys.argv[1]):
+  for data in readings(raw):
     data = data.replace(b"%40", b"@").replace(b"%2540", b"@")
     for rx, kind in ((EMAIL, "an e-mail address"), (PHONE, "a phone number"), (INTL, "a phone number")):
         for m in rx.finditer(data):
@@ -135,6 +143,9 @@ if starts and not unanchored:
     print(f"{late} {show(min(starts))} to {show(max(ends))}")
 PY
 )
+  # The bundles hold Playwright's trace.zip and nothing else zipped; the privacy scan above opens only files
+  # named .zip, so a zip under any other name could hide a secret from it.
+  [ "$(basename "$z")" = "trace.zip" ] || bad "$z: a zip not named trace.zip"
   case "$t" in
     before\ *) echo "   $z: ${t#before }" ;;
     late\ *) bad "$z: ${t#late } - its trace runs to or past Tom's first triage answer" ;;

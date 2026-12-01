@@ -37,7 +37,8 @@
 // a failure left out, a second class line, a class hidden in a comment, a formatted placeholder, a comment
 // that ends where it starts, a second class line as another kind of bullet, a class hidden in an HTML
 // element, a second class spelled with an entity or an invisible character, a line joined to the class
-// without an indent, a second class written with underscores, a second class as a nested bullet), and confirms each broken copy is
+// without an indent, a second class written with underscores, a second class as a nested bullet, a section
+// above the first heading as an indented or underlined heading, or inside a quote or a numbered item), and confirms each broken copy is
 // rejected. So a check that passes everything
 // can't go unnoticed, whatever the report's wording.
 //
@@ -65,7 +66,7 @@ const PLACEHOLDERS = new Set(["", "-", "--", "?", "tbd", "tba", "todo", "n/a", "
   "later", "pending", "to be decided", "to do"]);
 const FIELDS = ["Class", "Evidence cited", "Also seen", "Next action", "Who", "What would settle it"];
 
-type Entry = { id: string; classLine: string; cited: string[]; seen: string[]; next: string; who: string; settle: string; repeated: string[]; stray: number; hidden: boolean };
+type Entry = { id: string; classLine: string; cited: string[]; seen: string[]; next: string; who: string; settle: string; repeated: string[]; stray: number; hidden: boolean; preamble: number };
 
 const out: string[] = [];
 const say = (line = "") => out.push(line.split(homedir()).join("~"));
@@ -76,7 +77,10 @@ const say = (line = "") => out.push(line.split(homedir()).join("~"));
 function hasHidden(text: string): boolean {
   // Also: an HTML entity (&#97; shows as "a"), a backslash before punctuation (an escape), or an invisible
   // format character (a zero-width space): each lets a line read differently to a reader than to the check.
-  return /<!--|<[A-Za-z/!?]|^[ \t]*(```|~~~)|&[#A-Za-z0-9]+;|\\[!-\/:-@[-`{-~]|\p{Cf}/mu.test(text);
+  // Also any carriage return, form feed or vertical tab (Markdown may end a line there while the check doesn't),
+  // strikethrough (~~text~~ shows a reader something withdrawn that the check would still count), and any
+  // Markdown link or image ("[TBD](somewhere)" shows only "TBD", while the check would read the whole line).
+  return /<!--|<[A-Za-z/!?]|^[ \t]*(```|~~~)|&[#A-Za-z0-9]+;|\\[!-\/:-@[-`{-~]|\p{Cf}|[\r\f\v]|~~|\]\(|\]\[|^ {0,3}\[[^\]]+\]:/mu.test(text);
 }
 
 // A field label written any other way than "- **Name:**" at the start of a line (another bullet, an indent,
@@ -101,8 +105,22 @@ function strayLabels(section: string): number {
   return stray;
 }
 
+// The text above the first "## " section may hold only the title ("# ..." on its first line), blank lines
+// and plain paragraph lines: each must start, unindented, with a letter, a digit, a backtick, "(" or "**"
+// followed by text, and not be a numbered item or name a field. Anything else (an indented or underlined
+// heading, a quote, a list or numbered item) could show a reader a section the check never reads.
+function preambleProblems(preamble: string): number {
+  return preamble.split("\n").filter((line, i) => {
+    if (line.trim() === "" || (i === 0 && /^# \S/.test(line))) return false;
+    const plain = /^([A-Za-z0-9`(]|\*\*\S)/.test(line) && !/^\d{1,9}[.)](\s|$)/.test(line) && !LABEL.test(line) &&
+      !new RegExp(`(${KNOWN.join("|")})[*_\\s]*:`, "i").test(line);
+    return !plain;
+  }).length;
+}
+
 function parseReport(text: string): Entry[] {
   const hidden = hasHidden(text);
+  const preamble = preambleProblems(text.split(/^## /m)[0]);
   return text.split(/^## /m).slice(1).map((section) => {
     // A field's value runs on over the lines after it that start with two spaces.
     const all = (name: string) => [...section.matchAll(new RegExp(`^- \\*\\*${name}:\\*\\*(.*(?:\\n  .*)*)$`, "gm"))]
@@ -120,6 +138,7 @@ function parseReport(text: string): Entry[] {
       repeated: FIELDS.filter((name) => all(name).length > 1),
       stray: strayLabels(section),
       hidden,
+      preamble,
     };
   });
 }
@@ -189,6 +208,7 @@ function check(entries: Entry[], folders: string[], report: boolean): string[] {
     if (!folders.includes(entry.id)) own.push("there is no failure folder with this name");
     if (!entry.classLine) own.push("no class");
     else if (!cls) own.push(`the class "${entry.classLine}" isn't exactly one of the five`);
+    if (entry.preamble) own.push(`${entry.preamble} line(s) above the first section that could show a heading, a list item or a field`);
     if (entry.hidden) own.push("the report has an HTML comment, an HTML tag or a code block (none is allowed: each can hide text)");
     if (entry.stray) own.push(`${entry.stray} line(s) that aren't a field written "- **Name:**", a two-space continuation of one, or blank`);
     for (const name of entry.repeated) own.push(`"${name}" is given more than once`);
@@ -216,7 +236,8 @@ function check(entries: Entry[], folders: string[], report: boolean): string[] {
 // Breaks one thing at a time in copies of the report's own sections; each broken copy must be rejected.
 function selfTest(text: string, entries: Entry[], folders: string[]): boolean {
   const copy = () => entries.map((e) => ({ ...e, cited: [...e.cited], seen: [...e.seen], repeated: [...e.repeated] }));
-  const firstClass = text.match(/^- \*\*Class:\*\*.*$/m)?.[0] ?? "";
+  // The first section's class line (searched from the first "## " heading, so text above it can't be picked).
+  const firstClass = text.slice(text.search(/^## /m)).match(/^- \*\*Class:\*\*.*$/m)?.[0] ?? "";
   const otherClass = classOf(entries[0]?.classLine ?? "") === "test defect" ? "product bug" : "test defect";
   const first = entries[0];
   const other = entries.find((e) => e.id !== first.id && e.cited.length);
@@ -246,6 +267,14 @@ function selfTest(text: string, entries: Entry[], folders: string[]): boolean {
     ["a comment that ends where it starts", () => parseReport(text.replace(firstClass, `${firstClass}\n<!-->\n- **Class:** ${otherClass}\n<!-- x -->`))],
     ["a second class line as another kind of bullet", () => parseReport(text.replace(firstClass, `${firstClass}\n* **Class:** ${otherClass}`))],
     ["a class hidden in an HTML element", () => parseReport(text.replace(firstClass, `<div hidden>\n${firstClass}\n</div>\n\n- **Class**: ${otherClass}`))],
+    ["a section above the first heading, as an indented heading", () => parseReport(text.replace(/^## /m, ` ## ${entries[0]?.id ?? "failure-A"}\n\n* **Class:** ${otherClass}\n\n## `))],
+    ["a section above the first heading, underlined with dashes", () => parseReport(text.replace(/^## /m, `${entries[1]?.id ?? "failure-B"}\n---------\n\n* **Class:** ${otherClass}\n\n## `))],
+    ["a section above the first heading, inside a quote", () => parseReport(text.replace(/^## /m, `> ## ${entries[0]?.id ?? "failure-A"}\n>\n> Class: ${otherClass}\n\n## `))],
+    ["a section above the first heading, inside a numbered item", () => parseReport(text.replace(/^## /m, `1. ## ${entries[0]?.id ?? "failure-A"}\n   Class: ${otherClass}\n\n## `))],
+    ["an owner hidden behind a link", () => parseReport(text.replace(firstClass, `${firstClass}\n- **Note after the comparison:** [TBD](QA)`))],
+    ["a citation struck through", () => parseReport(text.replace(firstClass, `${firstClass}\n- **Note after the comparison:** ~~withdrawn~~`))],
+    ["a second class after a bare carriage return", () => parseReport(text.replace(firstClass, `${firstClass}\r* **Class:** ${otherClass}`))],
+    ["a field in plain text above the first heading", () => parseReport(text.replace(/^## /m, `${entries[0]?.id ?? "failure-A"} Class: ${otherClass}. Who: nobody.\n\n## `))],
     ["a second class as a nested bullet", () => parseReport(text.replace(firstClass, `${firstClass}\n  - **Class:** ${otherClass}`))],
     ["a line joined to the class line without an indent", () => parseReport(text.replace(firstClass, `${firstClass}\nor maybe ${otherClass}`))],
     ["a second class written with underscores", () => parseReport(text.replace(firstClass, `${firstClass}\n- __Class:__ ${otherClass}`))],

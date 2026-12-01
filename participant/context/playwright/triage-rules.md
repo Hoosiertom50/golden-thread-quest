@@ -1,7 +1,8 @@
 # Triage rules: classifying a failed test
 
 Tom Carter's signs for each class, given on 12-01-2026 **before** he saw any of the failures in
-`participant/evidence/playwright-failure-triage/playwright-attempt-014/failures/` (this file was first saved
+`participant/evidence/playwright-failure-triage/playwright-attempt-014/failures/`; the product-bug sign was
+revised after the triage, and its first version is kept below it (this file was first saved
 at 11:27 AM, by the Claude Code session's time stamps; the failures were recorded from 12:45 PM to
 12:46 PM, `logs/supporting-checks.txt` in the attempt folder). Tom's own words
 are quoted. Each "Evidence needed" list was drafted by Claude from Tom's sign, to say what a bundle must

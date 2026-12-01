@@ -57,7 +57,7 @@ triage) lets any later change be spotted, and no file in a bundle may be a link.
 | The check | `participant/tests/playwright/tools/failure-triage-check.ts` |
 | The supporting checks | `participant/tests/playwright/tools/triage-supporting-checks.sh` |
 | The failure maker | `participant/tests/playwright/tools/make-triage-failures.ts` |
-| The tests and their configuration | `participant/tests/playwright/triage-tests/`, `participant/tests/playwright/triage.config.ts` |
+| The tests and their configuration | `participant/tests/playwright/triage-tests/`, `participant/tests/playwright/triage.config.ts`, `participant/tests/playwright/triage-copy-check.ts` |
 
 ## How to reproduce the behavior
 
@@ -97,11 +97,14 @@ or a check failed, 2 couldn't run (for example a port already in use).
 2. **Each classification cites a file in its evidence bundle.** "Every classification cites a file in
    its own bundle: yes. Failures classified without a cited file: 0." The check confirms each cited file
    is an ordinary file inside that failure's own folder, spelled exactly as on disk, and not a link. Its
-   self-test breaks copies of the report's own sections in 25 ways (among them a removed citation,
+   self-test breaks copies of the report's own sections in 33 ways (among them a removed citation,
    another failure's file, a missing file, a path out of the bundle, a negated class, a duplicate section,
    a placeholder owner, one dressed up as "**_TBD_**!", a second class line, a class hidden in a comment,
-   one hidden in an HTML element, one spelled with an HTML entity or an invisible character, one written
-   with underscores, one as a nested bullet, and a line joined to the class line without an indent) and
+   one hidden in an HTML element, one spelled with an HTML entity or an invisible character, one after a
+   bare carriage return, text struck through, an owner hidden behind a link, one written
+   with underscores, one as a nested bullet, a line joined to the class line without an indent, and a
+   second section hidden above the first heading, as a heading, in a quote, in a numbered item or as a
+   field in plain text) and
    shows each one rejected. The report may hold no HTML comment, HTML tag, fenced code block, HTML entity,
    backslash escape or invisible character, since each could make text read differently to the check
    and to a reader,
@@ -181,8 +184,12 @@ even once." The first version stays in the rules file, with the reason it change
   made the failures during the triage, Tom said "no".
 - The failure maker was tightened after the bundles were made: it now refuses a busy port, a linked data
   folder and a rerun without `--again`; it counts a failure as made only when the planned sign appears;
-  and it writes the ground truth after all six are made (with a new header), not before. The six bundles
-  came from the earlier version, which made the same changes to the copies.
+  and it writes the ground truth after all six are made (with a new header), not before. Each copy now
+  also answers a check route with a random ID made for that run, and both the maker and the tests'
+  setup (`triage-copy-check.ts`) refuse to run unless the server reached gives that ID back, so the save
+  tests can never be pointed at the real demo app (tested on a scratch copy: a demo app without the ID is
+  refused before any test runs, and its saved orders are unchanged). The six bundles came from the
+  earlier version, which made the same changes to the copies.
 
 ## The reflection: how would you notice your triage is biased toward test defect?
 
@@ -195,6 +202,8 @@ classification passes without a cited file in its own bundle.
 
 - The failures were made on purpose in copies of a small demo app; real failures are messier, and some
   causes mix (a slow environment that also exposes a real timeout bug).
+- The check reads the report's fields, not the meaning of its sentences: a sentence of ordinary prose (in
+  a note, say) could still contradict a field, and only a reader would notice.
 - The check confirms each classification cites a real, non-empty file in its own bundle; it doesn't
   judge whether the class is right (the ground-truth comparison is printed for information), and a
   placeholder that isn't on its list of common ones ("TBD", "nobody", "not sure", …) gets through.
@@ -237,3 +246,15 @@ Start times are from the Claude Code session.
 | 6 | 12-01-2026 3:17 PM | breaker, secrets, grader | fixed: only one trace.zip per bundle was time-checked (now every .zip at any depth); who drafted the revised data list and when; failure-A's "missing file" called an environment problem though Tom's environment rule covers only an app that never loads; session-only quotes now labeled |
 | 7 | 12-01-2026 3:20 PM | breaker, grader (secrets: round 6 clean) | fixed: an unindented line Markdown joins to a field, a second class written with underscores or without bold (now every line of a section must be a known field, a two-space continuation or blank), a zip named in capitals skipped (zips are now told by their first bytes); Lows: exact spacing in two quotes, who drafted failure-A's settle line, failure-A's next action now says the file must be remade, a comment |
 | 8 | 12-01-2026 3:24 PM | breaker, secrets, grader | fixed: a second field written as a nested bullet passed as a continuation line (continuations may no longer be list items, numbered items, headings, quotes or field labels); Low: the rules described as all given before the triage; grader and secrets: no High or Medium |
+| 9 | 12-01-2026 3:26 PM | breaker, secrets, grader | fixed: the text above the first section wasn't checked, so an indented or underlined heading there could hold a second section (now only the title and plain paragraphs are allowed there); Low: the rules file's header said every sign came before the triage; grader and secrets: no High or Medium |
+| 10 | 12-01-2026 3:29 PM | breaker, secrets, grader | fixed: a section above the first heading inside a quote or a numbered item (now every line there must be the title, blank, or a plain paragraph line); grader and secrets: nothing at all |
+| 11 | 12-01-2026 3:31 PM | breaker, secrets, grader | fixed: a field written in plain text above the first heading; prose that contradicts a field is now a stated limitation; grader and secrets: nothing at all |
+| 12 | 12-01-2026 3:33 PM | breaker, secrets, grader | fixed: a bare carriage return (an invisible line break) let a second field through (now no carriage return, form feed or vertical tab is allowed); grader and secrets: nothing at all |
+| 13 | 12-01-2026 3:35 PM | breaker, secrets, grader | fixed: struck-through text (shown as withdrawn, still counted) is now refused; grader and secrets: nothing at all |
+
+Copilot (GitHub's reviewer) also reviewed a copy of these files on a practice pull request, alongside the
+rounds above:
+
+| Copilot round | Started | Result |
+|---|---|---|
+| 1 | 12-01-2026 3:27 PM | fixed: (High) the tests could be pointed at the real demo app and save orders into it (now a per-run copy ID is required); a value hidden behind a Markdown link; a zip under another name skipping the privacy scan; e-mail addresses written in UTF-16 |

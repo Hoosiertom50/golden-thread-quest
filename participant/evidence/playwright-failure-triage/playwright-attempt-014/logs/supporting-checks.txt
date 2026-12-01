@@ -1,4 +1,4 @@
-Supporting checks for playwright-failure-triage, run 12-01-2026 3:26 PM
+Supporting checks for playwright-failure-triage, run 12-01-2026 3:40 PM
 
 1. Privacy scan of each bundle (tools/failure-evidence-check.ts)
    failure-A: PASS
@@ -9,7 +9,7 @@ Supporting checks for playwright-failure-triage, run 12-01-2026 3:26 PM
    failure-F: PASS
    Personal data: e-mail addresses (also written with %40 for @), and phone numbers written with
    separators, US style (555-123-4567, (555)123-4567) or starting with + and a country code; in every
-   text file and every text file inside a zip (files are told apart by content, not name). Not searched: images, and digits run together
+   text file and every text file inside a zip, read as UTF-8 and, where it looks like UTF-16, as UTF-16 (files are told apart by content, not name). Not searched: images, and digits run together
    (traces are full of 10-digit time stamps).
    failure-A: none
    failure-B: none

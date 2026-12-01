@@ -1,4 +1,4 @@
-failure-triage-check, run 12-01-2026 3:26 PM
+failure-triage-check, run 12-01-2026 3:40 PM
 Report: context/playwright/triage-report.md; bundles: evidence/playwright-failure-triage/playwright-attempt-014/failures/ (6 failure folders)
 
 Self-test: copies of the report's own sections, each with one thing broken, must all be rejected
@@ -22,6 +22,14 @@ Self-test: copies of the report's own sections, each with one thing broken, must
   PASS  a comment that ends where it starts: rejected
   PASS  a second class line as another kind of bullet: rejected
   PASS  a class hidden in an HTML element: rejected
+  PASS  a section above the first heading, as an indented heading: rejected
+  PASS  a section above the first heading, underlined with dashes: rejected
+  PASS  a section above the first heading, inside a quote: rejected
+  PASS  a section above the first heading, inside a numbered item: rejected
+  PASS  an owner hidden behind a link: rejected
+  PASS  a citation struck through: rejected
+  PASS  a second class after a bare carriage return: rejected
+  PASS  a field in plain text above the first heading: rejected
   PASS  a second class as a nested bullet: rejected
   PASS  a line joined to the class line without an indent: rejected
   PASS  a second class written with underscores: rejected
