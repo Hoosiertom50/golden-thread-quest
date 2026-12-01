@@ -1,4 +1,4 @@
-failure-triage-check, run 12-01-2026 3:52 PM
+failure-triage-check, run 12-01-2026 4:01 PM
 Report: context/playwright/triage-report.md; bundles: evidence/playwright-failure-triage/playwright-attempt-014/failures/ (6 failure folders)
 
 Self-test: copies of the report's own sections, each with one thing broken, must all be rejected

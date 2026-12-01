@@ -53,22 +53,58 @@ echo "   (traces are full of 10-digit time stamps)."
 for d in "$F"/failure-*; do
   # A crash's details (which name files on this computer) go to the screen, not the log.
   hits=$(python3 - "$d" 2>/dev/null <<'PY2'
-import io, os, re, sys, zipfile
+import io, os, re, struct, sys, zipfile
 EMAIL = re.compile(rb"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}")
 FRAME = re.compile(rb"page@[0-9a-f]{32}-\d{13}\.jpeg")
 INTL = re.compile(rb"(?<![\w+])\+\d{1,3}[ .-]?\(?\d{1,4}\)?(?:[ .-]?\d{2,4}){2,4}\b")
 PHONE = re.compile(rb"(?<![\d.$])(?:\(\d{3}\) ?|\b\d{3}[-. ])\d{3}[-. ]\d{4}\b")
 IMAGE = (b"\x89PNG", b"\xff\xd8\xff", b"RIFF", b"GIF8")  # PNG, JPEG, WebP, GIF: told by content, not name
 COMPRESSED = (b"\x1f\x8b", b"BZh", b"7z\xbc\xaf", b"\xfd7zXZ")  # gzip, bzip2, 7-Zip, xz: never readable here
+def unlisted(path):
+    # Bytes in a zip that none of its listed entries covers: an entry left out of the zip's index is read by no
+    # scan that goes by the index (this one and the credential scan alike), so the listed entries must fill the
+    # file from its first byte to the index, with no gap.
+    data = open(path, "rb").read()
+    with zipfile.ZipFile(path) as z:
+        infos = sorted(z.infolist(), key=lambda i: i.header_offset)
+        start_dir = z.start_dir
+    pos = 0
+    for i in infos:
+        h = i.header_offset
+        if h != pos or data[h:h + 4] != b"PK\x03\x04":
+            return True
+        name_len, extra_len = struct.unpack("<HH", data[h + 26:h + 30])
+        pos = h + 30 + name_len + extra_len + i.compress_size
+        if i.flag_bits & 0x08:  # a data descriptor: Playwright's traces have none, and no scan reads its bytes
+            return True
+    return pos != start_dir
 def texts(root):
     for dp, _, fs in os.walk(root):
         for f in fs:
             p = os.path.join(dp, f)
+            # the file's own path too, in case a name carries personal data
+            yield os.path.relpath(p, root) + " (its path)", os.path.relpath(p, root).encode("utf-8", "replace")
             with open(p, "rb") as fh:
                 data = fh.read()
             if data.startswith(COMPRESSED):
                 raise SystemExit(f"a compressed file that isn't a zip: {os.path.relpath(p, root)}")
             if zipfile.is_zipfile(p):  # a zip, whatever its name and wherever it starts in the file
+                if unlisted(p):
+                    raise SystemExit(f"a zip with bytes no listed entry covers: {os.path.relpath(p, root)}")
+                # Each entry's name, extra fields and comment too (from the index and from its local header):
+                # they're stored as plain text outside any member's contents. Each is searched on its own, so
+                # neighbouring bytes can't run into a match.
+                with zipfile.ZipFile(p) as z:
+                    where = os.path.relpath(p, root) + " (an entry's name, fields or comment)"
+                    for i in z.infolist():
+                        h = i.header_offset
+                        name_len, extra_len = struct.unpack("<HH", data[h + 26:h + 30])
+                        for part in (i.filename.encode("utf-8", "replace"), i.extra, i.comment,
+                                     data[h + 30:h + 30 + name_len], data[h + 30 + name_len:h + 30 + name_len + extra_len]):
+                            if part:
+                                yield where, part
+                    if z.comment:
+                        yield os.path.relpath(p, root) + " (the zip's comment)", z.comment
                 with zipfile.ZipFile(p) as z:
                     for n in z.namelist():
                         member = z.read(n)

@@ -188,7 +188,8 @@ even once." The first version stays in the rules file, with the reason it change
   also answers a check route with a random ID made for that run, and both the maker and the tests'
   setup (`triage-copy-check.ts`) refuse to run unless the server reached gives that ID back, so the save
   tests can never be pointed at the real demo app (tested on a scratch copy: a demo app without the ID is
-  refused before any test runs, and its saved orders are unchanged). The six bundles came from the
+  refused before any test runs, and its saved orders are unchanged; a server that drops just the ID
+  request is refused too, since only a refused connection counts as nothing listening). The six bundles came from the
   earlier version, which made the same changes to the copies. It also refuses to copy the app if any file
   in it is a link, since an edit to a copied link would write through to the real file (tested on a
   scratch copy: a linked review.html is refused before anything is copied, and its original is unchanged).
@@ -256,6 +257,9 @@ Start times are from the Claude Code session.
 | 14 | 12-01-2026 3:41 PM | breaker, secrets, grader | fixed: strikethrough with single tildes (now no tilde at all); a zip with bytes in front of it went unscanned (zips are now found by what Python's zip reader accepts, and other compressed files fail); Low: a script comment; grader and secrets: no High or Medium |
 | 15 | 12-01-2026 3:44 PM | breaker, secrets, grader | fixed: a compressed file or a disguised zip inside trace.zip went unscanned (every member of a zip now gets the same tests as a file); grader and secrets: nothing at all |
 | 16 | 12-01-2026 3:47 PM | breaker, secrets, grader | fixed: a zip with its end record cut off was searched as raw bytes (a zip's start marker in anything that isn't a readable zip now stops the search); grader and secrets: nothing at all, and a full read of this page found nothing out of date |
+| 17 | 12-01-2026 3:52 PM | breaker, secrets, grader | fixed: a zip entry left out of the zip's index was read by neither scan (the listed entries must now fill each zip with no gap); grader and secrets: nothing at all |
+| 18 | 12-01-2026 3:55 PM | breaker, secrets, grader | fixed: personal data in a zip entry's name, extra fields or comment wasn't searched (now each is searched on its own); grader and secrets: nothing at all |
+| 19 | 12-01-2026 3:58 PM | breaker, secrets, grader | fixed: bytes in a zip's data descriptor were counted as covered but read by no scan (Playwright's traces have none, so any entry with one now stops the search); grader and secrets: nothing at all |
 
 Copilot (GitHub's reviewer) also reviewed a copy of these files on a practice pull request, alongside the
 rounds above:
@@ -264,3 +268,4 @@ rounds above:
 |---|---|---|
 | 1 | 12-01-2026 3:27 PM | fixed: (High) the tests could be pointed at the real demo app and save orders into it (now a per-run copy ID is required); a value hidden behind a Markdown link; a zip under another name skipping the privacy scan; e-mail addresses written in UTF-16 |
 | 2 | 12-01-2026 3:41 PM | all four round-1 issues confirmed resolved; fixed: (High) a link inside the demo app would let the maker's edits write through to the real file (links now refused); e-mail addresses written with JSON escapes (now undone before the search); answer times read in the local time zone of whoever runs the check (now exact moments with their UTC offset, tested in three time zones) |
+| 3 | 12-01-2026 3:52 PM | no open issues left from rounds 1-2; fixed: (High) any failure to fetch the copy ID was treated as "nothing listening" (now only a refused connection is; a server that drops the ID request stops the run, tested); personal data in file paths (now searched; zip names, fields and comments were already fixed in deep round 18) |
