@@ -13,7 +13,7 @@
 #      from the start's clock time plus the last event's counter time), failing if any trace ends at or
 #      after Tom's first triage answer (TRIAGE_FIRST below);
 #   3. that the real demo app's saved orders (demo-app/data/orders.json) are byte-identical to the
-#      version in the last commit before this quest's work (BASE below), and that nothing under demo-app/
+#      version in the commit this quest's work sits on (BASE below), and that nothing under demo-app/
 #      has changed since then, committed or not;
 #   4. that each failure's section of the saved ground truth is exactly what the failure maker's answer key
 #      (its FAILURES list) writes. Only the header above the sections can differ: the maker's header wording
@@ -23,7 +23,7 @@
 # exit 2 when run from the wrong folder.
 F=../../evidence/playwright-failure-triage/playwright-attempt-014/failures
 GT=../../context/playwright/ground-truth.md
-# The last commit before this quest's work began (the review of the previous quest, 12-01-2026).
+# The commit this quest's work sits on (the latest commit; none of this quest's files are in it).
 BASE=6bb5b6d
 # When Tom gave his last triage answer: the time stamp of his message in the Claude Code session (that log
 # isn't in this repository; triage-report.md gives the same time).
@@ -239,7 +239,7 @@ $zips
 EOF
 done
 echo
-echo "3. The real demo app's saved orders, against the last commit before this quest's work ($BASE)"
+echo "3. The real demo app's saved orders, against the commit this quest's work sits on ($BASE)"
 # Compared with that fixed commit, not with HEAD: after the hand-in commit, HEAD would hold whatever is on
 # disk, so a changed file would look unchanged.
 ORDERS=participant/tests/playwright/demo-app/data/orders.json

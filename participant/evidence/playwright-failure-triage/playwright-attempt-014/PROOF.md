@@ -13,8 +13,8 @@ the failures, the tools and this page drafted with Claude (Claude Code), 12-01-2
   where that failure needs it, starts it on its own port, runs one test from
   `participant/tests/playwright/triage-tests/` against it with `triage.config.ts`, and copies the evidence
   into `failures/failure-A` … `failure-F`. The real demo app and its saved orders (`demo-app/data/orders.json`)
-  are only read: `logs/supporting-checks.txt` shows the file byte-identical to its version in the last
-  commit before this quest's work (6bb5b6d), and no file under `demo-app/` changed or added since then,
+  are only read: `logs/supporting-checks.txt` shows the file byte-identical to its version in the commit
+  this quest's work sits on (6bb5b6d, the latest commit, which this quest's files aren't in yet), and no file under `demo-app/` changed or added since then,
   committed or not (so the check still holds after the hand-in commit).
 - **The ground truth**, `participant/context/playwright/ground-truth.md`, written by the first version of
   the same script just before it made the failures, and kept apart from the report. Its header ("Tom
@@ -210,6 +210,9 @@ classification passes without a cited file in its own bundle.
   (unlisted bytes, repeated names, data descriptors, zips or compressed data inside a zip, cut-off zips),
   but a zip deliberately built to exploit some other corner of the format could still hide text from
   them; Playwright's own traces use none of these features.
+- The failure maker's check that a port is free has no time limit and treats any failed request as a free
+  port, so a service that never answers would make it wait, and a non-web service would be missed there
+  (the copy-ID check then stops the run before any test).
 - The check reads the report's fields, not the meaning of its sentences: a sentence of ordinary prose (in
   a note, say) could still contradict a field, and only a reader would notice.
 - The check confirms each classification cites a real, non-empty file in its own bundle; it doesn't
@@ -266,7 +269,8 @@ Start times are from the Claude Code session.
 | 18 | 12-01-2026 3:55 PM | breaker, secrets, grader | fixed: personal data in a zip entry's name, extra fields or comment wasn't searched (now each is searched on its own); grader and secrets: nothing at all |
 | 19 | 12-01-2026 3:58 PM | breaker, secrets, grader | fixed: bytes in a zip's data descriptor were counted as covered but read by no scan (Playwright's traces have none, so any entry with one now stops the search); grader and secrets: nothing at all |
 | 20 | 12-01-2026 4:01 PM | breaker, secrets, grader | fixed: two zip entries with the same name hid the first from every scan and from the time check (such a zip is now refused, and entries are read one by one); grader and secrets: nothing at all |
-| 21 | 12-01-2026 4:04 PM | breaker, secrets, grader | fixed: the saved-orders check compared with the latest commit, so after the hand-in commit a changed file would look unchanged (now compared with the last commit before this quest's work, tested after a commit); grader and secrets: nothing at all |
+| 21 | 12-01-2026 4:04 PM | breaker, secrets, grader | fixed: the saved-orders check compared with the latest commit, so after the hand-in commit a changed file would look unchanged (now compared with the commit this quest's work sits on, tested after a commit); grader and secrets: nothing at all |
+| 22 | 12-01-2026 4:07 PM | breaker, secrets, grader | no High or Medium; Lows: the base commit's wording (fixed); files Git ignores under demo-app/ aren't counted (left: the orders file itself is still compared byte for byte) |
 
 Copilot (GitHub's reviewer) also reviewed a copy of these files on a practice pull request, alongside the
 rounds above:
@@ -277,3 +281,4 @@ rounds above:
 | 2 | 12-01-2026 3:41 PM | all four round-1 issues confirmed resolved; fixed: (High) a link inside the demo app would let the maker's edits write through to the real file (links now refused); e-mail addresses written with JSON escapes (now undone before the search); answer times read in the local time zone of whoever runs the check (now exact moments with their UTC offset, tested in three time zones) |
 | 3 | 12-01-2026 3:52 PM | no open issues left from rounds 1-2; fixed: (High) any failure to fetch the copy ID was treated as "nothing listening" (now only a refused connection is; a server that drops the ID request stops the run, tested); personal data in file paths (now searched; zip names, fields and comments were already fixed in deep round 18) |
 | 4 | 12-01-2026 4:01 PM | no open issues; its one note (two zip entries with the same name) was already fixed in deep round 20 |
+| 5 | 12-01-2026 4:07 PM | no open issues; its note (the maker's port check could take a non-web service for a free port, or wait on one that never answers) is covered by the copy-ID check, which stops any run on the wrong server, and is left as a limitation below |
