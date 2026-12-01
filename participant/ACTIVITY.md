@@ -210,3 +210,4 @@ Every change this application made to your files, newest last.
 - `2026-12-01T17:38:34Z` jira-read-story: evidence_ready → locally_validated (Record that every required validator returned a qualifying result.)
 - `2026-12-01T17:38:56Z` jira-read-story: locally_validated → submitted (Ask a reviewer to decide.)
 - `2026-12-01T17:38:56Z` Submitted jira-read-story for review as submission-20261201173856-da3f66.
+- `2026-12-01T17:47:28Z` Review of jira-read-story: approved by Claude (automated reviewer).

@@ -318,9 +318,10 @@ attempts:
   quest_id: jira-read-story
   quest_version: 1
   content_hash: sha256:0549ccdee0f4acc04c78aef47afcb14a7449c9de22d042a208f9d793620aae47
-  state: submitted
+  state: verified
   started_at: '2026-12-01T13:47:18Z'
-  updated_at: '2026-12-01T17:38:56Z'
+  updated_at: '2026-12-01T17:47:28Z'
   evidence_path: participant/evidence/jira-read-story/jira-attempt-004
   submission_id: submission-20261201173856-da3f66
-updated_at: '2026-12-01T17:38:56Z'
+  review_id: review-20261201174728-8c5483
+updated_at: '2026-12-01T17:47:28Z'
