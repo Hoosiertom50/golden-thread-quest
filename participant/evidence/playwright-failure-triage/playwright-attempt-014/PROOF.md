@@ -97,11 +97,11 @@ or a check failed, 2 couldn't run (for example a port already in use).
 2. **Each classification cites a file in its evidence bundle.** "Every classification cites a file in
    its own bundle: yes. Failures classified without a cited file: 0." The check confirms each cited file
    is an ordinary file inside that failure's own folder, spelled exactly as on disk, and not a link. Its
-   self-test breaks copies of the report's own sections in 33 ways (among them a removed citation,
+   self-test breaks copies of the report's own sections in 34 ways (among them a removed citation,
    another failure's file, a missing file, a path out of the bundle, a negated class, a duplicate section,
    a placeholder owner, one dressed up as "**_TBD_**!", a second class line, a class hidden in a comment,
    one hidden in an HTML element, one spelled with an HTML entity or an invisible character, one after a
-   bare carriage return, text struck through, an owner hidden behind a link, one written
+   bare carriage return, text struck through (with two tildes or one), an owner hidden behind a link, one written
    with underscores, one as a nested bullet, a line joined to the class line without an indent, and a
    second section hidden above the first heading, as a heading, in a quote, in a numbered item or as a
    field in plain text) and
@@ -189,7 +189,9 @@ even once." The first version stays in the rules file, with the reason it change
   setup (`triage-copy-check.ts`) refuse to run unless the server reached gives that ID back, so the save
   tests can never be pointed at the real demo app (tested on a scratch copy: a demo app without the ID is
   refused before any test runs, and its saved orders are unchanged). The six bundles came from the
-  earlier version, which made the same changes to the copies.
+  earlier version, which made the same changes to the copies. It also refuses to copy the app if any file
+  in it is a link, since an edit to a copied link would write through to the real file (tested on a
+  scratch copy: a linked review.html is refused before anything is copied, and its original is unchanged).
 
 ## The reflection: how would you notice your triage is biased toward test defect?
 
@@ -251,6 +253,9 @@ Start times are from the Claude Code session.
 | 11 | 12-01-2026 3:31 PM | breaker, secrets, grader | fixed: a field written in plain text above the first heading; prose that contradicts a field is now a stated limitation; grader and secrets: nothing at all |
 | 12 | 12-01-2026 3:33 PM | breaker, secrets, grader | fixed: a bare carriage return (an invisible line break) let a second field through (now no carriage return, form feed or vertical tab is allowed); grader and secrets: nothing at all |
 | 13 | 12-01-2026 3:35 PM | breaker, secrets, grader | fixed: struck-through text (shown as withdrawn, still counted) is now refused; grader and secrets: nothing at all |
+| 14 | 12-01-2026 3:41 PM | breaker, secrets, grader | fixed: strikethrough with single tildes (now no tilde at all); a zip with bytes in front of it went unscanned (zips are now found by what Python's zip reader accepts, and other compressed files fail); Low: a script comment; grader and secrets: no High or Medium |
+| 15 | 12-01-2026 3:44 PM | breaker, secrets, grader | fixed: a compressed file or a disguised zip inside trace.zip went unscanned (every member of a zip now gets the same tests as a file); grader and secrets: nothing at all |
+| 16 | 12-01-2026 3:47 PM | breaker, secrets, grader | fixed: a zip with its end record cut off was searched as raw bytes (a zip's start marker in anything that isn't a readable zip now stops the search); grader and secrets: nothing at all, and a full read of this page found nothing out of date |
 
 Copilot (GitHub's reviewer) also reviewed a copy of these files on a practice pull request, alongside the
 rounds above:
@@ -258,3 +263,4 @@ rounds above:
 | Copilot round | Started | Result |
 |---|---|---|
 | 1 | 12-01-2026 3:27 PM | fixed: (High) the tests could be pointed at the real demo app and save orders into it (now a per-run copy ID is required); a value hidden behind a Markdown link; a zip under another name skipping the privacy scan; e-mail addresses written in UTF-16 |
+| 2 | 12-01-2026 3:41 PM | all four round-1 issues confirmed resolved; fixed: (High) a link inside the demo app would let the maker's edits write through to the real file (links now refused); e-mail addresses written with JSON escapes (now undone before the search); answer times read in the local time zone of whoever runs the check (now exact moments with their UTC offset, tested in three time zones) |

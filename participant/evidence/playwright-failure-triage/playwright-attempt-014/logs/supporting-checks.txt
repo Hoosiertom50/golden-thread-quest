@@ -1,4 +1,4 @@
-Supporting checks for playwright-failure-triage, run 12-01-2026 3:40 PM
+Supporting checks for playwright-failure-triage, run 12-01-2026 3:52 PM
 
 1. Privacy scan of each bundle (tools/failure-evidence-check.ts)
    failure-A: PASS
@@ -9,7 +9,7 @@ Supporting checks for playwright-failure-triage, run 12-01-2026 3:40 PM
    failure-F: PASS
    Personal data: e-mail addresses (also written with %40 for @), and phone numbers written with
    separators, US style (555-123-4567, (555)123-4567) or starting with + and a country code; in every
-   text file and every text file inside a zip, read as UTF-8 and, where it looks like UTF-16, as UTF-16 (files are told apart by content, not name). Not searched: images, and digits run together
+   text file and every text file inside a zip, read as UTF-8 and, where it looks like UTF-16, as UTF-16, and with JSON escapes undone (files are told apart by content, not name). Not searched: images, and digits run together
    (traces are full of 10-digit time stamps).
    failure-A: none
    failure-B: none
@@ -21,14 +21,14 @@ Supporting checks for playwright-failure-triage, run 12-01-2026 3:40 PM
 2. When each failure was recorded: the start and end of every zip in its bundle (at any depth, whatever its name). A trace gives the clock time only
    at its start (wallTime) and times every later event from a counter (monotonicTime), so each trace
    file's end is its start plus its last event's counter time. Every trace file must end before Tom's
-   first triage answer, 12-01-2026 12:47:32 PM (his last came at 12-01-2026 12:49:22 PM; both times are the time stamps
+   first triage answer, 12-01-2026 12:47:32 PM -0500 (his last came at 12-01-2026 12:49:22 PM -0500; both times are the time stamps
    of his messages in the Claude Code session).
-   failure-A/orders-list.triage.ts-Your-orders-lists-the-saved-orders-chromium/trace.zip: 12-01-2026 12:45:51 PM to 12-01-2026 12:45:56 PM
-   failure-B/review-total.triage.ts-the-6aafb-he-full-total-fees-included-chromium/trace.zip: 12-01-2026 12:45:58 PM to 12-01-2026 12:46:03 PM
-   failure-C/save-order.triage.ts-saving-an-order-confirms-it-chromium/trace.zip: 12-01-2026 12:46:04 PM to 12-01-2026 12:46:14 PM
-   failure-D/save-message.triage.ts-the-0831d-uyer-the-order-went-through-chromium/trace.zip: 12-01-2026 12:46:16 PM to 12-01-2026 12:46:21 PM
-   failure-E/review-total.triage.ts-the-6aafb-he-full-total-fees-included-chromium/trace.zip: 12-01-2026 12:46:22 PM to 12-01-2026 12:46:27 PM
-   failure-F/review-total.triage.ts-the-6aafb-he-full-total-fees-included-chromium/trace.zip: 12-01-2026 12:46:29 PM to 12-01-2026 12:46:29 PM
+   failure-A/orders-list.triage.ts-Your-orders-lists-the-saved-orders-chromium/trace.zip: 12-01-2026 12:45:51 PM -0500 to 12-01-2026 12:45:56 PM -0500
+   failure-B/review-total.triage.ts-the-6aafb-he-full-total-fees-included-chromium/trace.zip: 12-01-2026 12:45:58 PM -0500 to 12-01-2026 12:46:03 PM -0500
+   failure-C/save-order.triage.ts-saving-an-order-confirms-it-chromium/trace.zip: 12-01-2026 12:46:04 PM -0500 to 12-01-2026 12:46:14 PM -0500
+   failure-D/save-message.triage.ts-the-0831d-uyer-the-order-went-through-chromium/trace.zip: 12-01-2026 12:46:16 PM -0500 to 12-01-2026 12:46:21 PM -0500
+   failure-E/review-total.triage.ts-the-6aafb-he-full-total-fees-included-chromium/trace.zip: 12-01-2026 12:46:22 PM -0500 to 12-01-2026 12:46:27 PM -0500
+   failure-F/review-total.triage.ts-the-6aafb-he-full-total-fees-included-chromium/trace.zip: 12-01-2026 12:46:29 PM -0500 to 12-01-2026 12:46:29 PM -0500
 
 3. The real demo app's saved orders
    in Git:  1b8682460d6d389c154ccdcb31d905099e5aeed8ef8f78e86f1f951d9866e3c4

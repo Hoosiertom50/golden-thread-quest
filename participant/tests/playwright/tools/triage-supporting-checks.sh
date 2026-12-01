@@ -8,7 +8,8 @@
 #      used, so a stand-in value is given for the key it looks for), then a search of every text file, and
 #      every text file inside a zip (told by content, not name), for e-mail addresses and phone numbers (Playwright's screencast frame
 #      names, page@<hash>-<time>.jpeg, look like addresses and are skipped);
-#   2. when each failure was recorded (the start and end of every zip in each bundle; the end is worked out
+#   2. when each failure was recorded (the start and end of every zip in each bundle, shown in US Eastern
+#      time with its UTC offset; the end is worked out
 #      from the start's clock time plus the last event's counter time), failing if any trace ends at or
 #      after Tom's first triage answer (TRIAGE_FIRST below);
 #   3. that the real demo app's saved orders (demo-app/data/orders.json) are byte-identical to the
@@ -23,9 +24,11 @@ F=../../evidence/playwright-failure-triage/playwright-attempt-014/failures
 GT=../../context/playwright/ground-truth.md
 # When Tom gave his last triage answer: the time stamp of his message in the Claude Code session (that log
 # isn't in this repository; triage-report.md gives the same time).
-TRIAGE_DONE="12-01-2026 12:49:22 PM"
+# Both are written with their UTC offset (US Eastern time, UTC-5 on that date), so the comparison means the
+# same moment on any computer, whatever its own time zone; trace times are shown in that zone too.
+TRIAGE_DONE="12-01-2026 12:49:22 PM -0500"
 # When Tom gave his FIRST triage answer (failure-A), from the same session log. Every trace must end before it.
-TRIAGE_FIRST="12-01-2026 12:47:32 PM"
+TRIAGE_FIRST="12-01-2026 12:47:32 PM -0500"
 problems=0
 bad() { echo "   $1"; problems=$((problems + 1)); }
 hide() { sed -e "s#${TMPDIR:-/nonexistent/}#<temp>/#g" -e "s#$HOME#~#g"; }
@@ -45,40 +48,65 @@ for d in "$F"/failure-*; do
 done
 echo "   Personal data: e-mail addresses (also written with %40 for @), and phone numbers written with"
 echo "   separators, US style (555-123-4567, (555)123-4567) or starting with + and a country code; in every"
-echo "   text file and every text file inside a zip, read as UTF-8 and, where it looks like UTF-16, as UTF-16 (files are told apart by content, not name). Not searched: images, and digits run together"
+echo "   text file and every text file inside a zip, read as UTF-8 and, where it looks like UTF-16, as UTF-16, and with JSON escapes undone (files are told apart by content, not name). Not searched: images, and digits run together"
 echo "   (traces are full of 10-digit time stamps)."
 for d in "$F"/failure-*; do
   # A crash's details (which name files on this computer) go to the screen, not the log.
   hits=$(python3 - "$d" 2>/dev/null <<'PY2'
-import os, re, sys, zipfile
+import io, os, re, sys, zipfile
 EMAIL = re.compile(rb"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}")
 FRAME = re.compile(rb"page@[0-9a-f]{32}-\d{13}\.jpeg")
 INTL = re.compile(rb"(?<![\w+])\+\d{1,3}[ .-]?\(?\d{1,4}\)?(?:[ .-]?\d{2,4}){2,4}\b")
 PHONE = re.compile(rb"(?<![\d.$])(?:\(\d{3}\) ?|\b\d{3}[-. ])\d{3}[-. ]\d{4}\b")
 IMAGE = (b"\x89PNG", b"\xff\xd8\xff", b"RIFF", b"GIF8")  # PNG, JPEG, WebP, GIF: told by content, not name
+COMPRESSED = (b"\x1f\x8b", b"BZh", b"7z\xbc\xaf", b"\xfd7zXZ")  # gzip, bzip2, 7-Zip, xz: never readable here
 def texts(root):
     for dp, _, fs in os.walk(root):
         for f in fs:
             p = os.path.join(dp, f)
             with open(p, "rb") as fh:
                 data = fh.read()
-            if data[:4] == b"PK\x03\x04":  # a zip, whatever its name
+            if data.startswith(COMPRESSED):
+                raise SystemExit(f"a compressed file that isn't a zip: {os.path.relpath(p, root)}")
+            if zipfile.is_zipfile(p):  # a zip, whatever its name and wherever it starts in the file
                 with zipfile.ZipFile(p) as z:
                     for n in z.namelist():
                         member = z.read(n)
-                        if member[:4] == b"PK\x03\x04":
+                        # Each member gets the same tests as a file: no zip (wherever it starts) and no
+                        # other compressed data inside a zip, since neither scan would read it.
+                        if zipfile.is_zipfile(io.BytesIO(member)):
                             raise SystemExit(f"a zip inside a zip: {n}")
+                        if member.startswith(COMPRESSED):
+                            raise SystemExit(f"compressed data inside a zip: {n}")
+                        if b"PK\x03\x04" in member and not member.startswith(IMAGE):
+                            raise SystemExit(f"a damaged zip inside a zip: {n}")
                         if not member.startswith(IMAGE):
                             yield f"{os.path.relpath(p, root)} > {n}", member
             elif not data.startswith(IMAGE):
+                # A zip's start marker in a file that isn't a readable zip: a damaged or cut-off zip, whose
+                # compressed contents neither scan could read.
+                if b"PK\x03\x04" in data:
+                    raise SystemExit(f"a damaged zip: {os.path.relpath(p, root)}")
                 yield os.path.relpath(p, root), data
 def readings(data):
     # The bytes as they are, and, for text that looks like UTF-16 (a byte-order mark, or many zero bytes),
     # the same text decoded both ways, so an address written in UTF-16 is found too.
     yield data
+    variants = [data]
     if data[:2] in (b"\xff\xfe", b"\xfe\xff") or data.count(b"\x00") > len(data) // 4:
         for enc in ("utf-16-le", "utf-16-be"):
-            yield data.decode(enc, "replace").encode("utf-8", "replace")
+            v = data.decode(enc, "replace").encode("utf-8", "replace")
+            variants.append(v)
+            yield v
+    # JSON escapes ("\u0040" for @, "\/" for /), also escaped again inside a serialized body (as in a trace's
+    # network records): undone up to three times, so an escaped address is found too.
+    for v in variants:
+        for _ in range(3):
+            if b"\\u" not in v and b"\\/" not in v:
+                break
+            v = re.sub(rb"\\+u([0-9a-fA-F]{4})", lambda m: chr(int(m.group(1), 16)).encode("utf-8", "replace"), v)
+            v = re.sub(rb"\\+/", b"/", v)
+            yield v
 n = 0
 for name, raw in texts(sys.argv[1]):
   for data in readings(raw):
@@ -103,8 +131,14 @@ echo "   file's end is its start plus its last event's counter time. Every trace
 echo "   first triage answer, $TRIAGE_FIRST (his last came at $TRIAGE_DONE; both times are the time stamps"
 echo "   of his messages in the Claude Code session)."
 for d in "$F"/failure-*; do
-  # Every zip in the bundle, at any depth, told by its first bytes (PK), whatever its name.
-  zips=$(cd "$F" && find "$(basename "$d")" -type f | sort | while IFS= read -r f; do [ "$(head -c 2 "$f")" = "PK" ] && echo "$f"; done)
+  # Every zip in the bundle, at any depth, whatever its name: whatever Python's zip reader accepts (so a zip
+  # with bytes in front of it counts), plus any other file holding a zip's start marker (a damaged zip).
+  zips=$(cd "$F" && python3 -c 'import os, sys, zipfile
+for dp, _, fs in os.walk(sys.argv[1]):
+    for f in fs:
+        p = os.path.join(dp, f)
+        if zipfile.is_zipfile(p) or (b"PK\x03\x04" in open(p, "rb").read() and not open(p, "rb").read(4).startswith((b"\x89PNG", b"\xff\xd8\xff", b"RIFF", b"GIF8"))):
+            print(p)' "$(basename "$d")" | sort)
   if [ -z "$zips" ]; then bad "$(basename "$d"): no trace zip"; continue; fi
   while IFS= read -r z; do
   t=$(python3 - "$F/$z" "$TRIAGE_FIRST" 2>/dev/null <<'PY'
@@ -134,17 +168,19 @@ with zipfile.ZipFile(sys.argv[1]) as z:
             continue
         starts.append(anchor[0])
         ends.append(anchor[0] + max(0.0, last - anchor[1]))
+first_at = datetime.datetime.strptime(sys.argv[2], "%m-%d-%Y %I:%M:%S %p %z")  # an exact moment, with its offset
 def show(ms):
-    t = datetime.datetime.fromtimestamp(ms / 1000)
-    return f"{t.strftime('%m-%d-%Y')} {t.strftime('%I:%M:%S %p').lstrip('0')}"
+    t = datetime.datetime.fromtimestamp(ms / 1000, first_at.tzinfo)  # in the same zone as the answer times
+    return f"{t.strftime('%m-%d-%Y')} {t.strftime('%I:%M:%S %p').lstrip('0')} {t.strftime('%z')}"
 if starts and not unanchored:
-    first = datetime.datetime.strptime(sys.argv[2], "%m-%d-%Y %I:%M:%S %p").timestamp() * 1000
+    first = first_at.timestamp() * 1000
     late = "late" if max(ends) >= first else "before"
     print(f"{late} {show(min(starts))} to {show(max(ends))}")
 PY
 )
-  # The bundles hold Playwright's trace.zip and nothing else zipped; the privacy scan above opens only files
-  # named .zip, so a zip under any other name could hide a secret from it.
+  # The bundles hold Playwright's trace.zip and nothing else zipped; the credential scan in section 1
+  # (failure-evidence-check.ts) opens only files named .zip, so a zip under any other name could hide a
+  # secret from it.
   [ "$(basename "$z")" = "trace.zip" ] || bad "$z: a zip not named trace.zip"
   case "$t" in
     before\ *) echo "   $z: ${t#before }" ;;

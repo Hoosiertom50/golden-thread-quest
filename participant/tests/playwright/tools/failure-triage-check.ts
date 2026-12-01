@@ -78,9 +78,10 @@ function hasHidden(text: string): boolean {
   // Also: an HTML entity (&#97; shows as "a"), a backslash before punctuation (an escape), or an invisible
   // format character (a zero-width space): each lets a line read differently to a reader than to the check.
   // Also any carriage return, form feed or vertical tab (Markdown may end a line there while the check doesn't),
-  // strikethrough (~~text~~ shows a reader something withdrawn that the check would still count), and any
+  // strikethrough (~~text~~ and ~text~ show a reader something withdrawn that the check would still count:
+  // so no tilde at all), and any
   // Markdown link or image ("[TBD](somewhere)" shows only "TBD", while the check would read the whole line).
-  return /<!--|<[A-Za-z/!?]|^[ \t]*(```|~~~)|&[#A-Za-z0-9]+;|\\[!-\/:-@[-`{-~]|\p{Cf}|[\r\f\v]|~~|\]\(|\]\[|^ {0,3}\[[^\]]+\]:/mu.test(text);
+  return /<!--|<[A-Za-z/!?]|^[ \t]*(```|~~~)|&[#A-Za-z0-9]+;|\\[!-\/:-@[-`{-~]|\p{Cf}|[\r\f\v]|~|\]\(|\]\[|^ {0,3}\[[^\]]+\]:/mu.test(text);
 }
 
 // A field label written any other way than "- **Name:**" at the start of a line (another bullet, an indent,
@@ -271,6 +272,7 @@ function selfTest(text: string, entries: Entry[], folders: string[]): boolean {
     ["a section above the first heading, underlined with dashes", () => parseReport(text.replace(/^## /m, `${entries[1]?.id ?? "failure-B"}\n---------\n\n* **Class:** ${otherClass}\n\n## `))],
     ["a section above the first heading, inside a quote", () => parseReport(text.replace(/^## /m, `> ## ${entries[0]?.id ?? "failure-A"}\n>\n> Class: ${otherClass}\n\n## `))],
     ["a section above the first heading, inside a numbered item", () => parseReport(text.replace(/^## /m, `1. ## ${entries[0]?.id ?? "failure-A"}\n   Class: ${otherClass}\n\n## `))],
+    ["a citation struck through with single tildes", () => parseReport(text.replace(firstClass, `${firstClass}\n- **Note after the comparison:** ~withdrawn~`))],
     ["an owner hidden behind a link", () => parseReport(text.replace(firstClass, `${firstClass}\n- **Note after the comparison:** [TBD](QA)`))],
     ["a citation struck through", () => parseReport(text.replace(firstClass, `${firstClass}\n- **Note after the comparison:** ~~withdrawn~~`))],
     ["a second class after a bare carriage return", () => parseReport(text.replace(firstClass, `${firstClass}\r* **Class:** ${otherClass}`))],

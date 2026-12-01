@@ -144,6 +144,17 @@ const FAILURES: Failure[] = [
   },
 ];
 
+// Refuses a link anywhere under a folder: a copied link would make an edit to the copy write through to
+// the original file (the real demo app must only ever be read).
+function refuseLinks(dir: string, skip: string): void {
+  for (const e of readdirSync(dir, { withFileTypes: true })) {
+    const at = join(dir, e.name);
+    if (at === skip) continue;
+    if (e.isSymbolicLink() || (!e.isDirectory() && !e.isFile())) throw new Error(`demo-app holds a link or special file (${e.name}); refusing to copy the app`);
+    if (e.isDirectory()) refuseLinks(at, skip);
+  }
+}
+
 function hideFolders(text: string, extra: string[]): string {
   let out = text;
   for (const folder of extra) out = out.split(folder).join("<copy of the demo app>");
@@ -187,7 +198,9 @@ async function makeOne(failure: Failure, index: number): Promise<boolean> {
   try {
     const realData = join(demoApp, "data");
     if (lstatSync(realData).isSymbolicLink()) throw new Error("demo-app/data is a link; refusing to copy the app");
+    refuseLinks(demoApp, realData);                      // no link in the app (the data folder is checked above)
     cpSync(demoApp, copy, { recursive: true, filter: (src) => src !== realData && !src.startsWith(`${realData}/`) });
+    refuseLinks(copy, join(copy, "data"));               // and none in the copy, before anything in it is edited
     mkdirSync(join(copy, "data"));                       // a new, real folder in the copy (never the real data)
     writeFileSync(join(copy, "data", "orders.json"), failure.seed);
     for (const change of failure.changes) replaceOnce(join(copy, change.file), change.before, change.after);
