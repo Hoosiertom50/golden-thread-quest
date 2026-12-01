@@ -314,4 +314,13 @@ attempts:
   evidence_path: participant/evidence/github-read-issue/github-attempt-003
   submission_id: submission-20261130175138-7b3235
   review_id: review-20261130175734-fb2d4b
-updated_at: '2026-11-30T17:57:34Z'
+- attempt_id: jira-attempt-004
+  quest_id: jira-read-story
+  quest_version: 1
+  content_hash: sha256:0549ccdee0f4acc04c78aef47afcb14a7449c9de22d042a208f9d793620aae47
+  state: submitted
+  started_at: '2026-12-01T13:47:18Z'
+  updated_at: '2026-12-01T17:38:56Z'
+  evidence_path: participant/evidence/jira-read-story/jira-attempt-004
+  submission_id: submission-20261201173856-da3f66
+updated_at: '2026-12-01T17:38:56Z'

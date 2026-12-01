@@ -1,0 +1,27 @@
+read-jira-story 1.13.0, run 12-01-2026 12:34 PM (UTC-05:00)
+Read KAN-7: Jira ID 10016, status To Do, last updated in Jira 12-01-2026 9:14 AM (UTC-05:00).
+Fields Jira returned: 50 (of them custom: 9, 4 with a value); all kept in the preserved section, the main ones also readable in the front matter.
+Description: translated from Jira's document format into Markdown, 626 bytes; elements Markdown can't show (kept in the original): none; unsupported elements: none.
+Private values withheld (replaced by labelled placeholders): 14 place(s).
+lastViewed (saved in the file; Jira updates it whenever someone opens the story in the browser, so opening it between these runs changes the file): 12-01-2026 9:31 AM (UTC-05:00).
+Scan of the file content built from Jira's answer, and of every value in it, before writing or comparing (the quest app's credential patterns, the token, the site name, the cloud ID, the sign-in e-mail and its hashes, every full display name Jira sent, any e-mail address): 0 finding(s).
+participant/context/jira/stories/story-sample.md: WRITTEN (no earlier file), 30465 bytes, SHA-256 ed8d10803d10624d86bfb72001209f8a753c8ba794a315b991b6605ca06448e4.
+
+Requests made by this run (2): GET https://<site>.atlassian.net/_edge/tenant_info (not signed in); GET https://api.atlassian.com/ex/jira/<cloud id>/rest/api/3/issue/KAN-7?fields=%2Aall&expand=names%2Cschema
+Only GET requests were made; this tool changed nothing in Jira.
+Redacted in this output: no folder of this computer appears; the site name, cloud ID, e-mail and token are shown only as placeholders (the token is sent only in a request header and never printed); display names are withheld.
+
+========================================================================
+
+read-jira-story 1.13.0, run 12-01-2026 12:34 PM (UTC-05:00)
+Read KAN-7: Jira ID 10016, status To Do, last updated in Jira 12-01-2026 9:14 AM (UTC-05:00).
+Fields Jira returned: 50 (of them custom: 9, 4 with a value); all kept in the preserved section, the main ones also readable in the front matter.
+Description: translated from Jira's document format into Markdown, 626 bytes; elements Markdown can't show (kept in the original): none; unsupported elements: none.
+Private values withheld (replaced by labelled placeholders): 14 place(s).
+lastViewed (saved in the file; Jira updates it whenever someone opens the story in the browser, so opening it between these runs changes the file): 12-01-2026 9:31 AM (UTC-05:00).
+Scan of the file content built from Jira's answer, and of every value in it, before writing or comparing (the quest app's credential patterns, the token, the site name, the cloud ID, the sign-in e-mail and its hashes, every full display name Jira sent, any e-mail address): 0 finding(s).
+participant/context/jira/stories/story-sample.md: UNCHANGED. It already holds exactly this content (30465 bytes, SHA-256 ed8d10803d10624d86bfb72001209f8a753c8ba794a315b991b6605ca06448e4), so it was left untouched, byte-identical.
+
+Requests made by this run (2): GET https://<site>.atlassian.net/_edge/tenant_info (not signed in); GET https://api.atlassian.com/ex/jira/<cloud id>/rest/api/3/issue/KAN-7?fields=%2Aall&expand=names%2Cschema
+Only GET requests were made; this tool changed nothing in Jira.
+Redacted in this output: no folder of this computer appears; the site name, cloud ID, e-mail and token are shown only as placeholders (the token is sent only in a request header and never printed); display names are withheld.

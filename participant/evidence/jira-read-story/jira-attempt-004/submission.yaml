@@ -1,0 +1,13 @@
+schema_version: 1
+submission_id: submission-20261201173856-da3f66
+quest_id: jira-read-story
+quest_version: 1
+attempt_id: jira-attempt-004
+content_hash: sha256:0549ccdee0f4acc04c78aef47afcb14a7449c9de22d042a208f9d793620aae47
+evidence_hash: sha256:4b613684bc825f3b014687bc9a7b8336d5cec5885209aa65e0865d28c00ba81c
+submitted_at: '2026-12-01T17:38:56Z'
+submitted_by: thomascarter
+secret_scan_clean: true
+proof_files:
+- path: participant/context/jira/stories/story-sample.md
+  digest: sha256:d96749e01f4016a8bc352f703dc8fde775ef2fcecb5bd8d998e83f6053ab288f

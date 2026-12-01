@@ -205,3 +205,8 @@ Every change this application made to your files, newest last.
 - `2026-11-30T17:51:38Z` github-read-issue: locally_validated → submitted (Ask a reviewer to decide.)
 - `2026-11-30T17:51:39Z` Submitted github-read-issue for review as submission-20261130175138-7b3235.
 - `2026-11-30T17:57:34Z` Review of github-read-issue: approved by Claude (automated reviewer).
+- `2026-12-01T13:47:18Z` Started jira-read-story as attempt jira-attempt-004.
+- `2026-12-01T17:38:11Z` jira-read-story: in_progress → evidence_ready (Assert that the required proof is assembled.)
+- `2026-12-01T17:38:34Z` jira-read-story: evidence_ready → locally_validated (Record that every required validator returned a qualifying result.)
+- `2026-12-01T17:38:56Z` jira-read-story: locally_validated → submitted (Ask a reviewer to decide.)
+- `2026-12-01T17:38:56Z` Submitted jira-read-story for review as submission-20261201173856-da3f66.
