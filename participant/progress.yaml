@@ -338,9 +338,10 @@ attempts:
   quest_id: jira-build-index
   quest_version: 1
   content_hash: sha256:61ecacc2487384925182d8e592818c8c4399ccc160e2ea45e38e7517a04e455a
-  state: submitted
+  state: verified
   started_at: '2026-12-02T14:13:14Z'
-  updated_at: '2026-12-02T15:32:02Z'
+  updated_at: '2026-12-02T15:51:44Z'
   evidence_path: participant/evidence/jira-build-index/jira-attempt-005
   submission_id: submission-20261202153202-7ccd8a
-updated_at: '2026-12-02T15:32:02Z'
+  review_id: review-20261202155144-060b00
+updated_at: '2026-12-02T15:51:44Z'

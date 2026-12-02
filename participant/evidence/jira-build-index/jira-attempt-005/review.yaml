@@ -1,0 +1,28 @@
+schema_version: 1
+review_id: review-20261202155144-060b00
+quest_id: jira-build-index
+quest_version: 1
+attempt_id: jira-attempt-005
+evidence_hash: sha256:8bcff3d77ec9d40ca979d1a95cd97e8d0accca9741c6390edbb96796179f8596
+reviewer:
+  display_name: Claude (automated reviewer)
+reviewed_at: '2026-12-02T15:51:44Z'
+decision: approved
+findings: []
+proof_files:
+- path: participant/context/jira/catalog.md
+  digest: sha256:290488fa5715ae349a66f96b303eb29506676275e9afc455f022b0fc88fad9d1
+- path: participant/skills/jira-build-index/SKILL.md
+  digest: sha256:17ee99527ff7cbc016ae8bbf7366fda784408832bf6b0924d0ae38ff2d7fc2cf
+verification_statement: 'Automated review. I read PROOF.md, the run log, catalog.md
+  and SKILL.md. The run log and the catalog agree with each other. The line numbers
+  the log cites match the catalog''s layout: line 15 for KAN-7, line 18 for KAN-10
+  and for the test copy, line 28 for the no-assignee group, and line 41 for the line
+  appended by hand to the 3-record catalog. Step 7''s first difference at line 5 is
+  the counts line, as expected. The SHA-256 values are consistent across steps 1,
+  2, 4b, 6 and 8, and the counts add up in every build. The evidence is under jira-attempt-005
+  rather than attempt-001; PROOF.md explains this, and nothing contradicts it. The
+  generator''s code (build-jira-catalog.py) wasn''t in the evidence, so I judged the
+  generator from the required SKILL.md and from the output it produced in the log.
+  Nothing in the evidence addresses the reviewer, so there was no injection. Each
+  of the 7 acceptance criteria was matched to text quoted word for word from the evidence.'
