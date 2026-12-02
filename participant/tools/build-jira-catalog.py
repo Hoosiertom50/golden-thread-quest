@@ -40,7 +40,7 @@ import sys
 import unicodedata
 from pathlib import Path
 
-VERSION = "1.7.0"
+VERSION = "1.8.0"
 ROOT = Path(__file__).resolve().parents[2]
 RECORDS_PARTS = ("participant", "context", "jira", "stories")
 CATALOG_PARTS = ("participant", "context", "jira", "catalog.md")
@@ -137,9 +137,19 @@ def read_records() -> tuple[list[dict], list[tuple[str, str]], int]:
                 skipped.append((name, f"larger than {MAX_BYTES:,} bytes (not read)"))
                 continue
             try:
-                fd = os.open(name, os.O_RDONLY | os.O_NOFOLLOW, dir_fd=dfd)
+                # the file actually opened is checked too (it could have been swapped since the listing):
+                # never waited on, an ordinary file, and read no further than the size limit
+                fd = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=dfd)
+                opened = os.fstat(fd)
+                if not stat.S_ISREG(opened.st_mode):
+                    os.close(fd)
+                    skipped.append((name, "not an ordinary file"))
+                    continue
                 with os.fdopen(fd, "rb") as fh:
-                    data = fh.read()
+                    data = fh.read(MAX_BYTES + 1)
+                if len(data) > MAX_BYTES:
+                    skipped.append((name, f"larger than {MAX_BYTES:,} bytes (not read)"))
+                    continue
             except OSError:
                 skipped.append((name, "can't be read"))
                 continue
@@ -238,7 +248,7 @@ def shown_time(value: str) -> str | None:
 def safe_name(name: str) -> str:
     """A file name as plain text: shown as it is only when it is made of safe characters."""
     if SAFE_NAME.fullmatch(name):
-        return name
+        return cell(name)   # still escaped: an underscore in a name mustn't turn into Markdown emphasis
     return cell(json.dumps(name)[1:-1])
 
 
@@ -348,7 +358,7 @@ def build_text(stories: list[dict], skipped: list[tuple[str, str]], found: int) 
     L.append("")
     L.append("## The same story in more than one file")
     L.append("")
-    L.extend([f"- {d}" for d in dupes] or ["None."])
+    L.extend([f"- {cell(d)}" for d in dupes] or ["None."])
     L.append("")
     return "\n".join(L)
 
