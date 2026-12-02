@@ -1,0 +1,123 @@
+# Proof · jira-build-index
+
+Attempt: `jira-attempt-005`
+
+Decisions by Tom Carter, from his answers to one question at a time; the tools and this page drafted with
+Claude (Claude Code), 12-02-2026.
+
+## What was built
+
+- **The generator**, `participant/tools/build-jira-catalog.py`, described for use in
+  `participant/skills/jira-build-index/SKILL.md`. It reads every file in
+  `participant/context/jira/stories/` and writes `participant/context/jira/catalog.md`; `check` says
+  whether the catalog still matches the records, byte for byte; `lookup` finds stories by key, by status
+  or by assignee from the catalog, after checking the catalog is current. It reads only local files and
+  makes no network request.
+- **The catalog**, `participant/context/jira/catalog.md`: a header (generated, never edited by hand; the
+  records, not the catalog, are the source of truth; the counts of files, indexed and not indexed;
+  stories with a gap; the records' fingerprint), a table of every story (key, title, status, assignee,
+  last update, Jira ID, the record it came from), and sections by status, by assignee, gaps, files that
+  couldn't be indexed, and the same story in more than one file.
+- **The records**: three real stories from Tom's Jira sandbox (project KAN), plus a fourth added during
+  the recorded run. KAN-7 was saved in quest 32 (`stories/story-sample.md`); KAN-8 and KAN-9 were made by
+  hand for this quest (In Progress and Done, both assigned to Tom) and saved with
+  `participant/tools/save-jira-story.py`, a small wrapper that runs quest 32's verified tool unchanged
+  but saves each story to `stories/<KEY>.md`.
+- **The recording script**, `participant/tools/jira-index-record.sh`, which produced the run log.
+
+## Tom's decisions
+
+1. **Real sandbox stories**, not made-up ones: KAN-7 (already saved, with no assignee), KAN-8 and KAN-9
+   made by hand, and KAN-10 made during the recorded run to show a record being added.
+2. **Lookups in the catalog itself**: the main table plus sections by status and by assignee, and a
+   lookup command.
+3. **List, never drop**: a file that can't be indexed is listed with the reason, and the header's counts
+   always add up.
+4. **Only `stories/`**: `participant/context/jira/assigned/` holds quest 26's synchronization of a made-up
+   practice data set (GTQ-100 to GTQ-202) with its own generated index; it is deliberately left out, and
+   the catalog's header says so.
+5. **A wrapper, not a change to quest 32's verified tool**, so each story gets its own file.
+6. **Assignees as account IDs, exactly as saved**: the records withhold names, so the catalog has none.
+   Tom predicted the assignee column would show "something else, because display names are withheld":
+   right. KAN-7's empty assignee is the gap of an empty field; the run's step 4b also shows a field
+   that's genuinely missing (Tom chose to show both).
+7. Tom predicted that a lookup after adding KAN-10, before rebuilding, "will warn that the catalog
+   doesn't match the records": to be confirmed from the run log.
+
+## Where the important artifacts are
+
+| What | Path |
+|---|---|
+| The generator, as a skill | `participant/skills/jira-build-index/SKILL.md` |
+| The generator's code | `participant/tools/build-jira-catalog.py` |
+| The catalog | `participant/context/jira/catalog.md` |
+| The records | `participant/context/jira/stories/` |
+| The run log | `participant/evidence/jira-build-index/jira-attempt-005/logs/index-run.txt` |
+| The recording script | `participant/tools/jira-index-record.sh` |
+| The save wrapper | `participant/tools/save-jira-story.py` |
+
+## How to reproduce the behavior
+
+From the repository root, with no token:
+
+```
+.venv/bin/python participant/tools/build-jira-catalog.py build
+.venv/bin/python participant/tools/build-jira-catalog.py check
+.venv/bin/python participant/tools/build-jira-catalog.py lookup --key KAN-8
+```
+
+The whole recorded run: `bash participant/tools/jira-index-record.sh part1`, then create a story in the
+sandbox and save it with `save-jira-story.py` (this needs the read-only token loaded in the terminal),
+then `bash participant/tools/jira-index-record.sh part2`.
+
+## How the work meets the criteria
+
+To be completed from the final run log.
+
+## How I know every record was indexed
+
+To be completed from the final run log.
+
+## Remaining limitations
+
+- The catalog is only as current as the last save of each record: a story changed in Jira but not
+  re-saved is out of date in both the record and the catalog, and nothing local can tell.
+- Assignees are account IDs: readable to a machine, not to a person.
+- The catalog reads each record's front matter, not the copy of Jira's answer kept below it in the same
+  file; quest 32's tool writes both from the same answer, and its own check compares them, but a record
+  edited by hand so the two disagree would be indexed from the front matter.
+- Lookups find stories by their values; a story whose key, status or assignee is a gap is reached
+  through the Gaps section (or `--assignee none` for an empty assignee), not by a lookup on that field.
+- Stretch goals not done: a text search over titles, and showing the index age (a build time in the
+  catalog would also break identical rebuilds; the records' fingerprint in the header is the stand-in).
+
+## The reflection: what would make the index disagree with the records without anyone noticing?
+
+Tom: "Someone could edit a record and never rebuild the catalog." The catalog would then show the old
+values while looking authoritative. Here that can't stay unnoticed for long: `check` and every `lookup`
+first rebuild the catalog in memory and compare, so a record changed or added since the last build shows
+as "DOES NOT MATCH" or a warning before any answer. The case nothing local can catch is one step earlier:
+the story changes in Jira and nobody saves it again, so the record and the catalog are both out of date
+and still agree with each other. Only saving the story from Jira again brings that to light.
+
+## Sensitive values
+
+No token, password or e-mail address is in the records, the catalog, the log or this page, and no
+person's name either, except the participant's own (Tom Carter, Tom) on this page and in the skill, and
+the sandbox project's name, "Tom-sandbox-quest", which the records keep (Tom's decision in quest 32): the
+records withhold names, e-mails, avatars and time zones (quest 32's tool), the site name and cloud ID
+appear only as placeholders, and the catalog shows assignees as opaque account IDs. Jira's times are kept
+exactly, so their UTC offset (-05:00) shows the time zone in general terms, as in quest 32's record. The
+generator makes no network request.
+
+## Reviews
+
+Start times are from the Claude Code session.
+
+| Round | Started | Reviewers | Result |
+|---|---|---|---|
+| 1 | 12-02-2026 9:30 AM | breaker, secrets, grader | fixed: a file name could add a forged row; check compared decoded text, not bytes; keys with an underscore treated as gaps; writes through hard links; KAN-7's empty assignee isn't a missing field (Tom: also show a genuinely missing one in the run); the run script could pass with no catalog or without KAN-10 saved; a claim about names on this page; Lows: invisible characters in values, a size cap, file names shown safely, the log's redaction statement, a key-vs-file-name check; secrets: nothing |
+| 2 | 12-02-2026 9:34 AM | breaker, grader and secrets | fixed: the run script could record steps 7 and 8 without showing them (every step now stops unless it gives the expected result), a rerun of part1 or part2 could spoil the KAN-10 step (now refused); statuses differing only in spaces grouped apart; Lows: an invalid assignee shown as no assignee, a hidden file's reason, a stale lookup exiting 0, the test files' cleanup, a claim written before the run, the stretch goals; secrets: nothing |
+| 3 | 12-02-2026 9:40 AM | breaker, grader and secrets | fixed: invisible characters outside the control and format categories (variation selectors, fillers) and statuses in another Unicode form or letter case grouped apart; an assignee that isn't text labelled as no assignee; Lows: the run stops if two builds differ, part2 needs part1 to have finished, the log may not be a link, UTC offsets with seconds, two claims in this page; secrets: nothing |
+| 4 | 12-02-2026 9:43 AM | breaker, grader and secrets | fixed: a blank-looking character (U+2800) still passed as a value (characters named BLANK, FILLER or INVISIBLE are now gaps too); Lows: the step-7 lookup now must warn and find nothing, the header's gap wording, the skill's description of normalizing and grouping, two limitations; grader and secrets: no High or Medium |
+| 5 | 12-02-2026 9:45 AM | breaker, grader and secrets | no High or Medium; Lows fixed: lookups accept a lowercase key and an assignee ID with spaces around it, refuse anything else that isn't an account ID, and the run script finds the assignee ID in the catalog whatever its form; a sentence about names on this page |
