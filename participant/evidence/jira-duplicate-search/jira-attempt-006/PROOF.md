@@ -94,9 +94,6 @@ To be completed from the final run log, criterion by criterion.
   and a person decides, but it is a weak match.
 - Anything that looks like an address is dropped before comparing, so words joined by a slash
   ("and/or", "24/7") or a dot ("e.g.") are dropped too.
-- Inside inline code (text between single backticks), which quest 32 writes unescaped, a story's own text
-  that is exactly one of quest 32's formatting tags or its list-break comment is removed like them, so
-  those few words ("strong", "list break") are lost there. Code blocks don't have this limit.
 - High needs the "parent or link" signal, which is measured against the proposal's parent epic (the
   same epic, or a link to it). So a proposal written without a parent epic can never get a High: even a
   word-for-word duplicate then gets Medium, "link as related work", never "merge". That keeps "merge"
@@ -156,3 +153,4 @@ On a practice pull request on the participant's fork (not the hand-in), after th
 | Round | Started | Result |
 |---|---|---|
 | C1 | 12-02-2026 2:06 PM | 5 Medium, all reproduced and fixed: an inline style splitting a word ("Re\*\*fund\*\*", "Re&lt;ins&gt;fund&lt;/ins&gt;") lost the word (a style's marks now join what they split); a record without a usable key could be recommended as "merge into \*(gap)\*" (now not included); a proposal couldn't name a Jira label holding a comma (labels are now separated as Jira separates them, by spaces or ", ", so "ordering,favourites" is one label; this replaces round 3's refusal of a space in a label); a proposal's own "&lt;strong&gt;" text lost its words while the same story text kept them (a proposal and every title are now written as quest 32 writes a story before key words are taken); with an out-of-date catalog, the count of records not searched came from the current records, not the catalog searched (now from the catalog searched). |
+| C2 | 12-02-2026 2:16 PM | 3 Medium, all reproduced and fixed: a link splitting a word ("Re[fund](...)") lost the word (a link's visible text now joins its neighbours, unless that text is itself an address); inline code such as `refund*order*retry` was read as formatting and fused into one word (inline code is now taken out first and read as the story's own text, like a code block, which also ends round 15's inline-code limitation); a proposal label ending in a comma lost the comma (only the documented separators split labels now). |

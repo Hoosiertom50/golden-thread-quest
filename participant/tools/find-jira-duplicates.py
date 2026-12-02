@@ -46,7 +46,7 @@ import sys
 import unicodedata
 from pathlib import Path
 
-VERSION = "1.21.0"
+VERSION = "1.22.0"
 HERE = Path(__file__).resolve().parent
 spec = importlib.util.spec_from_file_location("build_jira_catalog", HERE / "build-jira-catalog.py")
 cat = importlib.util.module_from_spec(spec)
@@ -108,6 +108,9 @@ def say(line: str = "") -> None:
 
 # A link in quest 32's Markdown is [text](<address>), the address escaped with backslashes: removed exactly,
 # up to its closing ">)", so a word written right after it is kept.
+# A whole link, [text](<address>): its visible text joins what is next to it (Re[fund](<...>) reads "Refund"),
+# unless that text is itself an address. The story's own brackets are escaped ("\[") and never match.
+LINKED = re.compile(r"(?<!\\)\[((?:\\.|[^\[\]\\\n])*)\]\(<(?:\\.|[^\\<>\n])*>\)")
 DEST = re.compile(r"\]\(<(?:\\.|[^\\<>\n])*>\)")
 # What's left that is an address is dropped as a whole run of non-space text: anything with a scheme
 # (https:, file:, smb:...), a path ("/browse/KAN-1"), a domain-like name ("docs.google.com"), or <site>.
@@ -119,6 +122,20 @@ INVISIBLE = re.compile(r"\\{1,2}(?:u([0-9A-Fa-f]{4})|U([0-9A-Fa-f]{8}))")   # qu
 
 FENCE = re.compile(r"([ \t>]*)(`{3,}|~{3,})(.*)")
 PANEL = re.compile(r"[ \t>]*\[!(?:NOTE|TIP|IMPORTANT|WARNING|CAUTION)\][ \t]*")
+
+
+INLINE_CODE = re.compile(r"(?<![`\\])(`+)(?!`)(.+?)(?<!`)\1(?!`)")
+
+
+def split_inline_code(text: str) -> tuple[str, str]:
+    """Takes inline code (between backticks) out of quest 32's Markdown prose: its contents are the story's
+    own text, written unescaped, so formatting rules mustn't touch them ("refund*order*retry" stays three
+    words). Returns the prose with each span replaced by a space, and the spans' contents."""
+    spans = []
+    def take(m: re.Match) -> str:
+        spans.append(m.group(2))
+        return " "
+    return INLINE_CODE.sub(take, text), "\n".join(spans)
 
 
 def split_code(text: str) -> tuple[str, str]:
@@ -231,7 +248,8 @@ def words(text: str) -> list[str]:
     "siz"). The contents of a code block are the story's own text (quest 32 writes them unescaped): only
     invisible characters, links and other addresses, Jira keys and plain numbers are removed from them."""
     prose, code = split_code(text)
-    code = ADDRESS.sub(" ", LINK.sub(" ", unhide(code)))
+    prose, inline = split_inline_code(prose)
+    code = ADDRESS.sub(" ", LINK.sub(" ", unhide(code + "\n" + inline)))
     text = prose
     # quest 32's bracketed markers come first, whole, before a link inside one (an image's web address) can
     # be taken apart: what Markdown can't show (an attachment, an unsupported element, an empty table)...
@@ -240,7 +258,8 @@ def words(text: str) -> list[str]:
     text = re.sub(r"\\?\[withheld: [^\]\n]*\\?\]", " ", text)   # ...a withheld name...
     text = re.sub(r"\\?\[status: ([^\]\n]*?)\\?\]", r" \1 ", text)   # ...a status lozenge: its text stays, not "status"
     text = unhide(text)   # an invisible character inside a word (a soft hyphen...) doesn't split it
-    text = DEST.sub("] ", text)       # then each link's address, exactly
+    text = LINKED.sub(lambda m: " " if ADDRESS.fullmatch(re.sub(r"\\(.)", r"\1", m.group(1))) else m.group(1), text)
+    text = DEST.sub("] ", text)       # any address left over, exactly
     # quest 32's own formatting, which it writes unescaped (the story's own "<" or "*" is written "\<", "\*"), is
     # removed before escapes are undone, so "\<customer name\>" in a story stays words. Escapes are read left
     # to right, so in "C:\\\\<sub>" the "\\\\" is the story's backslash and the tag is quest 32's. A style's tags and
@@ -490,7 +509,7 @@ def not_included(fixture: str) -> int:
 def proposal_labels(value: str) -> list[str]:
     """A proposal's labels, separated as Jira separates them: by spaces (a Jira label can't hold one), or by a
     comma and a space, so "ordering, favourites" is two labels and "ordering,favourites" is one."""
-    return [l for l in re.split(r",\s+|\s+", value.strip().rstrip(",")) if l]
+    return [l for l in re.split(r",\s+|\s+", value.strip()) if l]
 
 
 def plain_words(text: str) -> list[str]:
