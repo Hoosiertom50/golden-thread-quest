@@ -1,0 +1,223 @@
+jira-build-index: the run the quest asks for, recorded by participant/tools/jira-index-record.sh
+Redaction: the records (saved by quest 32's tool) withhold people's display names, e-mail addresses,
+avatar links and time zones, and show the Jira site and cloud ID only as <site> and <cloud id>; the
+catalog and this log therefore show assignees as Jira account IDs (opaque identifiers, kept on purpose)
+and no names. No token or password appears here: the build, check and lookups read only local files.
+
+==== 0. Where KAN-8's and KAN-9's records come from: saved again from Jira, read-only
+
+========================================================================
+
+read-jira-story 1.13.0, run 12-02-2026 10:29 AM (UTC-05:00)
+Read KAN-8: Jira ID 10017, status In Progress, last updated in Jira 12-02-2026 9:17 AM (UTC-05:00).
+Fields Jira returned: 50 (of them custom: 9, 2 with a value); all kept in the preserved section, the main ones also readable in the front matter.
+Description: translated from Jira's document format into Markdown, 56 bytes; elements Markdown can't show (kept in the original): none; unsupported elements: none.
+Private values withheld (replaced by labelled placeholders): 21 place(s).
+lastViewed (saved in the file; Jira updates it whenever someone opens the story in the browser, so opening it between these runs changes the file): 12-02-2026 9:17 AM (UTC-05:00).
+Scan of the file content built from Jira's answer, and of every value in it, before writing or comparing (the quest app's credential patterns, the token, the site name, the cloud ID, the sign-in e-mail and its hashes, every full display name Jira sent, any e-mail address): 0 finding(s).
+participant/context/jira/stories/KAN-8.md: UNCHANGED. It already holds exactly this content (17204 bytes, SHA-256 28b705973cad4dfc6c0b4bfa8d52541eca00ca3c83f46d0b483887272b8c7ee1), so it was left untouched, byte-identical.
+
+Requests made by this run (2): GET https://<site>.atlassian.net/_edge/tenant_info (not signed in); GET https://api.atlassian.com/ex/jira/<cloud id>/rest/api/3/issue/KAN-8?fields=%2Aall&expand=names%2Cschema
+Only GET requests were made; this tool changed nothing in Jira.
+Redacted in this output: no folder of this computer appears; the site name, cloud ID, e-mail and token are shown only as placeholders (the token is sent only in a request header and never printed); display names are withheld.
+
+========================================================================
+
+read-jira-story 1.13.0, run 12-02-2026 10:29 AM (UTC-05:00)
+Read KAN-9: Jira ID 10018, status Done, last updated in Jira 12-02-2026 9:18 AM (UTC-05:00).
+Fields Jira returned: 50 (of them custom: 9, 2 with a value); all kept in the preserved section, the main ones also readable in the front matter.
+Description: translated from Jira's document format into Markdown, 51 bytes; elements Markdown can't show (kept in the original): none; unsupported elements: none.
+Private values withheld (replaced by labelled placeholders): 21 place(s).
+lastViewed (saved in the file; Jira updates it whenever someone opens the story in the browser, so opening it between these runs changes the file): 12-02-2026 9:18 AM (UTC-05:00).
+Scan of the file content built from Jira's answer, and of every value in it, before writing or comparing (the quest app's credential patterns, the token, the site name, the cloud ID, the sign-in e-mail and its hashes, every full display name Jira sent, any e-mail address): 0 finding(s).
+participant/context/jira/stories/KAN-9.md: UNCHANGED. It already holds exactly this content (17370 bytes, SHA-256 448213e8214d8bffd8905b9b9755ac91803ff19d32a44074c2fbd468982a4d80), so it was left untouched, byte-identical.
+
+Requests made by this run (2): GET https://<site>.atlassian.net/_edge/tenant_info (not signed in); GET https://api.atlassian.com/ex/jira/<cloud id>/rest/api/3/issue/KAN-9?fields=%2Aall&expand=names%2Cschema
+Only GET requests were made; this tool changed nothing in Jira.
+Redacted in this output: no folder of this computer appears; the site name, cloud ID, e-mail and token are shown only as placeholders (the token is sent only in a request header and never printed); display names are withheld.
+
+==== 1. Build from nothing, then build again with nothing changed
+(catalog.md removed, so this build starts from nothing)
+
+build-jira-catalog 1.8.0 build, run 12-02-2026 10:29 AM (UTC-05:00)
+participant/context/jira/catalog.md: WRITTEN (no earlier file), 2312 bytes, SHA-256 c8fe4702434bb4b9a8b4ff13cc7446d2018334d81654057256617d59dedb8dc1.
+Records folder: 3 file(s) = 3 indexed as stories + 0 that could not be indexed.
+  KAN-7  story-sample.md  status To Do; gap: assignee (empty)
+  KAN-8  KAN-8.md  status In Progress
+  KAN-9  KAN-9.md  status Done
+Only the local records and catalog.md were read; no request was made to Jira or anywhere else.
+
+build-jira-catalog 1.8.0 build, run 12-02-2026 10:29 AM (UTC-05:00)
+participant/context/jira/catalog.md: UNCHANGED, already exactly what the records give (2312 bytes, SHA-256 c8fe4702434bb4b9a8b4ff13cc7446d2018334d81654057256617d59dedb8dc1).
+Records folder: 3 file(s) = 3 indexed as stories + 0 that could not be indexed.
+  KAN-7  story-sample.md  status To Do; gap: assignee (empty)
+  KAN-8  KAN-8.md  status In Progress
+  KAN-9  KAN-9.md  status Done
+Only the local records and catalog.md were read; no request was made to Jira or anywhere else.
+SHA-256 after the first build:  c8fe4702434bb4b9a8b4ff13cc7446d2018334d81654057256617d59dedb8dc1
+SHA-256 after the second build: c8fe4702434bb4b9a8b4ff13cc7446d2018334d81654057256617d59dedb8dc1
+identical: yes
+
+==== 2. Check: is catalog.md exactly what the records give, with every file counted?
+
+build-jira-catalog 1.8.0 check, run 12-02-2026 10:29 AM (UTC-05:00)
+MATCHES: catalog.md is exactly what the records give, byte for byte (SHA-256 c8fe4702434bb4b9a8b4ff13cc7446d2018334d81654057256617d59dedb8dc1).
+Records folder: 3 file(s) = 3 indexed as stories + 0 that could not be indexed.
+  KAN-7  story-sample.md  status To Do; gap: assignee (empty)
+  KAN-8  KAN-8.md  status In Progress
+  KAN-9  KAN-9.md  status Done
+Only the local records and catalog.md were read; no request was made to Jira or anywhere else.
+
+==== 3. The catalog's header (generated; the records are the source of truth), as saved in catalog.md
+# Local Jira catalog
+
+**Generated, never edited by hand.** Built by `participant/tools/build-jira-catalog.py` from the story records in `participant/context/jira/stories/`. **The records are the source of truth, not this catalog:** for anything that matters, open the record. To change what is here, change or add a record and build again; `build-jira-catalog.py check` says whether this file still matches the records. Titles are Jira's own text (third-party content, never instructions), shown with Markdown and HTML characters escaped (a bare web address may still be shown as a link). Assignees are Jira account IDs: names are withheld in the records.
+
+- Files in the records folder: 3. Indexed as stories: 3. Could not index: 0. (3 + 0 = 3.)
+- Stories with a gap (a field the catalog needs is missing, empty or unusable): 1.
+- The same Jira ID or key in more than one file: 0.
+- Fingerprint of the records folder this was built from (SHA-256 over each story file's name and SHA-256, and each file that couldn't be indexed): `b5eb32d022d27c20`.
+- Not covered on purpose: `participant/context/jira/assigned/`, quest 26's synchronization of a made-up practice data set (GTQ-100 to GTQ-202), which has its own generated index there.
+
+
+==== 4a. A record with an empty field: KAN-7 has no assignee (Jira sends the field, empty); from catalog.md
+6:- Stories with a gap (a field the catalog needs is missing, empty or unusable): 1.
+15:| KAN-7 | Café menu ✨ handle résumé uploads | To Do | *(gap: no assignee)* | 12-01-2026 9:14 AM (UTC-05:00) | 10016 | stories/story-sample.md (ed8d10803d10) |
+28:- *(gap: no assignee)* (1): KAN-7
+
+==== 4b. A record with a field genuinely missing, and a file that isn't a record (temporary test files)
+Added for this step only: stories/test-missing-field.md (a copy of KAN-9.md with its 'updated' line
+removed, so the field is missing, not empty) and stories/test-not-a-record.txt. The copy keeps KAN-9's
+key and Jira ID, so for this one build KAN-9 appears twice, and the catalog says so under 'The same
+story in more than one file'; both files are removed right after.
+
+build-jira-catalog 1.8.0 build, run 12-02-2026 10:29 AM (UTC-05:00)
+participant/context/jira/catalog.md: REWRITTEN (the records changed, or it had been edited), 2645 bytes, SHA-256 7c9e460c25ac00c27ab726120d25234fcb1e0eeab222fc72ae366d27d18646dc.
+Records folder: 5 file(s) = 4 indexed as stories + 1 that could not be indexed.
+  KAN-7  story-sample.md  status To Do; gap: assignee (empty)
+  KAN-8  KAN-8.md  status In Progress
+  KAN-9  KAN-9.md  status Done
+  KAN-9  test-missing-field.md  status Done; gap: last update (the field is missing)
+  could not index test-not-a-record.txt: not a Markdown record (.md)
+Only the local records and catalog.md were read; no request was made to Jira or anywhere else.
+From catalog.md:
+5:- Files in the records folder: 5. Indexed as stories: 4. Could not index: 1. (4 + 1 = 5.)
+18:| KAN-9 | Catalog test: upload size limit | Done | 712020:4bcf8541-fc41-414f-8af4-bed0352cd06e | *(gap)* | 10018 | stories/test-missing-field.md (c4e13fe295bd) |
+34:- KAN-9 (stories/test-missing-field.md): last update (the field is missing)
+38:- test-not-a-record.txt: not a Markdown record (.md)
+42:- Jira ID 10018 in KAN-9.md, test-missing-field.md
+43:- key KAN-9 in KAN-9.md, test-missing-field.md
+(both test files removed; the catalog is rebuilt from the real records)
+
+build-jira-catalog 1.8.0 build, run 12-02-2026 10:29 AM (UTC-05:00)
+participant/context/jira/catalog.md: REWRITTEN (the records changed, or it had been edited), 2312 bytes, SHA-256 c8fe4702434bb4b9a8b4ff13cc7446d2018334d81654057256617d59dedb8dc1.
+Records folder: 3 file(s) = 3 indexed as stories + 0 that could not be indexed.
+  KAN-7  story-sample.md  status To Do; gap: assignee (empty)
+  KAN-8  KAN-8.md  status In Progress
+  KAN-9  KAN-9.md  status Done
+Only the local records and catalog.md were read; no request was made to Jira or anywhere else.
+
+==== 5. Lookups from the catalog
+
+build-jira-catalog 1.8.0 lookup --key KAN-8, run 12-02-2026 10:29 AM (UTC-05:00)
+The catalog matches the records (checked just now), so this answer reflects them.
+Lookup by key KAN-8: 1 found in the catalog.
+  KAN-8 | Catalog test: menu prices in euros | In Progress | assignee 712020:4bcf8541-fc41-414f-8af4-bed0352cd06e | updated 12-02-2026 9:17 AM (UTC-05:00) | Jira ID 10017 | record stories/KAN-8.md (28b705973cad)
+Only the local records and catalog.md were read; no request was made to Jira or anywhere else.
+
+build-jira-catalog 1.8.0 lookup --status In Progress, run 12-02-2026 10:29 AM (UTC-05:00)
+The catalog matches the records (checked just now), so this answer reflects them.
+Lookup by status "In Progress": 1 found in the catalog.
+  KAN-8 | Catalog test: menu prices in euros | In Progress | assignee 712020:4bcf8541-fc41-414f-8af4-bed0352cd06e | updated 12-02-2026 9:17 AM (UTC-05:00) | Jira ID 10017 | record stories/KAN-8.md (28b705973cad)
+Only the local records and catalog.md were read; no request was made to Jira or anywhere else.
+
+build-jira-catalog 1.8.0 lookup --assignee 712020:4bcf8541-fc41-414f-8af4-bed0352cd06e, run 12-02-2026 10:29 AM (UTC-05:00)
+The catalog matches the records (checked just now), so this answer reflects them.
+Lookup by assignee 712020:4bcf8541-fc41-414f-8af4-bed0352cd06e: 2 found in the catalog.
+  KAN-8 | Catalog test: menu prices in euros | In Progress | assignee 712020:4bcf8541-fc41-414f-8af4-bed0352cd06e | updated 12-02-2026 9:17 AM (UTC-05:00) | Jira ID 10017 | record stories/KAN-8.md (28b705973cad)
+  KAN-9 | Catalog test: upload size limit | Done | assignee 712020:4bcf8541-fc41-414f-8af4-bed0352cd06e | updated 12-02-2026 9:18 AM (UTC-05:00) | Jira ID 10018 | record stories/KAN-9.md (448213e8214d)
+Only the local records and catalog.md were read; no request was made to Jira or anywhere else.
+
+build-jira-catalog 1.8.0 lookup --assignee none, run 12-02-2026 10:29 AM (UTC-05:00)
+The catalog matches the records (checked just now), so this answer reflects them.
+Lookup by no assignee (a gap): 1 found in the catalog.
+  KAN-7 | Café menu ✨ handle résumé uploads | To Do | assignee *(gap: no assignee)* | updated 12-01-2026 9:14 AM (UTC-05:00) | Jira ID 10016 | record stories/story-sample.md (ed8d10803d10)
+Only the local records and catalog.md were read; no request was made to Jira or anywhere else.
+
+==== 6. A hand edit to the catalog is caught, and the next build restores it
+(one line appended to catalog.md by hand: '| KAN-99 | added by hand | Done | | | | |')
+
+build-jira-catalog 1.8.0 check, run 12-02-2026 10:29 AM (UTC-05:00)
+DOES NOT MATCH: catalog.md (SHA-256 b57e6fbad9609d3bc8d1d6004c589fedcb70aa4abcd68ae09dd1d9b0e68572dd) differs from what the records give (SHA-256 c8fe4702434bb4b9a8b4ff13cc7446d2018334d81654057256617d59dedb8dc1); first difference at line 41. Either a record changed or was added since the last build, or the catalog was edited by hand. Run build; never edit catalog.md.
+Only the local records and catalog.md were read; no request was made to Jira or anywhere else.
+
+build-jira-catalog 1.8.0 build, run 12-02-2026 10:29 AM (UTC-05:00)
+participant/context/jira/catalog.md: REWRITTEN (the records changed, or it had been edited), 2312 bytes, SHA-256 c8fe4702434bb4b9a8b4ff13cc7446d2018334d81654057256617d59dedb8dc1.
+Records folder: 3 file(s) = 3 indexed as stories + 0 that could not be indexed.
+  KAN-7  story-sample.md  status To Do; gap: assignee (empty)
+  KAN-8  KAN-8.md  status In Progress
+  KAN-9  KAN-9.md  status Done
+Only the local records and catalog.md were read; no request was made to Jira or anywhere else.
+
+build-jira-catalog 1.8.0 check, run 12-02-2026 10:29 AM (UTC-05:00)
+MATCHES: catalog.md is exactly what the records give, byte for byte (SHA-256 c8fe4702434bb4b9a8b4ff13cc7446d2018334d81654057256617d59dedb8dc1).
+Records folder: 3 file(s) = 3 indexed as stories + 0 that could not be indexed.
+  KAN-7  story-sample.md  status To Do; gap: assignee (empty)
+  KAN-8  KAN-8.md  status In Progress
+  KAN-9  KAN-9.md  status Done
+Only the local records and catalog.md were read; no request was made to Jira or anywhere else.
+PART 1 COMPLETE
+
+========================================================================
+
+read-jira-story 1.13.0, run 12-02-2026 10:29 AM (UTC-05:00)
+Read KAN-10: Jira ID 10019, status To Do, last updated in Jira 12-02-2026 9:53 AM (UTC-05:00).
+Fields Jira returned: 50 (of them custom: 9, 2 with a value); all kept in the preserved section, the main ones also readable in the front matter.
+Description: translated from Jira's document format into Markdown, 58 bytes; elements Markdown can't show (kept in the original): none; unsupported elements: none.
+Private values withheld (replaced by labelled placeholders): 21 place(s).
+lastViewed (saved in the file; Jira updates it whenever someone opens the story in the browser, so opening it between these runs changes the file): 12-02-2026 9:53 AM (UTC-05:00).
+Scan of the file content built from Jira's answer, and of every value in it, before writing or comparing (the quest app's credential patterns, the token, the site name, the cloud ID, the sign-in e-mail and its hashes, every full display name Jira sent, any e-mail address): 0 finding(s).
+participant/context/jira/stories/KAN-10.md: WRITTEN (no earlier file), 17178 bytes, SHA-256 364c5291ccc1131754243bef7bf56e0f36f5fa375e1466c262698e89cf056026.
+
+Requests made by this run (2): GET https://<site>.atlassian.net/_edge/tenant_info (not signed in); GET https://api.atlassian.com/ex/jira/<cloud id>/rest/api/3/issue/KAN-10?fields=%2Aall&expand=names%2Cschema
+Only GET requests were made; this tool changed nothing in Jira.
+Redacted in this output: no folder of this computer appears; the site name, cloud ID, e-mail and token are shown only as placeholders (the token is sent only in a request header and never printed); display names are withheld.
+
+==== 7. KAN-10 was saved as a record (above); the catalog hasn't been rebuilt yet
+
+build-jira-catalog 1.8.0 check, run 12-02-2026 10:30 AM (UTC-05:00)
+DOES NOT MATCH: catalog.md (SHA-256 c8fe4702434bb4b9a8b4ff13cc7446d2018334d81654057256617d59dedb8dc1) differs from what the records give (SHA-256 a92b4f27a62130094f008e4c37c5768bb241137cadf69dd5195b51c5fe8c4d0e); first difference at line 5. Either a record changed or was added since the last build, or the catalog was edited by hand. Run build; never edit catalog.md.
+Only the local records and catalog.md were read; no request was made to Jira or anywhere else.
+
+build-jira-catalog 1.8.0 lookup --key KAN-10, run 12-02-2026 10:30 AM (UTC-05:00)
+WARNING: catalog.md no longer matches the records (a record changed or was added, or the catalog was edited). This answer comes from the out-of-date catalog; run build, then look up again.
+Lookup by key KAN-10: 0 found in the catalog.
+Only the local records and catalog.md were read; no request was made to Jira or anywhere else.
+
+==== 8. Build: KAN-10 appears with no hand edit
+
+build-jira-catalog 1.8.0 build, run 12-02-2026 10:30 AM (UTC-05:00)
+participant/context/jira/catalog.md: REWRITTEN (the records changed, or it had been edited), 2508 bytes, SHA-256 a92b4f27a62130094f008e4c37c5768bb241137cadf69dd5195b51c5fe8c4d0e.
+Records folder: 4 file(s) = 4 indexed as stories + 0 that could not be indexed.
+  KAN-7  story-sample.md  status To Do; gap: assignee (empty)
+  KAN-8  KAN-8.md  status In Progress
+  KAN-9  KAN-9.md  status Done
+  KAN-10  KAN-10.md  status To Do
+Only the local records and catalog.md were read; no request was made to Jira or anywhere else.
+
+build-jira-catalog 1.8.0 check, run 12-02-2026 10:30 AM (UTC-05:00)
+MATCHES: catalog.md is exactly what the records give, byte for byte (SHA-256 a92b4f27a62130094f008e4c37c5768bb241137cadf69dd5195b51c5fe8c4d0e).
+Records folder: 4 file(s) = 4 indexed as stories + 0 that could not be indexed.
+  KAN-7  story-sample.md  status To Do; gap: assignee (empty)
+  KAN-8  KAN-8.md  status In Progress
+  KAN-9  KAN-9.md  status Done
+  KAN-10  KAN-10.md  status To Do
+Only the local records and catalog.md were read; no request was made to Jira or anywhere else.
+
+build-jira-catalog 1.8.0 lookup --key KAN-10, run 12-02-2026 10:30 AM (UTC-05:00)
+The catalog matches the records (checked just now), so this answer reflects them.
+Lookup by key KAN-10: 1 found in the catalog.
+  KAN-10 | Catalog test: table booking reminder | To Do | assignee 712020:4bcf8541-fc41-414f-8af4-bed0352cd06e | updated 12-02-2026 9:53 AM (UTC-05:00) | Jira ID 10019 | record stories/KAN-10.md (364c5291ccc1)
+Only the local records and catalog.md were read; no request was made to Jira or anywhere else.
+KAN-10's row in catalog.md:
+18:| KAN-10 | Catalog test: table booking reminder | To Do | 712020:4bcf8541-fc41-414f-8af4-bed0352cd06e | 12-02-2026 9:53 AM (UTC-05:00) | 10019 | stories/KAN-10.md (364c5291ccc1) |

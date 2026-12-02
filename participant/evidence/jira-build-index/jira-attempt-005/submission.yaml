@@ -1,0 +1,15 @@
+schema_version: 1
+submission_id: submission-20261202153202-7ccd8a
+quest_id: jira-build-index
+quest_version: 1
+attempt_id: jira-attempt-005
+content_hash: sha256:61ecacc2487384925182d8e592818c8c4399ccc160e2ea45e38e7517a04e455a
+evidence_hash: sha256:8bcff3d77ec9d40ca979d1a95cd97e8d0accca9741c6390edbb96796179f8596
+submitted_at: '2026-12-02T15:32:02Z'
+submitted_by: thomascarter
+secret_scan_clean: true
+proof_files:
+- path: participant/context/jira/catalog.md
+  digest: sha256:290488fa5715ae349a66f96b303eb29506676275e9afc455f022b0fc88fad9d1
+- path: participant/skills/jira-build-index/SKILL.md
+  digest: sha256:17ee99527ff7cbc016ae8bbf7366fda784408832bf6b0924d0ae38ff2d7fc2cf

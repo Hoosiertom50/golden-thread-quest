@@ -217,3 +217,8 @@ Every change this application made to your files, newest last.
 - `2026-12-01T21:38:04Z` playwright-failure-triage: locally_validated → submitted (Ask a reviewer to decide.)
 - `2026-12-01T21:38:04Z` Submitted playwright-failure-triage for review as submission-20261201213804-8fac4d.
 - `2026-12-01T21:44:46Z` Review of playwright-failure-triage: approved by Claude (automated reviewer).
+- `2026-12-02T14:13:14Z` Started jira-build-index as attempt jira-attempt-005.
+- `2026-12-02T15:31:23Z` jira-build-index: in_progress → evidence_ready (Assert that the required proof is assembled.)
+- `2026-12-02T15:31:40Z` jira-build-index: evidence_ready → locally_validated (Record that every required validator returned a qualifying result.)
+- `2026-12-02T15:32:02Z` jira-build-index: locally_validated → submitted (Ask a reviewer to decide.)
+- `2026-12-02T15:32:02Z` Submitted jira-build-index for review as submission-20261202153202-7ccd8a.
