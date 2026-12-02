@@ -1,0 +1,88 @@
+jira-duplicate-search: the run the quest asks for, recorded by participant/tools/duplicate-search-record.sh
+Redaction: the records (saved by quest 32's tool) withhold people's names, e-mail addresses, avatars and
+time zones, and show the Jira site only as <site>; this search reads only local files (the catalog,
+and the records to check the catalog still matches them), so this log holds story keys, titles, labels
+and description key words, and no names or credentials.
+
+==== 1. Build the catalog the search reads, from the records
+
+find-jira-duplicates 1.23.0 catalog, run 12-02-2026 2:58 PM (UTC-05:00)
+participant/context/jira/duplicates/fixture.md: UNCHANGED (SHA-256 8bdedbe7fe66b6fb485d5cc7bd58fa9f06a719718ecf9cab5605c956ca308d8c).
+Records folder: 8 file(s) = 8 in the catalog + 0 not included.
+  KAN-7  Café menu ✨ handle résumé uploads  | To Do | open yes | labels formatting-test | parent -
+  KAN-8  Catalog test: menu prices in euros  | In Progress | open yes | labels (none) | parent -
+  KAN-9  Catalog test: upload size limit  | Done | open no | labels (none) | parent -
+  KAN-10  Catalog test: table booking reminder  | To Do | open yes | labels (none) | parent -
+  KAN-11  Online ordering  | To Do | open yes | labels (none) | parent -
+  KAN-12  Save a favourite order  | To Do | open yes | labels favourites ordering | parent KAN-11
+  KAN-13  Reorder my last order  | Done | open no | labels ordering | parent KAN-11
+  KAN-14  Favourites list  | To Do | open yes | labels kitchen | parent -
+Only local files were read; no request was made to Jira or anywhere else.
+Catalog SHA-256 before the searches: 8bdedbe7fe66b6fb485d5cc7bd58fa9f06a719718ecf9cab5605c956ca308d8c
+
+==== 2. A proposed duplicate (its title differs from the story it duplicates); the report is written to duplicates/report.md
+
+find-jira-duplicates 1.23.0 search participant/context/jira/duplicates/proposals/quick-reorder.md, run 12-02-2026 2:58 PM (UTC-05:00)
+Catalog: participant/context/jira/duplicates/fixture.md, SHA-256 8bdedbe7fe66b6fb485d5cc7bd58fa9f06a719718ecf9cab5605c956ca308d8c before the search.
+The catalog matches the records (checked just now).
+Proposal quick-reorder.md: "Quick reorder from favourites"; labels favourites, ordering; parent KAN-11; description key words: account favourite keep let one order page recent reorder repeat tap
+Likely duplicates: 2.
+  KAN-12 "Save a favourite order" (To Do): confidence High; signals matched 4 of 4: strong: 7 key words shared (account, favourite, one, order, page, reorder, tap); labels in common: favourites, ordering; same parent epic (KAN-11); still open; title: title words shared: favourite. Recommendation: merge into KAN-12, or link to it if both pieces of work are really needed (a person decides).
+  KAN-13 "Reorder my last order" (Done): confidence Medium; signals matched 3 of 4: strong: 3 key words shared (order, recent, repeat); labels in common: ordering; same parent epic (KAN-11); title: title words shared: reorder. Recommendation: link to KAN-13 and check whether the done work already covers this (a person decides).
+Looked at but not reported (fewer than three signals, or the proposal's own parent epic):
+  KAN-7 "Café menu ✨ handle résumé uploads": 2 signal(s): description, open
+  KAN-11 "Online ordering": the proposal's own parent epic, never a duplicate candidate
+  KAN-14 "Favourites list": 2 signal(s): description, open; title: title words shared: favourite
+Report written: participant/context/jira/duplicates/report.md
+Catalog SHA-256 after the search: 8bdedbe7fe66b6fb485d5cc7bd58fa9f06a719718ecf9cab5605c956ca308d8c; unchanged: yes.
+RESULT: 2 likely duplicate(s) KAN-12=High KAN-13=Medium
+Only local files were read; no request was made to Jira or anywhere else.
+
+==== 3. A proposal sharing its title with an unrelated story (KAN-14, "Favourites list")
+
+find-jira-duplicates 1.23.0 search participant/context/jira/duplicates/proposals/favourites-list.md, run 12-02-2026 2:58 PM (UTC-05:00)
+Catalog: participant/context/jira/duplicates/fixture.md, SHA-256 8bdedbe7fe66b6fb485d5cc7bd58fa9f06a719718ecf9cab5605c956ca308d8c before the search.
+The catalog matches the records (checked just now).
+Proposal favourites-list.md: "Favourites list"; labels events; parent -; description key words: event favourite list marked page show
+Likely duplicates: none. Recommendation: proceed (create the new item; a person decides).
+Looked at but not reported (fewer than three signals, or the proposal's own parent epic):
+  KAN-7 "Café menu ✨ handle résumé uploads": 2 signal(s): description, open
+  KAN-8 "Catalog test: menu prices in euros": 2 signal(s): description, open
+  KAN-12 "Save a favourite order": 2 signal(s): description, open; title: title words shared: favourite
+  KAN-14 "Favourites list": 2 signal(s): description, open; title: same title
+Catalog SHA-256 after the search: 8bdedbe7fe66b6fb485d5cc7bd58fa9f06a719718ecf9cab5605c956ca308d8c; unchanged: yes.
+RESULT: 0 likely duplicate(s)
+Only local files were read; no request was made to Jira or anywhere else.
+
+==== 4. A new item with no match
+
+find-jira-duplicates 1.23.0 search participant/context/jira/duplicates/proposals/allergen-labels.md, run 12-02-2026 2:58 PM (UTC-05:00)
+Catalog: participant/context/jira/duplicates/fixture.md, SHA-256 8bdedbe7fe66b6fb485d5cc7bd58fa9f06a719718ecf9cab5605c956ca308d8c before the search.
+The catalog matches the records (checked just now).
+Proposal allergen-labels.md: "Allergen labels on the menu"; labels menu; parent -; description key words: allergen dish information menu next show
+Likely duplicates: none. Recommendation: proceed (create the new item; a person decides).
+Looked at but not reported (fewer than three signals, or the proposal's own parent epic):
+  KAN-7 "Café menu ✨ handle résumé uploads": 2 signal(s): description, open; title: title words shared: menu
+  KAN-8 "Catalog test: menu prices in euros": 2 signal(s): description, open; title: title words shared: menu
+Catalog SHA-256 after the search: 8bdedbe7fe66b6fb485d5cc7bd58fa9f06a719718ecf9cab5605c956ca308d8c; unchanged: yes.
+RESULT: 0 likely duplicate(s)
+Only local files were read; no request was made to Jira or anywhere else.
+
+==== 5. The catalog is unchanged by the searches
+Catalog SHA-256 before the searches: 8bdedbe7fe66b6fb485d5cc7bd58fa9f06a719718ecf9cab5605c956ca308d8c
+Catalog SHA-256 after the searches:  8bdedbe7fe66b6fb485d5cc7bd58fa9f06a719718ecf9cab5605c956ca308d8c
+unchanged: yes
+
+find-jira-duplicates 1.23.0 catalog, run 12-02-2026 2:58 PM (UTC-05:00)
+participant/context/jira/duplicates/fixture.md: UNCHANGED (SHA-256 8bdedbe7fe66b6fb485d5cc7bd58fa9f06a719718ecf9cab5605c956ca308d8c).
+Records folder: 8 file(s) = 8 in the catalog + 0 not included.
+  KAN-7  Café menu ✨ handle résumé uploads  | To Do | open yes | labels formatting-test | parent -
+  KAN-8  Catalog test: menu prices in euros  | In Progress | open yes | labels (none) | parent -
+  KAN-9  Catalog test: upload size limit  | Done | open no | labels (none) | parent -
+  KAN-10  Catalog test: table booking reminder  | To Do | open yes | labels (none) | parent -
+  KAN-11  Online ordering  | To Do | open yes | labels (none) | parent -
+  KAN-12  Save a favourite order  | To Do | open yes | labels favourites ordering | parent KAN-11
+  KAN-13  Reorder my last order  | Done | open no | labels ordering | parent KAN-11
+  KAN-14  Favourites list  | To Do | open yes | labels kitchen | parent -
+Only local files were read; no request was made to Jira or anywhere else.
+RUN COMPLETE

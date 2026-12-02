@@ -344,4 +344,13 @@ attempts:
   evidence_path: participant/evidence/jira-build-index/jira-attempt-005
   submission_id: submission-20261202153202-7ccd8a
   review_id: review-20261202155144-060b00
-updated_at: '2026-12-02T15:51:44Z'
+- attempt_id: jira-attempt-006
+  quest_id: jira-duplicate-search
+  quest_version: 1
+  content_hash: sha256:5c93408a5eb3d66f14c69cdba7b19cb335f0902b41303dc4ef97c4f9395db554
+  state: submitted
+  started_at: '2026-12-02T15:54:12Z'
+  updated_at: '2026-12-02T19:59:44Z'
+  evidence_path: participant/evidence/jira-duplicate-search/jira-attempt-006
+  submission_id: submission-20261202195944-4d9dff
+updated_at: '2026-12-02T19:59:44Z'

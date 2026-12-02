@@ -223,3 +223,8 @@ Every change this application made to your files, newest last.
 - `2026-12-02T15:32:02Z` jira-build-index: locally_validated → submitted (Ask a reviewer to decide.)
 - `2026-12-02T15:32:02Z` Submitted jira-build-index for review as submission-20261202153202-7ccd8a.
 - `2026-12-02T15:51:44Z` Review of jira-build-index: approved by Claude (automated reviewer).
+- `2026-12-02T15:54:12Z` Started jira-duplicate-search as attempt jira-attempt-006.
+- `2026-12-02T19:58:35Z` jira-duplicate-search: in_progress → evidence_ready (Assert that the required proof is assembled.)
+- `2026-12-02T19:59:15Z` jira-duplicate-search: evidence_ready → locally_validated (Record that every required validator returned a qualifying result.)
+- `2026-12-02T19:59:44Z` jira-duplicate-search: locally_validated → submitted (Ask a reviewer to decide.)
+- `2026-12-02T19:59:44Z` Submitted jira-duplicate-search for review as submission-20261202195944-4d9dff.

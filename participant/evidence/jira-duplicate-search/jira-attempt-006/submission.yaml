@@ -1,0 +1,15 @@
+schema_version: 1
+submission_id: submission-20261202195944-4d9dff
+quest_id: jira-duplicate-search
+quest_version: 1
+attempt_id: jira-attempt-006
+content_hash: sha256:5c93408a5eb3d66f14c69cdba7b19cb335f0902b41303dc4ef97c4f9395db554
+evidence_hash: sha256:bb97fc7432a24458d3395d72c823cbb02a56fdd5d396d84011c87aa5dce81c18
+submitted_at: '2026-12-02T19:59:44Z'
+submitted_by: thomascarter
+secret_scan_clean: true
+proof_files:
+- path: participant/context/jira/duplicates/fixture.md
+  digest: sha256:908841c0fcc8c774aedb636b73842ad61f27bac9d4fd993a39e9a5c25fa203dc
+- path: participant/context/jira/duplicates/report.md
+  digest: sha256:1fa7ff3e2b7ffbd67cc3053d5105a6d68a10bc90d16ca3af2b87dfd40d5e3475
