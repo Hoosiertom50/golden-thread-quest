@@ -1,0 +1,30 @@
+schema_version: 1
+review_id: review-20261202200832-8f7c0f
+quest_id: jira-duplicate-search
+quest_version: 1
+attempt_id: jira-attempt-006
+evidence_hash: sha256:bb97fc7432a24458d3395d72c823cbb02a56fdd5d396d84011c87aa5dce81c18
+reviewer:
+  display_name: Claude (automated reviewer)
+reviewed_at: '2026-12-02T20:08:32Z'
+decision: approved
+findings: []
+proof_files:
+- path: participant/context/jira/duplicates/fixture.md
+  digest: sha256:908841c0fcc8c774aedb636b73842ad61f27bac9d4fd993a39e9a5c25fa203dc
+- path: participant/context/jira/duplicates/report.md
+  digest: sha256:1fa7ff3e2b7ffbd67cc3053d5105a6d68a10bc90d16ca3af2b87dfd40d5e3475
+verification_statement: Automated review. Read all four evidence files. The files
+  are under jira-attempt-006/ instead of attempt-001/; PROOF.md explains that the
+  app numbers attempts across all Jira quests. I recomputed the shared description
+  key words from the catalog against each proposal and they agree with the log. KAN-12
+  shares 7 words (account, favourite, one, order, page, reorder, tap). KAN-13 shares
+  3 of its 5 words (order, recent, repeat), so it counts as strong. KAN-14 shares
+  2 words (favourite, keep) and no labels, so it has 2 signals. In the "Favourites
+  list" and "Allergen labels" runs, the stories listed as not reported each have 2
+  signals; KAN-11 has only 1 and is correctly left out. The catalog has a true duplicate
+  (KAN-12), a near duplicate (KAN-13) and a same-title unrelated story (KAN-14). The
+  catalog's SHA-256 is the same before and after every search, and a rebuild reports
+  it UNCHANGED. No text in the evidence addresses the reviewer, so no injection is
+  suspected. Each of the 7 acceptance criteria was matched to text quoted word for
+  word from the evidence.
