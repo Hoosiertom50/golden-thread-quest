@@ -46,7 +46,7 @@ import sys
 import unicodedata
 from pathlib import Path
 
-VERSION = "1.22.0"
+VERSION = "1.23.0"
 HERE = Path(__file__).resolve().parent
 spec = importlib.util.spec_from_file_location("build_jira_catalog", HERE / "build-jira-catalog.py")
 cat = importlib.util.module_from_spec(spec)
@@ -127,15 +127,17 @@ PANEL = re.compile(r"[ \t>]*\[!(?:NOTE|TIP|IMPORTANT|WARNING|CAUTION)\][ \t]*")
 INLINE_CODE = re.compile(r"(?<![`\\])(`+)(?!`)(.+?)(?<!`)\1(?!`)")
 
 
-def split_inline_code(text: str) -> tuple[str, str]:
+def split_inline_code(text: str) -> tuple[str, list[str]]:
     """Takes inline code (between backticks) out of quest 32's Markdown prose: its contents are the story's
     own text, written unescaped, so formatting rules mustn't touch them ("refund*order*retry" stays three
-    words). Returns the prose with each span replaced by a space, and the spans' contents."""
+    words). Each span is replaced by a placeholder in its place (private-use characters, which quest 32
+    always escapes, so they can't come from a story), and put back after the prose is cleaned, without a
+    space, so "Re`fund`" still reads "Refund". Returns the prose with placeholders, and the contents."""
     spans = []
     def take(m: re.Match) -> str:
         spans.append(m.group(2))
-        return " "
-    return INLINE_CODE.sub(take, text), "\n".join(spans)
+        return f"\ue000{len(spans) - 1}\ue001"
+    return INLINE_CODE.sub(take, text), spans
 
 
 def split_code(text: str) -> tuple[str, str]:
@@ -249,7 +251,7 @@ def words(text: str) -> list[str]:
     invisible characters, links and other addresses, Jira keys and plain numbers are removed from them."""
     prose, code = split_code(text)
     prose, inline = split_inline_code(prose)
-    code = ADDRESS.sub(" ", LINK.sub(" ", unhide(code + "\n" + inline)))
+    code = ADDRESS.sub(" ", LINK.sub(" ", unhide(code)))
     text = prose
     # quest 32's bracketed markers come first, whole, before a link inside one (an image's web address) can
     # be taken apart: what Markdown can't show (an attachment, an unsupported element, an empty table)...
@@ -272,6 +274,7 @@ def words(text: str) -> list[str]:
     text = re.sub(r"\\.|</?(?:strong|em|del|ins|sub|sup)>|<br\s*/?>|<!-- list break -->|\*+|~~", unstyle, text,
                   flags=re.I | re.S)
     text = re.sub(r"\\([!-/:-@\[-`{-~])", r"\1", text)   # then Markdown's backslash escapes (\<site\> -> <site>)
+    text = re.sub("\ue000([0-9]+)\ue001", lambda m: unhide(inline[int(m.group(1))]), text)   # inline code, back in place
     text = LINK.sub(" ", text)
     text = ADDRESS.sub(" ", text)     # then anything left that is an address, even shown as a link's text
     text = re.sub(r"\b[A-Z][A-Z0-9_]{1,9}-[0-9]+\b", " ", text + "\n" + code)
