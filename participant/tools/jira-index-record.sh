@@ -108,7 +108,7 @@ part1)
   note "5. Lookups from the catalog"
   expect 0 lookup --key KAN-8
   expect 0 lookup --status "In Progress"
-  who=$(sed -n 's/^- \*\*\([0-9A-Za-z][0-9A-Za-z:-]*\)\*\* ([0-9]*):.*/\1/p' "$CAT" | sed -n '/^.\{10,\}$/{p;q;}')
+  who=$(sed -n '/^## By assignee$/,/^## /p' "$CAT" | sed -n 's/^- \*\*\([0-9A-Za-z][0-9A-Za-z:-]*\)\*\* ([0-9]*):.*/\1/p' | sed -n '/^.\{10,\}$/{p;q;}')
   [ -n "$who" ] || stop "no assignee account ID found in the catalog's By assignee section"
   expect 0 lookup --assignee "$who"
   expect 0 lookup --assignee none

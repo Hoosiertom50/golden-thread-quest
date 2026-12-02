@@ -34,12 +34,13 @@ import hashlib
 import json
 import os
 import re
+import secrets
 import stat
 import sys
 import unicodedata
 from pathlib import Path
 
-VERSION = "1.6.0"
+VERSION = "1.7.0"
 ROOT = Path(__file__).resolve().parents[2]
 RECORDS_PARTS = ("participant", "context", "jira", "stories")
 CATALOG_PARTS = ("participant", "context", "jira", "catalog.md")
@@ -70,6 +71,10 @@ GAP = "gap: none in the record"
 
 class CannotRun(Exception):
     pass
+
+
+# SHA-256 of each record file that was read but couldn't be indexed (by name), for the fingerprint.
+REJECTED_SHA: dict[str, str] = {}
 
 
 out: list[str] = []
@@ -103,6 +108,7 @@ def read_records() -> tuple[list[dict], list[tuple[str, str]], int]:
     except OSError:
         raise CannotRun("participant/context/jira/stories/ is missing, a link, or unreadable") from None
     stories, skipped = [], []
+    REJECTED_SHA.clear()
     try:
         names = sorted(os.listdir(dfd))
         for name in names:
@@ -140,6 +146,7 @@ def read_records() -> tuple[list[dict], list[tuple[str, str]], int]:
             record, reason = parse_record(name, data)
             if record is None:
                 skipped.append((name, reason))
+                REJECTED_SHA[name] = hashlib.sha256(data).hexdigest()
             else:
                 stories.append(record)
     finally:
@@ -265,7 +272,7 @@ def build_text(stories: list[dict], skipped: list[tuple[str, str]], found: int) 
                    {f"key {k} in {', '.join(fs)}" for k, fs in keys.items() if len(fs) > 1})
     with_gaps = [r for r in stories if r["gaps"]]
     records_hash = hashlib.sha256("\n".join([f"{r['file']} {r['sha256']}" for r in sorted(stories, key=lambda r: r["file"])]
-                                            + [f"{json.dumps(n)} (not indexed: {why})" for n, why in skipped]).encode()).hexdigest()
+                                            + [f"{json.dumps(n)} (not indexed: {why}) {REJECTED_SHA.get(n, '')}" for n, why in skipped]).encode()).hexdigest()
     L = []
     L.append("# Local Jira catalog")
     L.append("")
@@ -381,15 +388,22 @@ def write_catalog(text: str) -> None:
                 raise CannotRun("catalog.md isn't an ordinary file; nothing was written")
         except FileNotFoundError:
             pass
-        temp = CATALOG_PARTS[-1] + ".tmp"
-        try:
-            os.unlink(temp, dir_fd=dfd)  # a leftover (or a planted link of either kind) is removed, never written through
-        except FileNotFoundError:
-            pass
+        # a name of its own for each build (O_EXCL: never an existing file or link), so a build only ever
+        # publishes the bytes it wrote itself
+        temp = f"{CATALOG_PARTS[-1]}.{os.getpid()}.{secrets.token_hex(8)}.tmp"
         fd = os.open(temp, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o644, dir_fd=dfd)
-        with os.fdopen(fd, "wb") as fh:
-            fh.write(text.encode("utf-8"))
-        os.replace(temp, CATALOG_PARTS[-1], src_dir_fd=dfd, dst_dir_fd=dfd)
+        try:
+            with os.fdopen(fd, "wb") as fh:
+                fh.write(text.encode("utf-8"))
+                fh.flush()
+                os.fsync(fh.fileno())
+            os.replace(temp, CATALOG_PARTS[-1], src_dir_fd=dfd, dst_dir_fd=dfd)
+        except BaseException:
+            try:
+                os.unlink(temp, dir_fd=dfd)
+            except OSError:
+                pass
+            raise
     finally:
         os.close(dfd)
 

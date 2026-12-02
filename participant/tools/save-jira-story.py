@@ -26,6 +26,10 @@ spec = importlib.util.spec_from_file_location("read_jira_story", HERE / "read-ji
 tool = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(tool)
 
+if any(a in ("-h", "--help") for a in sys.argv[1:]):
+    print(__doc__)
+    sys.exit(0)
+
 key = next((a for a in sys.argv[1:] if not a.startswith("-") and tool.ISSUE_KEY.fullmatch(a)), None)
 if key is None:
     print("COULDN'T RUN: give the story as its key, like KAN-8")
@@ -38,4 +42,16 @@ if key == "KAN-7":
 tool.OUT_PARTS = ("participant", "context", "jira", "stories", f"{key}.md")
 tool.OUT = tool.ROOT.joinpath(*tool.OUT_PARTS)
 tool.EVIDENCE_PARTS = ("participant", "evidence", "jira-build-index")
+# quest 32's --log errors name its own evidence folder; say this quest's instead (its file stays unchanged)
+_log_parts = tool.log_parts
+
+
+def log_parts(path):
+    try:
+        return _log_parts(path)
+    except tool.CannotRun as error:
+        raise tool.CannotRun(str(error).replace("jira-read-story/", "jira-build-index/")) from None
+
+
+tool.log_parts = log_parts
 sys.exit(tool.main())

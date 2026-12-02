@@ -28,7 +28,8 @@ Claude (Claude Code), 12-02-2026.
 ## Tom's decisions
 
 1. **Real sandbox stories**, not made-up ones: KAN-7 (already saved, with no assignee), KAN-8 and KAN-9
-   made by hand, and KAN-10 made during the recorded run to show a record being added.
+   made by hand, and KAN-10, created in Jira before the run but saved locally only between the run's two
+   parts, to show a record being added.
 2. **Lookups in the catalog itself**: the main table plus sections by status and by assignee, and a
    lookup command.
 3. **List, never drop**: a file that can't be indexed is listed with the reason, and the header's counts
@@ -127,3 +128,4 @@ Copilot (GitHub's reviewer) then reviewed a copy of these files on a practice pu
 | Copilot round | Started | Result |
 |---|---|---|
 | 1 | 12-02-2026 9:47 AM | fixed: (High) a crafted file name could write a fake "part 1 complete" line into the run log; (High) the run script's own writes didn't check for linked folders above them or a hard-linked log; (High) the catalog could be removed through a linked folder; a missing assignee field shown as "no assignee"; a file name that isn't UTF-8 could stop every command; a special file in place of the catalog or log could make a command wait forever; a damaged catalog row could crash a lookup |
+| 2 | 12-02-2026 9:58 AM | all eight round-1 issues confirmed resolved; fixed: (High) two builds at once shared one temporary file (each build now writes its own; tested with 20 at once); a broken record's bytes weren't in the fingerprint; the run script could take a status for the assignee ID; the save wrapper's --help and --log messages |
