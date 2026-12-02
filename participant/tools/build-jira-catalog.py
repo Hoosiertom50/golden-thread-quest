@@ -39,7 +39,7 @@ import sys
 import unicodedata
 from pathlib import Path
 
-VERSION = "1.5.0"
+VERSION = "1.6.0"
 ROOT = Path(__file__).resolve().parents[2]
 RECORDS_PARTS = ("participant", "context", "jira", "stories")
 CATALOG_PARTS = ("participant", "context", "jira", "catalog.md")
@@ -204,6 +204,7 @@ def parse_record(name: str, data: bytes) -> tuple[dict | None, str]:
     # an assignee the record names but that isn't usable is "not an account ID", never "no assignee"
     record["assignee_invalid"] = any(g.startswith("assignee (") and not g.endswith(("(the field is missing)", "(empty)"))
                                      for g in record["gaps"])
+    record["assignee_missing"] = "assignee (the field is missing)" in record["gaps"]
     if record["assignee_account"] is not None and not ACCOUNT.fullmatch(record["assignee_account"]):
         record["gaps"].append("assignee (not an account ID)")
         record["assignee_account"] = None
@@ -264,7 +265,7 @@ def build_text(stories: list[dict], skipped: list[tuple[str, str]], found: int) 
                    {f"key {k} in {', '.join(fs)}" for k, fs in keys.items() if len(fs) > 1})
     with_gaps = [r for r in stories if r["gaps"]]
     records_hash = hashlib.sha256("\n".join([f"{r['file']} {r['sha256']}" for r in sorted(stories, key=lambda r: r["file"])]
-                                            + [f"{n} (not indexed: {why})" for n, why in skipped]).encode()).hexdigest()
+                                            + [f"{json.dumps(n)} (not indexed: {why})" for n, why in skipped]).encode()).hexdigest()
     L = []
     L.append("# Local Jira catalog")
     L.append("")
@@ -292,7 +293,8 @@ def build_text(stories: list[dict], skipped: list[tuple[str, str]], found: int) 
     L.append("| --- | --- | --- | --- | --- | --- | --- |")
     for r in stories:
         assignee = (cell(r["assignee_account"]) if r["assignee_account"] else
-                    "*(gap: not an account ID)*" if r["assignee_invalid"] else "*(gap: no assignee)*")
+                    "*(gap: not an account ID)*" if r["assignee_invalid"] else
+                    "*(gap: no assignee field)*" if r["assignee_missing"] else "*(gap: no assignee)*")
         updated = cell(shown_time(r["updated"])) if r["updated"] else "*(gap)*"
         L.append(f"| {cell(r['key'])} | {cell(r['summary'])} | {cell(r['status'])} | {assignee} | {updated} | "
                  f"{cell(r['id'])} | stories/{safe_name(r['file'])} ({r['sha256'][:12]}) |")
@@ -312,11 +314,12 @@ def build_text(stories: list[dict], skipped: list[tuple[str, str]], found: int) 
     L.append("")
     by_assignee: dict = {}
     for r in stories:
-        kind = 0 if r["assignee_account"] else (2 if r["assignee_invalid"] else 1)
+        kind = 0 if r["assignee_account"] else (2 if r["assignee_invalid"] else 3 if r["assignee_missing"] else 1)
         by_assignee.setdefault((kind, r["assignee_account"] or ""), []).append(r)
     for kind, who in sorted(by_assignee):
         rs = by_assignee[(kind, who)]
-        label = {0: f"**{cell(who)}**", 1: "*(gap: no assignee)*", 2: "*(gap: not an account ID)*"}[kind]
+        label = {0: f"**{cell(who)}**", 1: "*(gap: no assignee)*", 2: "*(gap: not an account ID)*",
+                 3: "*(gap: no assignee field)*"}[kind]
         L.append(f"- {label} ({len(rs)}): " + ", ".join(cell(r["key"]) if r["key"] else safe_name(r["file"]) for r in rs))
     L.append("")
     L.append("## Gaps")
@@ -354,13 +357,17 @@ def read_catalog() -> bytes | None:
     except OSError:
         raise CannotRun("participant/context/jira/ is missing, a link, or unreadable") from None
     try:
-        fd = os.open(CATALOG_PARTS[-1], os.O_RDONLY | os.O_NOFOLLOW, dir_fd=dfd)
+        fd = os.open(CATALOG_PARTS[-1], os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=dfd)
     except FileNotFoundError:
         return None
     except OSError:
         raise CannotRun("catalog.md is a link or unreadable") from None
     finally:
         os.close(dfd)
+    info = os.fstat(fd)
+    if not stat.S_ISREG(info.st_mode):
+        os.close(fd)
+        raise CannotRun("catalog.md isn't an ordinary file")
     with os.fdopen(fd, "rb") as fh:
         return fh.read()
 
@@ -413,7 +420,7 @@ def summarize(stories, skipped, found) -> None:
         gaps = f"; gap: {'; '.join(r['gaps'])}" if r["gaps"] else ""
         say(f"  {r['key'] or '(no key)'}  {r['file']}  status {r['status'] or '-'}{gaps}")
     for name, reason in skipped:
-        say(f"  could not index {name}: {reason}")
+        say(f"  could not index {safe_name(name)}: {reason}")
 
 
 def do_check() -> int:
@@ -441,7 +448,10 @@ def table_rows(catalog: str) -> list[list[str]]:
             inside = line == "## All stories"
             continue
         if inside and line.startswith("| ") and not line.startswith("| Key ") and not line.startswith("| ---"):
-            rows.append([c.strip() for c in re.split(r"(?<!\\)\|", line)[1:-1]])
+            row = [c.strip() for c in re.split(r"(?<!\\)\|", line)[1:-1]]
+            if len(row) != 7:
+                raise CannotRun("catalog.md has a damaged row in All stories (not 7 columns): run build, never edit it by hand")
+            rows.append(row)
     return rows
 
 
@@ -506,7 +516,7 @@ def log_parts(path: str | None) -> tuple[str, ...] | None:
 def save_log(parts: tuple[str, ...], append: bool) -> None:
     dfd = open_dir(parts[:-1])
     try:
-        flags = os.O_WRONLY | os.O_CREAT | os.O_NOFOLLOW | (os.O_APPEND if append else 0)
+        flags = os.O_WRONLY | os.O_CREAT | os.O_NOFOLLOW | os.O_NONBLOCK | (os.O_APPEND if append else 0)
         fd = os.open(parts[-1], flags, 0o644, dir_fd=dfd)
         info = os.fstat(fd)
         if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:

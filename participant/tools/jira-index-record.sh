@@ -30,9 +30,23 @@ PY=.venv/bin/python
 CAT=participant/context/jira/catalog.md
 STORIES=participant/context/jira/stories
 [ -f "$T" ] && [ -d "$(dirname "$LOG")" ] || { echo "Run this from the repository root (and start the quest first)."; exit 2; }
-# The log is written by this script too, so it must be an ordinary file (or not exist yet), never a link.
-[ -L "$LOG" ] || [ -L "$(dirname "$LOG")" ] && { echo "The log or its folder is a link; refusing to write through it."; exit 2; }
-[ -e "$LOG" ] && [ ! -f "$LOG" ] && { echo "The log isn't an ordinary file."; exit 2; }
+# This script writes the log, removes and edits catalog.md and adds two test files to the records folder,
+# so first: none of those folders may be reached through a link (anywhere on the way from the repository),
+# and the log must be an ordinary file with one name (or not exist yet).
+here=$(pwd -P)
+for d in "$(dirname "$LOG")" participant/context/jira "$STORIES"; do
+  [ "$(cd "$d" 2>/dev/null && pwd -P)" = "$here/$d" ] || { echo "$d is missing or reached through a link; refusing to write there."; exit 2; }
+done
+if [ -e "$LOG" ] || [ -L "$LOG" ]; then
+  "$PY" -c 'import os, stat, sys
+i = os.lstat(sys.argv[1]); sys.exit(0 if stat.S_ISREG(i.st_mode) and i.st_nlink == 1 else 1)' "$LOG" \
+    || { echo "The log isn't an ordinary file with one name; refusing to write through it."; exit 2; }
+fi
+if [ -e "$CAT" ] || [ -L "$CAT" ]; then
+  "$PY" -c 'import os, stat, sys
+i = os.lstat(sys.argv[1]); sys.exit(0 if stat.S_ISREG(i.st_mode) and i.st_nlink == 1 else 1)' "$CAT" \
+    || { echo "catalog.md isn't an ordinary file with one name; refusing to touch it."; exit 2; }
+fi
 note() { printf '\n==== %s\n' "$1" >> "$LOG"; printf '\n==== %s\n' "$1"; }
 run() { "$PY" "$T" "$@" --log "$LOG" --append; }
 sha() { [ -f "$CAT" ] && shasum -a 256 "$CAT" | cut -c1-64; }

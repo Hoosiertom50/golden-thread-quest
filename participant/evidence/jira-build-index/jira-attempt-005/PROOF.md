@@ -121,3 +121,9 @@ Start times are from the Claude Code session.
 | 3 | 12-02-2026 9:40 AM | breaker, grader and secrets | fixed: invisible characters outside the control and format categories (variation selectors, fillers) and statuses in another Unicode form or letter case grouped apart; an assignee that isn't text labelled as no assignee; Lows: the run stops if two builds differ, part2 needs part1 to have finished, the log may not be a link, UTC offsets with seconds, two claims in this page; secrets: nothing |
 | 4 | 12-02-2026 9:43 AM | breaker, grader and secrets | fixed: a blank-looking character (U+2800) still passed as a value (characters named BLANK, FILLER or INVISIBLE are now gaps too); Lows: the step-7 lookup now must warn and find nothing, the header's gap wording, the skill's description of normalizing and grouping, two limitations; grader and secrets: no High or Medium |
 | 5 | 12-02-2026 9:45 AM | breaker, grader and secrets | no High or Medium; Lows fixed: lookups accept a lowercase key and an assignee ID with spaces around it, refuse anything else that isn't an account ID, and the run script finds the assignee ID in the catalog whatever its form; a sentence about names on this page |
+
+Copilot (GitHub's reviewer) then reviewed a copy of these files on a practice pull request:
+
+| Copilot round | Started | Result |
+|---|---|---|
+| 1 | 12-02-2026 9:47 AM | fixed: (High) a crafted file name could write a fake "part 1 complete" line into the run log; (High) the run script's own writes didn't check for linked folders above them or a hard-linked log; (High) the catalog could be removed through a linked folder; a missing assignee field shown as "no assignee"; a file name that isn't UTF-8 could stop every command; a special file in place of the catalog or log could make a command wait forever; a damaged catalog row could crash a lookup |
