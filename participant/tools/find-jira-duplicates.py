@@ -46,7 +46,7 @@ import sys
 import unicodedata
 from pathlib import Path
 
-VERSION = "1.20.0"
+VERSION = "1.21.0"
 HERE = Path(__file__).resolve().parent
 spec = importlib.util.spec_from_file_location("build_jira_catalog", HERE / "build-jira-catalog.py")
 cat = importlib.util.module_from_spec(spec)
@@ -222,13 +222,14 @@ def fold(text: str) -> str:
 
 
 def words(text: str) -> list[str]:
-    """Key words (letters of any script). Removed first: quest 32's markers, placeholders and Markdown
-    formatting, invisible characters, links and anything else that is an address (two descriptions that both
-    link to the team's wiki say nothing about being the same work), Jira keys and plain numbers. Then:
-    lower-case, accents folded, common words dropped, a plural "s" or "es" dropped and a final "e" after
-    ch, sh, x or z (the same way on both sides, so "status" may show as "statu" and "size" as "siz"), words under three letters dropped. The contents of a code
-    block are the story's own text (quest 32 writes them unescaped): only invisible characters, links
-    and other addresses, Jira keys and plain numbers are removed from them."""
+    """Key words of quest 32's Markdown (letters of any script). Removed first: quest 32's markers,
+    placeholders and formatting (a style's marks join what they split: "Re**fund**" is "Refund"), invisible
+    characters, links and anything else that is an address (two descriptions that both link to the team's
+    wiki say nothing about being the same work), Jira keys and plain numbers. Then: lower-case, accents
+    folded, common words and words under three letters dropped, a plural "s" or "es" dropped and a final
+    "e" after ch, sh, x or z (the same way on both sides, so "status" may show as "statu" and "size" as
+    "siz"). The contents of a code block are the story's own text (quest 32 writes them unescaped): only
+    invisible characters, links and other addresses, Jira keys and plain numbers are removed from them."""
     prose, code = split_code(text)
     code = ADDRESS.sub(" ", LINK.sub(" ", unhide(code)))
     text = prose
@@ -240,11 +241,17 @@ def words(text: str) -> list[str]:
     text = re.sub(r"\\?\[status: ([^\]\n]*?)\\?\]", r" \1 ", text)   # ...a status lozenge: its text stays, not "status"
     text = unhide(text)   # an invisible character inside a word (a soft hyphen...) doesn't split it
     text = DEST.sub("] ", text)       # then each link's address, exactly
-    # quest 32's own tags and comment, which it writes unescaped (the story's own "<" is always written "\<"),
-    # removed before unescaping, so "\<customer name\>" in a story stays words
-    # (escapes are read left to right, so in "C:\\\\<sub>" the "\\\\" is the story's backslash and the tag is quest 32's)
-    text = re.sub(r"\\.|</?(?:strong|em|del|ins|sub|sup)>|<br\s*/?>|<!-- list break -->",
-                  lambda m: m.group(0) if m.group(0).startswith("\\") else " ", text, flags=re.I | re.S)
+    # quest 32's own formatting, which it writes unescaped (the story's own "<" or "*" is written "\<", "\*"), is
+    # removed before escapes are undone, so "\<customer name\>" in a story stays words. Escapes are read left
+    # to right, so in "C:\\\\<sub>" the "\\\\" is the story's backslash and the tag is quest 32's. A style's tags and
+    # marks join what they split ("Re<ins>fund</ins>", "Re**fund**"); a line break separates.
+    def unstyle(m: re.Match) -> str:
+        t = m.group(0)
+        if t.startswith("\\"):
+            return t   # an escape: the story's own character, undone below
+        return " " if t.lower().startswith(("<br", "<!--")) else ""
+    text = re.sub(r"\\.|</?(?:strong|em|del|ins|sub|sup)>|<br\s*/?>|<!-- list break -->|\*+|~~", unstyle, text,
+                  flags=re.I | re.S)
     text = re.sub(r"\\([!-/:-@\[-`{-~])", r"\1", text)   # then Markdown's backslash escapes (\<site\> -> <site>)
     text = LINK.sub(" ", text)
     text = ADDRESS.sub(" ", text)     # then anything left that is an address, even shown as a link's text
@@ -298,6 +305,9 @@ def read_story_rows() -> tuple[list[dict], list[tuple[str, str]], int]:
     dfd = cat.open_dir(cat.RECORDS_PARTS)
     try:
         for r in stories:
+            if not r["key"]:   # nothing to recommend merging into or linking to
+                skipped.append((r["file"], "no usable Jira key, so it can't be named in a recommendation"))
+                continue
             if r["file"] in clash:   # which copy is right can't be told from here: leave them all out
                 skipped.append((r["file"], "the same key or Jira ID as another record file; which one is right "
                                 "can't be told, so none of them is searched"))
@@ -459,8 +469,6 @@ def read_proposal(parts: tuple[str, ...]) -> dict:
         # label: anywhere else they could hide text in the report, or make a label differ from a story's invisibly
         if cat.hidden_char(v if k == "labels" else emoji_marks_removed(v)):
             raise CannotRun(f"the proposal's {k} holds an invisible or control character")
-    if any(any(ch.isspace() for ch in l.strip()) for l in fields.get("labels", "").split(",")):
-        raise CannotRun("a proposal label holds a space (Jira labels can't): separate labels with commas")
     parent = fields.get("parent", "").upper()
     if parent and not cat.KEY.fullmatch(parent):
         raise CannotRun("the proposal's parent isn't a Jira key (like KAN-11)")
@@ -469,9 +477,28 @@ def read_proposal(parts: tuple[str, ...]) -> dict:
     shown = lambda v: nfc(ALL_EMOJI_MARKS.sub("", v))
     return {"name": parts[-1], "title": shown(fields["title"]),
             "description": shown(fields["description"]),
-            "labels": sorted({unicodedata.normalize("NFC", l.strip()).casefold() for l in fields.get("labels", "").split(",")
-                        if l.strip()}),
-            "parent": parent if cat.KEY.fullmatch(parent) else None, "words": words(fields["description"])}
+            "labels": sorted({unicodedata.normalize("NFC", l).casefold() for l in proposal_labels(fields.get("labels", ""))}),
+            "parent": parent if cat.KEY.fullmatch(parent) else None, "words": plain_words(shown(fields["description"]))}
+
+
+def not_included(fixture: str) -> int:
+    """How many record files the given catalog lists under "Not included"."""
+    part = fixture.split("\n## Not included\n", 1)
+    return sum(1 for line in part[1].split("\n") if line.startswith("- ")) if len(part) == 2 else 0
+
+
+def proposal_labels(value: str) -> list[str]:
+    """A proposal's labels, separated as Jira separates them: by spaces (a Jira label can't hold one), or by a
+    comma and a space, so "ordering, favourites" is two labels and "ordering,favourites" is one."""
+    return [l for l in re.split(r",\s+|\s+", value.strip().rstrip(",")) if l]
+
+
+def plain_words(text: str) -> list[str]:
+    """Key words of plain text (a proposal, a title): written as quest 32 writes a story's text first, so its
+    own "<strong>" or "**" is escaped text, not formatting, exactly as in a saved story."""
+    md, _ = q32.translate({"type": "doc", "version": 1,
+                           "content": [{"type": "paragraph", "content": [{"type": "text", "text": text}]}] if text else []})
+    return words(md)
 
 
 def compare(p: dict, r: dict) -> dict:
@@ -491,7 +518,7 @@ def compare(p: dict, r: dict) -> dict:
         "open": "still open" if r["open"] == "yes" else None,
     }
     matched = [k for k, v in signals.items() if v]
-    tw_p, tw_r = set(words(p["title"])), set(words(r["title"]))
+    tw_p, tw_r = set(plain_words(p["title"])), set(plain_words(r["title"]))
     same = lambda t: unicodedata.normalize("NFC", ALL_EMOJI_MARKS.sub("", t)).casefold()   # as the proposal is kept
     title = ("same title" if same(p["title"]) == same(r["title"])
              else f"title words shared: {', '.join(sorted(tw_p & tw_r))}" if tw_p & tw_r else None)
@@ -530,16 +557,16 @@ def search(pparts: tuple[str, ...], rparts: tuple[str, ...] | None) -> int:
     else:
         say("The catalog matches the records (checked just now).")
     p = read_proposal(pparts)
-    left_out = len(skipped)
+    try:
+        text = before.decode("utf-8")
+    except UnicodeDecodeError:
+        raise CannotRun("fixture.md isn't UTF-8 text: run catalog, never edit it by hand") from None
+    left_out = not_included(text)   # from the catalog searched, which may be out of date
     if left_out:
         say(f"NOTE: {left_out} record file(s) aren't in the catalog (listed under 'Not included' in fixture.md), "
             "so they weren't searched.")
     say(f"Proposal {p['name']}: \"{p['title']}\"; labels {', '.join(p['labels']) or '(none)'}; parent {p['parent'] or '-'}; "
         f"description key words: {' '.join(p['words'])}")
-    try:
-        text = before.decode("utf-8")
-    except UnicodeDecodeError:
-        raise CannotRun("fixture.md isn't UTF-8 text: run catalog, never edit it by hand") from None
     results = [compare(p, r) for r in parse_fixture(text)]
     matches = sorted([m for m in results if m["confidence"]], key=lambda m: ({"High": 0, "Medium": 1, "Low": 2}[m["confidence"]],
                                                                              key_order(m["row"]["key"])))
