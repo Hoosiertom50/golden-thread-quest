@@ -32,6 +32,15 @@ i = os.lstat(sys.argv[1]); sys.exit(0 if stat.S_ISREG(i.st_mode) and i.st_nlink 
       || { echo "$f isn't an ordinary file with one name; refusing."; exit 2; }
   fi
 done
+for f in "$RUN" "$MISS"; do   # replaced only if it is a log of this script or the tool (never other evidence)
+  if [ -s "$f" ]; then
+    first=$(head -c 40 "$f")
+    case "$first" in
+      "jira-create-story-preview: "*|"preview-jira-story "*) ;;
+      *) echo "$f already exists and isn't a log this script wrote; refusing (move it, then run again)."; exit 2 ;;
+    esac
+  fi
+done
 [ -n "${GTQ_JIRA_TOKEN:-}" ] && [ -n "${GTQ_JIRA_SITE:-}" ] && [ -n "${GTQ_JIRA_EMAIL:-}" ] \
   || { echo "Load GTQ_JIRA_SITE, GTQ_JIRA_EMAIL and GTQ_JIRA_TOKEN first (read -rs NAME && export NAME)."; exit 2; }
 
