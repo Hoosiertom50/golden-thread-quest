@@ -62,7 +62,7 @@ import unicodedata
 from pathlib import Path
 from urllib.parse import quote
 
-VERSION = "1.13.1"
+VERSION = "1.13.2"
 HERE = Path(__file__).resolve().parent
 
 
@@ -114,6 +114,7 @@ class Refused(Exception):
 
 
 out: list[str] = []
+LOG: dict = {"parts": None, "cited": False}   # the --log file, and whether the draft cites it (then it isn't saved)
 
 
 def say(line: str = "") -> None:
@@ -427,6 +428,8 @@ def check_citation(field: str, value: str, source: str, draft_parts: tuple[str, 
         folder = identity(own)
         if any(same_file(path_parts[:i], own) for i in range(1, len(path_parts))) or (
                 folder is not None and any(identity(path_parts[:i]) == folder for i in range(1, len(path_parts)))):
+            if LOG["parts"] and same_file(path_parts, LOG["parts"]):
+                LOG["cited"] = True   # the log would overwrite the cited file: it is left as it is
             raise Refused(f"the source of {field} is in {rel(own)}/, where {what}: a value can't be its own source "
                           "(and a log written there could overwrite it)")
     try:
@@ -1085,6 +1088,7 @@ def main() -> int:
             log = cat.log_parts(args.log)
         except cat.CannotRun as error:
             raise CannotRun(str(error).replace("jira-build-index", EVIDENCE_PARTS[-1])) from None
+        LOG["parts"] = log
         payload_parts = q35.place(args.payload, NEW_STORY_PARTS, "--payload")
         if not payload_parts[-1].startswith("payload"):
             raise CannotRun("--payload must be a file named payload...md in the new-story folder, so it can never "
@@ -1106,6 +1110,9 @@ def main() -> int:
     leaks = q32.leftovers("\n".join(out))
     if leaks:
         print(f"NOT SAVED: the output still holds {', '.join(leaks)}" + (f" ({written})" if written else ""))
+        return 2
+    if log is not None and LOG["cited"]:
+        print(f"LOG NOT SAVED: --log names {rel(log)}, which the draft cites; it was left as it was")
         return 2
     if log is not None:
         try:
