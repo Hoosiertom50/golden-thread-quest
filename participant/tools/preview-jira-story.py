@@ -62,7 +62,7 @@ import unicodedata
 from pathlib import Path
 from urllib.parse import quote
 
-VERSION = "1.13.2"
+VERSION = "1.13.3"
 HERE = Path(__file__).resolve().parent
 
 
@@ -114,7 +114,6 @@ class Refused(Exception):
 
 
 out: list[str] = []
-LOG: dict = {"parts": None, "cited": False}   # the --log file, and whether the draft cites it (then it isn't saved)
 
 
 def say(line: str = "") -> None:
@@ -381,7 +380,8 @@ def rendered_lines(text: str) -> list[str]:
     rendered = re.sub(r'<img\b[^>]*?\balt="([^"]*)"[^>]*>', r"\1", rendered)
     rendered = re.sub(BLOCK_TAGS, "\n", rendered)
     rendered = re.sub(r"<[^>]*>", "", rendered)
-    return [" ".join(html.unescape(line).split()) for line in rendered.split("\n")]
+    lines = [" ".join(html.unescape(line).split()) for line in rendered.split("\n")]
+    return [re.sub(r"^\[[ xX]\] ", "", line) for line in lines]   # GitHub shows "[x] " at a line's start as a checkbox
 
 
 def visible_check(text: str) -> list[str]:
@@ -428,8 +428,6 @@ def check_citation(field: str, value: str, source: str, draft_parts: tuple[str, 
         folder = identity(own)
         if any(same_file(path_parts[:i], own) for i in range(1, len(path_parts))) or (
                 folder is not None and any(identity(path_parts[:i]) == folder for i in range(1, len(path_parts)))):
-            if LOG["parts"] and same_file(path_parts, LOG["parts"]):
-                LOG["cited"] = True   # the log would overwrite the cited file: it is left as it is
             raise Refused(f"the source of {field} is in {rel(own)}/, where {what}: a value can't be its own source "
                           "(and a log written there could overwrite it)")
     try:
@@ -1069,6 +1067,19 @@ def preview(draft: str, payload_parts: tuple[str, ...]) -> int:
     return code if same and not bad else 2
 
 
+LOG_STARTS = (b"preview-jira-story ", b"jira-create-story-preview: ")   # this tool's log, or the record script's
+
+
+def overwritable(log: tuple[str, ...]) -> bool:
+    """A log may replace a file only if there is none yet, or it is a log of this tool (or of its record
+    script): never another file, such as one a draft cites, whatever stopped the run."""
+    try:
+        data = q35.read_file(log)
+    except (OSError, cat.CannotRun, q35.CannotRun):   # not readable as an ordinary file: left alone
+        return False
+    return data is None or data.startswith(LOG_STARTS)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("draft")
@@ -1088,7 +1099,6 @@ def main() -> int:
             log = cat.log_parts(args.log)
         except cat.CannotRun as error:
             raise CannotRun(str(error).replace("jira-build-index", EVIDENCE_PARTS[-1])) from None
-        LOG["parts"] = log
         payload_parts = q35.place(args.payload, NEW_STORY_PARTS, "--payload")
         if not payload_parts[-1].startswith("payload"):
             raise CannotRun("--payload must be a file named payload...md in the new-story folder, so it can never "
@@ -1111,8 +1121,9 @@ def main() -> int:
     if leaks:
         print(f"NOT SAVED: the output still holds {', '.join(leaks)}" + (f" ({written})" if written else ""))
         return 2
-    if log is not None and LOG["cited"]:
-        print(f"LOG NOT SAVED: --log names {rel(log)}, which the draft cites; it was left as it was")
+    if log is not None and not args.append and not overwritable(log):
+        print(f"LOG NOT SAVED: {rel(log)} already exists and isn't a log this tool wrote, so it was left as it "
+              "was (name a new file, or a log of this tool's, or use --append)")
         return 2
     if log is not None:
         try:
