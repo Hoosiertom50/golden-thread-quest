@@ -62,7 +62,7 @@ import unicodedata
 from pathlib import Path
 from urllib.parse import quote
 
-VERSION = "1.13.5"
+VERSION = "1.13.6"
 HERE = Path(__file__).resolve().parent
 
 
@@ -1131,11 +1131,14 @@ def main() -> int:
     if leaks:
         print(f"NOT SAVED: the output held {', '.join(leaks)}" + (f" ({written})" if written else ""))
         return 2
+    if log is not None and (q32.hide(rel(log)) != rel(log) or q32.leftovers(rel(log))):
+        # checked here, once the private values are known (they are learnt when the run connects to Jira):
+        # the log's name is printed when it is saved, so such a name is never used or shown
+        print("LOG NOT SAVED: the --log file's name holds a private value (such as a piece of the token); name it "
+              "something else")
+        return 2
     if log is not None and not args.append and not overwritable(log):
-        where = rel(log)
-        if q32.hide(where) != where or q32.leftovers(where):   # never print a private value, even in a path
-            where = "the --log file (its name is withheld: it holds a private value)"
-        print(f"LOG NOT SAVED: {where} already exists and isn't a log this tool wrote, so it was left as it "
+        print(f"LOG NOT SAVED: {rel(log)} already exists and isn't a log this tool wrote, so it was left as it "
               "was (name a new file, or a log of this tool's, or use --append)")
         return 2
     if log is not None:
