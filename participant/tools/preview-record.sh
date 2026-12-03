@@ -7,10 +7,10 @@
 #
 #   1. the preview of new-story/draft.md: citations, Jira's required fields and our team rules, the
 #      duplicate search over every local record, the permission check, the exact payload written to
-#      new-story/payload.md, and Jira unchanged;
+#      new-story/payload.md, and no change in Jira's search;
 #   2. the preview of new-story/draft-no-summary.md (the same draft without its summary, which Jira
 #      requires): refused with the reason, no payload written (payload.md is byte-identical before and
-#      after), and Jira unchanged.
+#      after), and no change in Jira's search.
 # Every step stops the run unless it prints exactly the expected whole line, so a log can't claim a
 # result the run didn't show.
 set -u
@@ -40,7 +40,13 @@ stop() { echo "STOPPED: $2"; echo "STOPPED: $2" >> "$1"; exit 1; }
 run() { local log=$1; shift; out=$("$PY" "$T" "$@" --log "$log" --append); code=$?; echo "$out"; }
 has() { printf '%s\n' "$out" | grep -qxF -- "$1"; }
 hasre() { printf '%s\n' "$out" | grep -qxE -- "$1"; }
-sha() { shasum -a 256 "$1" 2>/dev/null | cut -c1-64; }
+sha() {   # the file's SHA-256, or nothing and a failure (never an empty hash that would compare equal)
+  local h
+  h=$(shasum -a 256 "$1" 2>/dev/null) || return 1
+  h=${h%% *}
+  [[ "$h" =~ ^[0-9a-f]{64}$ ]] || return 1
+  echo "$h"
+}
 head_lines() {
   echo "jira-create-story-preview: $1, recorded by participant/tools/preview-record.sh"
   echo "Redaction: the site name, cloud ID, sign-in e-mail and token appear only as placeholders (<site>,"
@@ -51,9 +57,9 @@ head_lines() {
 : > "$RUN"; head_lines "the preview of new-story/draft.md" >> "$RUN"
 run "$RUN" "$N/draft.md"
 [ "$code" = 0 ] || stop "$RUN" "the preview didn't complete (exit $code)"
-hasre 'RESULT: previewed; duplicates none; create permission yes; reporter (sent|not sent \(Jira default\)); Jira unchanged: yes' \
+hasre 'RESULT: previewed; duplicates none; create permission yes; reporter (sent|not sent \(Jira default\)); Jira unchanged in its search: yes' \
   || stop "$RUN" "the preview's result wasn't as expected"
-has "Jira unchanged: yes (item count, newest key and every last update compared)." || stop "$RUN" "Jira wasn't shown unchanged"
+hasre "Jira unchanged in its search: yes \(item count, newest key and every last update compared; .*\)\." || stop "$RUN" "Jira wasn't shown unchanged"
 has "Only GET requests were made; this run created or changed nothing in Jira." || stop "$RUN" "not only GET requests"
 logged=$(printf '%s\n' "$out" | sed -n 's/^Payload: .* written; SHA-256 of the exact JSON body: \([0-9a-f]\{64\}\)$/\1/p')
 infile=$(sed -n 's/^## The exact payload (SHA-256 `\([0-9a-f]\{64\}\)`)$/\1/p' "$N/payload.md")
@@ -67,14 +73,14 @@ echo "Checked after the run: payload.md states SHA-256 $infile, the JSON in it h
 echo "RUN COMPLETE" >> "$RUN"
 
 : > "$MISS"; head_lines "a preview refused because a required field (the summary) is missing" >> "$MISS"
-before=$(sha "$N/payload.md")
+before=$(sha "$N/payload.md") || stop "$MISS" "payload.md couldn't be hashed (SHA-256) before the run"
 echo "payload.md before this run: SHA-256 $before" >> "$MISS"
 run "$MISS" "$N/draft-no-summary.md"
 [ "$code" = 1 ] || stop "$MISS" "the preview wasn't refused (exit $code)"
 has "REFUSED: summary is required (Jira's create metadata for a Story in KAN marks it required), and the draft has no summary. Nothing was built; no payload was written." \
   || stop "$MISS" "the refusal and its reason weren't as expected"
-hasre 'RESULT: refused \(.*\); Jira unchanged: yes' || stop "$MISS" "Jira wasn't shown unchanged"
-after=$(sha "$N/payload.md")
+hasre 'RESULT: refused \(.*\); Jira unchanged in its search: yes' || stop "$MISS" "Jira wasn't shown unchanged"
+after=$(sha "$N/payload.md") || stop "$MISS" "payload.md couldn't be hashed (SHA-256) after the run"
 { echo "payload.md after this run:  SHA-256 $after"; [ "$before" = "$after" ] && echo "payload.md unchanged by the refused preview: yes" || echo "payload.md unchanged: NO"; } >> "$MISS"
 [ "$before" = "$after" ] || stop "$MISS" "the refused preview changed payload.md"
 echo "RUN COMPLETE" >> "$MISS"

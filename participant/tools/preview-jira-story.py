@@ -33,8 +33,10 @@ What a preview does, in order (decided by Tom Carter):
      the whole search at most 15 (couldn't run, even if the draft's description was being read then);
   7. builds the exact JSON a later write would send (POST /rest/api/3/issue), with every field of
      Jira's create screen (what is sent, and what Jira fills in by default) and the JSON's SHA-256;
-  8. the same snapshot again: only if Jira is unchanged and every request was a GET are the payload
-     file and the catalog written; otherwise nothing is written (the payload could be stale).
+  8. the same snapshot again: only if Jira's search shows no change and every request was a GET are the
+     payload file and the catalog written; otherwise nothing is written (the payload could be stale). Jira's
+     search can lag a few seconds behind a change, so the snapshot shows that no one else's change was seen;
+     that this run changed nothing rests on its requests, all GET.
 
 It makes GET requests only (listed at the end); it never creates, edits or deletes anything in Jira.
 Exit codes: 0 previewed; 1 refused (a required field missing, a value or source that doesn't hold, a
@@ -60,7 +62,7 @@ import unicodedata
 from pathlib import Path
 from urllib.parse import quote
 
-VERSION = "1.12.8"
+VERSION = "1.13.0"
 HERE = Path(__file__).resolve().parent
 
 
@@ -399,7 +401,7 @@ def cited_value(field: str, line: str) -> str | None:
     """The value a cited line states for this field: the text after "name: ", where the name is one the
     field may be cited under (a summary may cite a proposal's "title:"); None if the line names another."""
     m = re.match(r"([A-Za-z][A-Za-z ]{0,30}): (.*)", line.strip())
-    if not m or m.group(1).lower() not in CITE_NAMES.get(field, ()):
+    if not m or m.group(1).lower() not in CITE_NAMES.get(field, (field,)):
         return None
     return " ".join(unicodedata.normalize("NFC", m.group(2)).split())
 
@@ -468,9 +470,18 @@ def check_citation(field: str, value: str, source: str, draft_parts: tuple[str, 
 # ---------------------------------------------------------------- the rules from Jira
 
 def create_rules(base: str, issue_type: str) -> dict:
-    types = jira(base, f"/rest/api/3/issue/createmeta/{PROJECT}/issuetypes")
-    listed = types.get("issueTypes", types.get("values"))
-    found = [t for t in (listed if isinstance(listed, list) else []) if isinstance(t, dict)]
+    found, start = [], 0
+    for _ in range(50):   # every page of issue types (Jira pages them)
+        types = jira(base, f"/rest/api/3/issue/createmeta/{PROJECT}/issuetypes?maxResults=200&startAt={start}")
+        listed = types.get("issueTypes", types.get("values"))
+        page = [t for t in (listed if isinstance(listed, list) else []) if isinstance(t, dict)]
+        found += page
+        total = types.get("total")
+        start += len(page)
+        if not page or types.get("isLast") is True or not isinstance(total, int) or start >= total:
+            break
+    else:
+        raise CannotRun("Jira's list of issue types had more pages than this preview reads (50)")
     match = [t for t in found if t.get("name") == issue_type]
     if not match:
         raise Refused(f"issue type {shown(issue_type)!r} isn't one Jira offers for creating in {PROJECT} "
@@ -747,7 +758,7 @@ def search_with(fields: dict, clock: SearchClock) -> tuple[list[str], set, str]:
     rows, skipped, found = q35.read_story_rows()
     clock.where, clock.draft = "the draft's description", True
     text = q35.fixture_text(rows, skipped, found)
-    say(f"Catalog searched: {rel(CATALOG_PARTS)} (built just now, and saved with the payload if the run ends with Jira unchanged, from every record in participant/context/jira/stories/ "
+    say(f"Catalog searched: {rel(CATALOG_PARTS)} (built just now, and saved with the payload if the run ends with no change in Jira's search, from every record in participant/context/jira/stories/ "
         f"with quest 35's own code), SHA-256 {q35.sha(text.encode('utf-8'))}: {len(rows)} stor(ies), "
         f"{len(skipped)} file(s) not included.")
     p = {"name": "draft.md", "description": fields["description"],
@@ -1000,7 +1011,7 @@ def preview(draft: str, payload_parts: tuple[str, ...]) -> int:
             raise Refused("the payload would hold a private value (the site name, the sign-in e-mail or the token)")
         if q32.leftovers(catalog) or q32.hide(catalog) != catalog:   # the catalog is saved too: the same rule
             raise Refused("the catalog would hold a private value (the site name, the sign-in e-mail or the token)")
-        pending = (catalog, text, hashlib.sha256(body).hexdigest())   # written only once Jira is shown unchanged
+        pending = (catalog, text, hashlib.sha256(body).hexdigest())   # written only once Jira's search shows no change
         say("")
         say(f"Payload built; SHA-256 of the exact JSON body: {pending[2]}")
         say(f"POST {API}/rest/api/3/issue would send:")
@@ -1021,28 +1032,30 @@ def preview(draft: str, payload_parts: tuple[str, ...]) -> int:
     after = snapshot(base)
     show_snapshot(after, "after the preview")
     same = before["sha"] == after["sha"] and before["count"] == after["count"] and before["newest"] == after["newest"]
-    say(f"Jira unchanged: {'yes' if same else 'NO'} (item count, newest key and every last update compared).")
+    say(f"Jira unchanged in its search: {'yes' if same else 'NO'} (item count, newest key and every last update "
+        "compared; Jira's search can lag a few seconds behind a change, so a change made by someone else in "
+        "those seconds may not show).")
     say("Requests made: " + "; ".join(q32.REQUESTS))
     bad = [r for r in q32.REQUESTS if not r.startswith("GET ")]
     say("Only GET requests were made; this run created or changed nothing in Jira." if not bad else f"NOT ONLY GET: {bad}")
-    if pending and same and not bad:   # every check passed and Jira is unchanged: now, and only now, files are written
+    if pending and same and not bad:   # every check passed and Jira's search shows no change: now, and only now, files are written
         try:
             write_pair(payload_parts, pending[1], pending[0])
         except RollbackFailed:
             say(f"COULDN'T WRITE the catalog, and putting the earlier payload back failed too: the new payload may "
                 f"still be in {rel(payload_parts)}. Don't use it; run the preview again.")
-            say(f"RESULT: not written (a file couldn't be written); Jira unchanged: {'yes' if same else 'NO'}")
+            say(f"RESULT: not written (a file couldn't be written); Jira unchanged in its search: {'yes' if same else 'NO'}")
             return 2
         except OSError:
             say("COULDN'T WRITE the payload and catalog; nothing new was left behind (the earlier payload is as it was).")
-            say(f"RESULT: not written (a file couldn't be written); Jira unchanged: {'yes' if same else 'NO'}")
+            say(f"RESULT: not written (a file couldn't be written); Jira unchanged in its search: {'yes' if same else 'NO'}")
             return 2
         say(f"Payload: {rel(payload_parts)} written; SHA-256 of the exact JSON body: {pending[2]}")
         say(f"Catalog: {rel(CATALOG_PARTS)} written.")
     elif pending:
         say("Nothing was written: Jira changed during the run, or a request wasn't a GET, so the payload may be stale.")
         result = "not written (Jira changed during the run, or a request wasn't a GET)"
-    say(f"RESULT: {result}; Jira unchanged: {'yes' if same else 'NO'}")
+    say(f"RESULT: {result}; Jira unchanged in its search: {'yes' if same else 'NO'}")
     return code if same and not bad else 2
 
 

@@ -57,8 +57,8 @@ Claude (Claude Code), 12-03-2026.
   6. runs the duplicate search with quest 35's own rules over a fresh catalog of every local record;
   7. builds the exact JSON a later write would send, with every field of Jira's create screen: what is
      sent, and what Jira fills in by default for the rest;
-  8. takes the same snapshot again and compares it. Only if Jira is unchanged and every request was a GET
-     are `new-story/payload.md` and the catalog written; otherwise nothing is written, because the payload
+  8. takes the same snapshot again and compares it. Only if Jira's search shows no change and every request
+     was a GET are `new-story/payload.md` and the catalog written; otherwise nothing is written, because the payload
      could be stale (the run then ends "not written"). Both files (and the log) must be ordinary files or
      not exist yet, checked before the run; the two are written as a pair, so if the catalog can't be
      written, the earlier payload is put back (if even that fails, the run says the new payload may still
@@ -78,7 +78,9 @@ Claude (Claude Code), 12-03-2026.
 2. **Required fields from Jira itself:** read from the create metadata, not written down by hand.
 3. **A real permission check:** ask Jira, and say plainly that the account's permission and this token's
    reach are different things (the token is used for GET requests only).
-4. **Proof that Jira is unchanged:** a before and after snapshot, plus the list of every request made.
+4. **Proof that Jira is unchanged:** a before and after snapshot, plus the list of every request made. (The
+   request list, all GET, is what proves this run changed nothing; the snapshot shows that no one else's
+   change was seen in Jira's search, which can lag: see Remaining limitations.)
 5. **A team rule on top of Jira's:** a story must have a description. Jira accepts a story without one,
    which is how a story ends up with the right title and nothing else. A second team rule, a non-empty
    summary, was added in review round 5, so the preview never relies on Jira marking it required. Each
@@ -98,9 +100,11 @@ Claude (Claude Code), 12-03-2026.
 - **The recording checks it.** After the preview, the recording script checks that the SHA-256 the run
   logged, the SHA-256 written in `payload.md`, and the hash of the JSON block inside `payload.md` are the
   same value.
-- **Nothing a write would be refused for.** The preview stops (and writes no payload) if the account can't
-  create issues in KAN; if it can't set the reporter, the payload leaves the reporter out and Jira's default
-  sets the creating account. So the payload written is one a write by this account could send as it is.
+- **No permission refusal a write would meet.** The preview stops (and writes no payload) if the account
+  can't create issues in KAN; if it can't set the reporter, the payload leaves the reporter out and Jira's
+  default sets the creating account. With the required fields and Jira's limits checked too, the payload
+  written is one this account may send; it isn't a guarantee that Jira accepts it, since each value isn't
+  checked against the field's full schema (see Remaining limitations).
 - **Jira's own identifiers.** The issue type is sent by the ID Jira's create metadata gives for Story in KAN,
   the project by its key (checked against Jira's list of allowed values; the log says so, or says Jira gave
   no list), and the reporter by the account ID Jira
@@ -140,7 +144,12 @@ To be completed from the final run logs, criterion by criterion.
 - **What Jira does after the write isn't previewed:** fields Jira fills in itself (the key, the status, the
   created time) and anything an automation rule changes when the story is created.
 - **The permission check is the account's, at preview time.** Permissions can change before the write, and
-  this preview's token can't write at all; the write quest must check again.
+  the write quest must check again. The preview makes GET requests only; it doesn't check what the token
+  itself could do (the token used here is a scoped, read-only one, but a token that can write would give
+  the same output).
+- **Jira's search can lag a few seconds behind a change** (Atlassian documents it as eventually
+  consistent), so the before-and-after snapshot shows that no change by anyone else was seen, not that none
+  happened in those seconds. That this run changed nothing rests on its request list: every request a GET.
 - **The duplicate search reads the local records only,** so it is only as current as the last save; the
   preview compares Jira's list of items with the records and names any it couldn't search (none in this run).
 - **The description is one plain paragraph.** The draft can't express lists, links or formatting yet, and a
@@ -216,3 +225,4 @@ Start times are from the Claude Code session.
 | 21 | 12-03-2026 11:11 AM | breaker, grader, secrets | secrets clean; grader 1 Medium and 2 Low, reproduced or confirmed in the code. Medium: round 20's statement that a draft at the size limit renders in under half a second "whatever the text" was wrong: Markdown slows down sharply on many link definitions ("[a]: b") in a row, and such a draft took 85 seconds; the rendered check now has its own 3-second limit and refuses with that reason. Low: a slow draft description read when the whole search's limit is reached ends "couldn't run", not "refused" (now stated). Low: a comment about the search sat above the draft size limit (moved). Breaker 1 Medium, the same as the grader's, reproduced (85 seconds, and 130 with the definition split over two lines); both forms are now refused in about 3 seconds. The breaker found no other slow step outside a time limit in about 50 kinds of text, and the earlier behaviour (Jira changed, rollback, refusals) is unchanged. |
 | 22 | 12-03-2026 11:24 AM | breaker, grader, secrets | secrets clean; grader clean on the 7 criteria with 5 Low, all fixed: the tool's step 2, its exit codes and read_draft's description now name the draft size limit and the render time limit; this page now says the rendered check, too, can't be stopped part-way without a timer signal; row 15 now says its word limit was replaced; "twice" the description's limit is now "about twice" (65,536 is not exactly 2 x 32,767), and "over 5 seconds" is now "about 5" (measured 5.2). Breaker 1 Medium, reproduced: markdown-it catches every ordinary error around each link's address, so when the 3-second timer rang just then, the stop was swallowed and the timer didn't ring again; a slow draft was previewed after 6 to 32 seconds. The stop is now a BaseException (as Ctrl-C is), which such code doesn't catch; the timer rings again every quarter second until the work stops; and the rendered check or the whole search that ends over its limit is still treated as too slow. The same drafts are now refused at 3.2 seconds. |
 | 23 | 12-03-2026 11:37 AM | breaker, grader, secrets | secrets clean; grader clean on the 7 criteria with 3 Low, all fixed: since round 22 the rendered check and the whole search are judged on leaving even without a timer signal, so "no limit without a timer signal" was no longer true (this page and the tool now say they run to the end and are then refused or stopped); one title or description that ended over 3 seconds without the timer ringing wasn't caught, and a late ring could be reported as the 15-second limit (both now checked on leaving and by the time); if the timer rang in the instant the rendered check ended, the repeating timer could stay on and stop the run later with an error (it is now always switched off). Breaker clean of Critical, High and Medium, with 1 Low, reproduced and fixed: if a time limit ran out at the very moment it was being switched off, the timer's signal could still arrive a moment later, after the default handler was back, and end the program (exit 142, "Alarm clock"; a stress test of 20,000 near-limit runs hit it within about 800). The default handler is now replaced by a harmless one when the timer is switched off, and a signal that arrives before a limit's own deadline (a late one from an earlier timer) is ignored rather than reported as too slow; the same stress test, used as the tool uses the limits (always switched off in a `finally`), then ran 8 times 20,000 with no failure. |
+| 24 | 12-03-2026 12:33 PM | Copilot (practice review, round 1) | 2 High, 2 Medium, 2 Low. High: the before-and-after snapshot uses Jira's search, which Atlassian documents as eventually consistent, so "Jira unchanged: yes" claimed more than was checked (not reproducible on a fake Jira and not tested by writing to the sandbox; confirmed from Atlassian's documentation): it now reads "Jira unchanged in its search", and this page says the proof that the run changed nothing is its GET-only request list. High, reproduced: the record script's payload hash came out empty when shasum failed, so two empty hashes compared equal and the log said "unchanged" and "RUN COMPLETE"; a hash that isn't 64 hex characters now stops the recording. Medium, reproduced: a project, issue type or reporter citing a local line ("project: KAN") was always refused; it may now be cited under its own name. Medium, reproduced: Jira's list of issue types comes in pages, and Story on a later page was refused; every page is now read. Low (both fixed here): "nothing a write would be refused for" now says permission refusals only, and the GET-only preview is kept apart from what the token itself could do. |
