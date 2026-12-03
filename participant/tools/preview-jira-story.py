@@ -62,7 +62,7 @@ import unicodedata
 from pathlib import Path
 from urllib.parse import quote
 
-VERSION = "1.13.6"
+VERSION = "1.13.7"
 HERE = Path(__file__).resolve().parent
 
 
@@ -901,8 +901,7 @@ def restore(payload_parts: tuple[str, ...], old: bytes | None) -> None:
         os.close(dfd)
 
 
-def preview(draft: str, payload_parts: tuple[str, ...]) -> int:
-    base = q32.connect()
+def preview(draft: str, payload_parts: tuple[str, ...], base: str) -> int:
     before = snapshot(base)
     show_snapshot(before, "before the preview")
     result, pending = "refused", None
@@ -1103,6 +1102,9 @@ def main() -> int:
     code, log = 2, None
     try:
         cat.EVIDENCE_PARTS = EVIDENCE_PARTS
+        # first of all, so the private values are known (and hidden) before anything is printed or logged,
+        # even a message about the arguments (some name a path)
+        base = q32.connect()
         if args.append and not args.log:
             raise CannotRun("--append needs --log")
         try:
@@ -1119,7 +1121,7 @@ def main() -> int:
         off = now.strftime("%z")
         say(f"preview-jira-story {VERSION}, run {now.strftime('%m-%d-%Y')} {now.strftime('%I:%M %p').lstrip('0')} "
             f"(UTC{off[:3]}:{off[3:]})")
-        code = preview(args.draft, payload_parts)
+        code = preview(args.draft, payload_parts, base)
     except (CannotRun, cat.CannotRun, q32.CannotRun, q35.CannotRun) as error:
         say(f"COULDN'T RUN: {shown(error)}")
         code = 2

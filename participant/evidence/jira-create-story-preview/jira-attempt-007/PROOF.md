@@ -186,7 +186,17 @@ To be completed from the final run logs, criterion by criterion.
 
 ## The reflection: what would a reader of the preview still not be able to predict?
 
-To be completed with Tom.
+Tom's answer: Jira fills in the key, the status and the created time itself, and the preview wouldn't show
+automation rules.
+
+Both come from the same place: what Jira does at and after the moment of creation, which the preview never
+sees. It reads Jira's create metadata (which fields exist, which are required, their allowed values and
+defaults) and builds exactly what would be sent. The key (likely the next number in KAN), the starting
+status (the first step of the project's workflow) and the created time only exist once Jira makes the story.
+And an automation rule runs inside Jira after the story is created: one that assigns new stories or adds a
+label would change the story a person approved, and nothing the preview reads says such a rule exists. So
+the preview predicts the request exactly, but not the finished story; the write quest reads the story back
+after creating it and compares it with the preview, which is where any such difference would show.
 
 ## Sensitive values
 
@@ -238,3 +248,4 @@ Start times are from the Claude Code session.
 | 29 | 12-03-2026 1:23 PM | Copilot (practice review, round 6) | No open issues; its summary named one security concern without a comment, reproduced (with a made-up token) and fixed: a private value in another form, such as a 16-character piece of the token in a draft's file name, was printed to the terminal and caught only at the end (the log wasn't saved, but the line had been shown). Every line is now checked before it is printed and withheld if it fails; the log is still not saved (exit 2). |
 | 30 | 12-03-2026 1:34 PM | Copilot (practice review, round 7) | No open issues; its summary named one concern, reproduced and fixed: the one message about the log file that is printed directly ("LOG NOT SAVED: <path> ...") showed a token piece in the --log file's name. That path is now checked first, and withheld if it holds a private value; the other direct messages print fixed text and placeholders only. |
 | 31 | 12-03-2026 1:43 PM | Copilot (practice review, round 8) | No open issues; its summary named one concern, reproduced and fixed: after a successful save, quest 34's log code prints "Saved: <path>", so a token piece in the --log file's name was shown (exit 0). Now a --log name holding a private value is never used: the log isn't saved and nothing about it is shown (exit 2). The check runs just before saving, once the private values are known (they are learnt when the run connects to Jira; tested with a fake that learns them the same way); it replaces round 7's narrower fix. |
+| 32 | 12-03-2026 1:52 PM | Copilot (practice review, round 9) | No open issues; its summary named one concern, reproduced and fixed: the private values are learnt when the run connects to Jira, but the arguments were checked before that, and one of quest 35's messages names a path ("... isn't an ordinary file"), so a token piece in the --payload path was printed and logged unchecked. The run now connects first (the same requests, earlier), so every line it prints or logs is checked; the other messages before that are fixed text. |
