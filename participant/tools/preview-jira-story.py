@@ -62,7 +62,7 @@ import unicodedata
 from pathlib import Path
 from urllib.parse import quote
 
-VERSION = "1.13.4"
+VERSION = "1.13.5"
 HERE = Path(__file__).resolve().parent
 
 
@@ -1132,7 +1132,10 @@ def main() -> int:
         print(f"NOT SAVED: the output held {', '.join(leaks)}" + (f" ({written})" if written else ""))
         return 2
     if log is not None and not args.append and not overwritable(log):
-        print(f"LOG NOT SAVED: {rel(log)} already exists and isn't a log this tool wrote, so it was left as it "
+        where = rel(log)
+        if q32.hide(where) != where or q32.leftovers(where):   # never print a private value, even in a path
+            where = "the --log file (its name is withheld: it holds a private value)"
+        print(f"LOG NOT SAVED: {where} already exists and isn't a log this tool wrote, so it was left as it "
               "was (name a new file, or a log of this tool's, or use --append)")
         return 2
     if log is not None:
