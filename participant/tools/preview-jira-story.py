@@ -62,7 +62,7 @@ import unicodedata
 from pathlib import Path
 from urllib.parse import quote
 
-VERSION = "1.13.0"
+VERSION = "1.13.1"
 HERE = Path(__file__).resolve().parent
 
 
@@ -242,7 +242,7 @@ def folded(line: str) -> str:
 def lookalike_name(line: str) -> bool:
     """A field-like name ("one to three words:") that holds letters outside plain a-z, such as a
     Cyrillic "а" that looks like "a": it could display as a field the preview wouldn't read."""
-    m = re.match(r"\s*(?:(?:[-+>]|[0-9]{1,3}[.)])\s*)*([^\s:]{1,30}(?: [^\s:]{1,30}){0,2})\s*:", folded(line))
+    m = re.match(r"\s*(?:(?:[-+>]|[0-9]{1,3}[.)]|\[[ xX]\])\s*)*([^\s:]{1,30}(?: [^\s:]{1,30}){0,2})\s*:", folded(line))
     return bool(m) and any(ch.isalpha() and not ("a" <= ch.lower() <= "z") for ch in m.group(1))
 
 
@@ -250,7 +250,7 @@ def disguised_field(line: str) -> bool:
     """A line that names a field in some other form: bold, code, a list or number marker, other case or
     spacing ("**parent:** x", "1. parent: x", "`parent`: x", "issue  type: x")."""
     bare = re.sub(r"[*_`~]", "", line)
-    bare = re.sub(r"^\s*(?:(?:[-+>]|[0-9]{1,3}[.)])\s*)+", "", bare)
+    bare = re.sub(r"^\s*(?:(?:[-+>]|[0-9]{1,3}[.)]|\[[ xX]\])\s*)+", "", bare)   # list, number, task box
     return bool(FIELD_WORDS.match(" ".join(bare.split()).lower()))
 CITE = re.compile(r"(participant/[A-Za-z0-9._/-]*\.(?:md|txt)):([1-9][0-9]{0,5})")
 
@@ -422,11 +422,13 @@ def check_citation(field: str, value: str, source: str, draft_parts: tuple[str, 
     path_parts = tuple(m.group(1).split("/"))
     if ".." in path_parts or "." in path_parts or "" in path_parts:
         raise Refused(f"the source of {field} must be a plain path inside participant/")
-    new_story = identity(NEW_STORY_PARTS)
-    if any(same_file(path_parts[:i], NEW_STORY_PARTS) for i in range(1, len(path_parts))) or (
-            new_story is not None and any(identity(path_parts[:i]) == new_story for i in range(1, len(path_parts)))):
-        raise Refused(f"the source of {field} is in {rel(NEW_STORY_PARTS)}/, where the draft and what the preview "
-                      "writes live: a value can't be its own source")
+    for own, what in ((NEW_STORY_PARTS, "the draft and what the preview writes live"),
+                      (EVIDENCE_PARTS, "this quest's logs are written")):
+        folder = identity(own)
+        if any(same_file(path_parts[:i], own) for i in range(1, len(path_parts))) or (
+                folder is not None and any(identity(path_parts[:i]) == folder for i in range(1, len(path_parts)))):
+            raise Refused(f"the source of {field} is in {rel(own)}/, where {what}: a value can't be its own source "
+                          "(and a log written there could overwrite it)")
     try:
         info = (cat.ROOT.joinpath(*path_parts)).lstat()
     except OSError:
@@ -445,8 +447,9 @@ def check_citation(field: str, value: str, source: str, draft_parts: tuple[str, 
     if field == "duplicate search":
         # quest 35's run log, a "none" result, for the proposal whose title is the draft's summary
         proposal = next((l for l in reversed(lines[:n - 1]) if l.startswith("Proposal ")), "")
+        logged = " ".join(unicodedata.normalize("NFC", q35.ALL_EMOJI_MARKS.sub("", value)).split())   # as quest 35 logs it
         ok = (path_parts[:len(DUP_LOG)] == DUP_LOG and line.startswith("Likely duplicates: none.")
-              and f': "{value}";' in proposal)
+              and f': "{logged}";' in proposal)
         why = ("isn't quest 35's 'Likely duplicates: none.' result for the proposal titled "
                f"{shown(value)!r} (it must be a line of a run log in {rel(DUP_LOG)}/)")
         if not ok:
@@ -457,7 +460,7 @@ def check_citation(field: str, value: str, source: str, draft_parts: tuple[str, 
         raise Refused(f"the source of {field} ({source}) doesn't state a {field} (it must read "
                       f"'{' or '.join(CITE_NAMES.get(field, (field,)))}: value')")
     if field == "labels":
-        ok = sorted(q35.proposal_labels(stated)) == sorted(q35.proposal_labels(value))
+        ok = set(q35.proposal_labels(stated)) == set(q35.proposal_labels(value))
         why = f"states the labels {shown(stated)!r}, not {shown(value)!r}"
     else:
         ok = stated == value
@@ -935,7 +938,11 @@ def preview(draft: str, payload_parts: tuple[str, ...]) -> int:
         if units > MAX_SUMMARY:
             raise Refused(f"the summary is {units} characters long as Jira counts them (some emoji and rare characters "
                           f"count as two); Jira takes at most {MAX_SUMMARY}")
-        for label in q35.proposal_labels(fields.get("labels", "")):
+        listed = q35.proposal_labels(fields.get("labels", ""))
+        twice = sorted({label for label in listed if listed.count(label) > 1})
+        if twice:
+            raise Refused(f"the draft lists the label {shown(twice[0])!r} more than once; list each label once")
+        for label in listed:
             if any(ch.isspace() for ch in label):
                 raise Refused(f"the label {label!r} holds a space, which Jira doesn't allow")
             if len(label.encode("utf-16-le")) // 2 > MAX_LABEL:
