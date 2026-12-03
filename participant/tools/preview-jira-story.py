@@ -62,7 +62,7 @@ import unicodedata
 from pathlib import Path
 from urllib.parse import quote
 
-VERSION = "1.13.3"
+VERSION = "1.13.4"
 HERE = Path(__file__).resolve().parent
 
 
@@ -116,8 +116,18 @@ class Refused(Exception):
 out: list[str] = []
 
 
+WITHHELD: list[str] = []   # what the lines withheld below held (placeholders only)
+
+
 def say(line: str = "") -> None:
+    """Prints and keeps one line of output, with private values hidden. A line that still holds one in
+    another form (a piece of the token, other capitals, look-alike letters) is withheld before it is shown,
+    so it never reaches the terminal either; the log is then not saved (see main)."""
     for part in q32.hide(str(line)).split("\n"):
+        leaks = q32.leftovers(part)
+        if leaks:
+            WITHHELD.extend(leaks)
+            part = f"[a line was withheld here: it held {', '.join(sorted(set(leaks)))} in another form]"
         out.append(part)
         print(part)
 
@@ -1117,9 +1127,9 @@ def main() -> int:
         say("COULDN'T RUN: a file or folder couldn't be read or written")
         code = 2
     written = "the payload and catalog were written and checked; only the log wasn't saved" if code == 0 else ""
-    leaks = q32.leftovers("\n".join(out))
+    leaks = sorted(set(WITHHELD) | set(q32.leftovers("\n".join(out))))
     if leaks:
-        print(f"NOT SAVED: the output still holds {', '.join(leaks)}" + (f" ({written})" if written else ""))
+        print(f"NOT SAVED: the output held {', '.join(leaks)}" + (f" ({written})" if written else ""))
         return 2
     if log is not None and not args.append and not overwritable(log):
         print(f"LOG NOT SAVED: {rel(log)} already exists and isn't a log this tool wrote, so it was left as it "

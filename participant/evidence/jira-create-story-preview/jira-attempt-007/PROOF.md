@@ -195,6 +195,9 @@ The site and cloud ID appear only as `<site>` and `<cloud id>`; the reporter app
 account ID, which the saved records already hold; the token is sent only in a request header and never
 printed. The payload is saved exactly as built, so the preview refuses any draft value that holds the site
 name, the sign-in e-mail or the token, and checks the payload file for them before writing it.
+Every line of output is checked before it is printed, including for a private value in another form (a
+piece of the token, other capitals, look-alike letters); such a line is replaced on screen by a note that it
+was withheld, and the log is then not saved.
 The participant's own name (Tom Carter, Tom) is on this page and in the sandbox project's name,
 Tom-sandbox-quest, in the records.
 
@@ -232,3 +235,4 @@ Start times are from the Claude Code session.
 | 26 | 12-03-2026 12:59 PM | Copilot (practice review, round 3) | Round 2's High shown resolved, no open issues on the new code; 1 High in unchanged code, reproduced and fixed: when the citation into this quest's evidence folder was refused, the refusal log was still saved to --log, so if --log named the cited file it was overwritten all the same. Now that file is left as it was, and the run says the log wasn't saved (exit 2); any other log is saved as before. |
 | 27 | 12-03-2026 1:08 PM | Copilot (practice review, round 4) | No open issues; its summary named two concerns without comments, both reproduced and fixed. A draft refused before its citations were checked (for example for a tab) still had its log written over a cited file named as --log, so round 3's guard is replaced by a general one: without --append, a log replaces only a file that is already a log of this tool or its record script, and any other existing file is left as it was (the run says so, exit 2). And "- [x] [parent](address): KAN-11" previewed with the line ignored; the rendered check now reads past a checkbox as GitHub shows it, so such a line is refused. |
 | 28 | 12-03-2026 1:18 PM | Copilot (practice review, round 5) | No open issues; its summary named one concern without a comment, reproduced and fixed: the record script emptied its two log files before running, so another file at either name would be wiped even if the preview then refused. The script now stops first (exit 2) unless each is absent, empty, or already a log of the script or the tool. |
+| 29 | 12-03-2026 1:23 PM | Copilot (practice review, round 6) | No open issues; its summary named one security concern without a comment, reproduced (with a made-up token) and fixed: a private value in another form, such as a 16-character piece of the token in a draft's file name, was printed to the terminal and caught only at the end (the log wasn't saved, but the line had been shown). Every line is now checked before it is printed and withheld if it fails; the log is still not saved (exit 2). |
