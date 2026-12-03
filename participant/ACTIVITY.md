@@ -229,3 +229,13 @@ Every change this application made to your files, newest last.
 - `2026-12-02T19:59:44Z` jira-duplicate-search: locally_validated → submitted (Ask a reviewer to decide.)
 - `2026-12-02T19:59:44Z` Submitted jira-duplicate-search for review as submission-20261202195944-4d9dff.
 - `2026-12-02T20:08:33Z` Review of jira-duplicate-search: approved by Claude (automated reviewer).
+- `2026-12-03T13:39:15Z` Started jira-create-story-preview as attempt jira-attempt-007.
+- `2026-12-03T19:18:12Z` jira-create-story-preview: in_progress → evidence_ready (Assert that the required proof is assembled.)
+- `2026-12-03T19:18:29Z` jira-create-story-preview: evidence_ready → locally_validated (Record that every required validator returned a qualifying result.)
+- `2026-12-03T19:18:52Z` jira-create-story-preview: locally_validated → submitted (Ask a reviewer to decide.)
+- `2026-12-03T19:18:52Z` Submitted jira-create-story-preview for review as submission-20261203191852-d25da9.
+- `2026-12-03T19:26:03Z` jira-create-story-preview: submitted → in_progress (Withdraw a submission before a reviewer has decided.)
+- `2026-12-03T19:26:21Z` jira-create-story-preview: in_progress → evidence_ready (Assert that the required proof is assembled.)
+- `2026-12-03T19:26:39Z` jira-create-story-preview: evidence_ready → locally_validated (Record that every required validator returned a qualifying result.)
+- `2026-12-03T19:27:00Z` jira-create-story-preview: locally_validated → submitted (Ask a reviewer to decide.)
+- `2026-12-03T19:27:00Z` Submitted jira-create-story-preview for review as submission-20261203192700-c41bae.

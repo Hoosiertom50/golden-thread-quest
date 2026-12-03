@@ -1,0 +1,21 @@
+jira-create-story-preview: a preview refused because a required field (the summary) is missing, recorded by participant/tools/preview-record.sh
+Redaction: the site name, cloud ID, sign-in e-mail and token appear only as placeholders (<site>,
+<cloud id>); people appear only by their opaque account ID; every request made is listed, and all are GET.
+
+payload.md before this run: SHA-256 ff563f5834e975d2efe7bb470ec40e031072a81355abe9e6247a02325ce4e651
+
+preview-jira-story 1.13.7, run 12-03-2026 2:21 PM (UTC-05:00)
+Jira snapshot before the preview: 14 item(s) in KAN; newest key KAN-14; SHA-256 of every key and last update: a738feda7767968adff0f1c5401b832054964928a2673aaa8486a016b9cca172
+Draft: participant/context/jira/new-story/draft-no-summary.md
+Field citations checked: 5. Each file citation states the same value it is cited for (labels: the same set), under that field's name (a summary may cite a proposal's 'title:'); the project, issue type and reporter are checked against Jira's answers below.
+Jira's create metadata for a Story in KAN: 20 field(s); required by Jira: issuetype, project, reporter, summary; required by our team rules too: summary, description (a story needs a title; a story without a description tells the team nothing).
+REFUSED: summary is required (Jira's create metadata for a Story in KAN marks it required), and the draft has no summary. Nothing was built; no payload was written.
+
+Jira snapshot after the preview: 14 item(s) in KAN; newest key KAN-14; SHA-256 of every key and last update: a738feda7767968adff0f1c5401b832054964928a2673aaa8486a016b9cca172
+Jira unchanged in its search: yes (item count, newest key and every last update compared; Jira's search can lag a few seconds behind a change, so a change made by someone else in those seconds may not show).
+Requests made: GET https://<site>.atlassian.net/_edge/tenant_info (not signed in); GET https://api.atlassian.com/ex/jira/<cloud id>/rest/api/3/search/jql?jql=project%20%3D%20KAN%20ORDER%20BY%20key%20ASC&fields=updated,issuetype&maxResults=100; GET https://api.atlassian.com/ex/jira/<cloud id>/rest/api/3/issue/createmeta/KAN/issuetypes?maxResults=200&startAt=0; GET https://api.atlassian.com/ex/jira/<cloud id>/rest/api/3/issue/createmeta/KAN/issuetypes/10009?maxResults=200&startAt=0; GET https://api.atlassian.com/ex/jira/<cloud id>/rest/api/3/search/jql?jql=project%20%3D%20KAN%20ORDER%20BY%20key%20ASC&fields=updated,issuetype&maxResults=100
+Only GET requests were made; this run created or changed nothing in Jira.
+RESULT: refused (summary is required (Jira's create metadata for a Story in KAN marks it required), and the draft has no summary); Jira unchanged in its search: yes
+payload.md after this run:  SHA-256 ff563f5834e975d2efe7bb470ec40e031072a81355abe9e6247a02325ce4e651
+payload.md unchanged by the refused preview: yes
+RUN COMPLETE

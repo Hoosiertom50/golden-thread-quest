@@ -354,4 +354,13 @@ attempts:
   evidence_path: participant/evidence/jira-duplicate-search/jira-attempt-006
   submission_id: submission-20261202195944-4d9dff
   review_id: review-20261202200832-8f7c0f
-updated_at: '2026-12-02T20:08:33Z'
+- attempt_id: jira-attempt-007
+  quest_id: jira-create-story-preview
+  quest_version: 1
+  content_hash: sha256:217f4b5c1d2af697d5b1f5445a3d648bfd6a561b421ca52528a901dec2ff7288
+  state: submitted
+  started_at: '2026-12-03T13:39:15Z'
+  updated_at: '2026-12-03T19:27:00Z'
+  evidence_path: participant/evidence/jira-create-story-preview/jira-attempt-007
+  submission_id: submission-20261203192700-c41bae
+updated_at: '2026-12-03T19:27:00Z'
