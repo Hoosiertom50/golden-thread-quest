@@ -209,7 +209,7 @@ class Run:
         self.log, self.jira, self.server = log, jira, server
         self.who = audit_log.actor("audit-log-demo.py")
         self.unlogged = False  # set when a send happened but its entry could not be written
-        self.missed = None  # the kind of step whose entry could not be written (any kind)
+        self.step = None  # the step under way (read, preview, recovery) until its entry is written
 
     def entries(self) -> object:
         latest = audit_log.read_latest(self.log)
@@ -222,9 +222,10 @@ class Run:
         except BaseException:
             # append keeps an entry whose record was written (a Ctrl-C right after it still stops the
             # run); only an entry the record does not show is missing from the log.
-            if self.entries() == before:
-                self.missed = action
+            if self.entries() != before:
+                self.step = None
             raise
+        self.step = None
         try:
             print(f"   [log entry {number}: {action}] {audit_log.printable(outcome)}")
         except OSError:
@@ -232,6 +233,7 @@ class Run:
         return number
 
     def read(self, key: str) -> None:
+        self.step = "read"
         print(f"\n== Read {key}")
         try:
             issue = self.jira.call("GET", f"/rest/api/3/issue/{key}")
@@ -244,6 +246,7 @@ class Run:
                   f"not put in this log", "not needed (read)")
 
     def preview(self, story: dict) -> tuple[dict, str, int, float]:
+        self.step = "preview"
         payload, fingerprint = payload_for(story)
         print("\n== Preview: this is exactly what would be sent (nothing is sent yet)")
         print(f"   POST /rest/api/3/issue to project {PROJECT}")
@@ -325,6 +328,7 @@ class Run:
     def recover(self, payload: dict, fingerprint: str, preview: int, failure: int) -> bool:
         """Finds out whether the send recorded in entry `failure` created the story, without sending
         it again. True only if exactly one story carries its marker and it reads back as sent."""
+        self.step = "recovery"
         marker = payload["fields"]["labels"][0]
         refs = {"failure": failure, "preview": preview, "payload": fingerprint[:12]}
         print(f"\n== Recovery: did the story get created? Searching for its marker label {marker}")
@@ -385,8 +389,8 @@ def main(argv: list[str] | None = None) -> int:
     def so_far() -> str:
         if run is not None and run.unlogged:
             return "A send is NOT in the log: see the WARNING above."
-        if run is not None and run.missed is not None:
-            return (f"The {run.missed} step just done is NOT in the log (its entry could not be written); "
+        if run is not None and run.step is not None:
+            return (f"The {run.step} step that was under way is NOT in the log (its entry was not written); "
                     f"the log holds the steps before it.")
         return "The log holds everything done so far."
 
@@ -412,7 +416,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     except audit_log.Refused as e:
         print(f"\nSTOPPED: the log refused an entry, so nothing more was sent: {audit_log.printable(e)}")
-        if run is not None and run.unlogged:
+        if run is not None and (run.unlogged or run.step is not None):
             print(so_far())
         return 1
     except KeyboardInterrupt:

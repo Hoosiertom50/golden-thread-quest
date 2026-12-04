@@ -660,8 +660,12 @@ def append(log: Path, action: str, target: str, actor: str, outcome: str, confir
                 blocked = signal.pthread_sigmask(signal.SIG_BLOCK, {signal.SIGINT, signal.SIGHUP, signal.SIGTERM})
                 try:
                     try:
-                        f.write(((HEADER if new else "") + INDENT + line + "\n").encode("utf-8"))
-                        f.flush()
+                        # Written straight to the file, not through a buffer: after a partial write (a full
+                        # disk) no bytes are left waiting to be retried, so the take-back below can cut the
+                        # file back to its old size.
+                        data = memoryview(((HEADER if new else "") + INDENT + line + "\n").encode("utf-8"))
+                        while data:
+                            data = data[os.write(f.fileno(), data):]
                         os.fsync(f.fileno())
                         write_atomically(latest_path(log), json.dumps({"log": log.name, "entries": entry["n"],
                                                                        "last": sha(line)}, indent=2) + "\n")
@@ -671,8 +675,7 @@ def append(log: Path, action: str, target: str, actor: str, outcome: str, confir
                         done = read_latest(log)
                         if not (isinstance(done, dict) and done.get("entries") == entry["n"]
                                 and done.get("last") == sha(line)):
-                            f.truncate(size)
-                            f.flush()
+                            os.ftruncate(f.fileno(), size)
                             os.fsync(f.fileno())
                             raise
                         if not isinstance(e, Exception):
