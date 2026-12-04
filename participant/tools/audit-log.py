@@ -245,6 +245,23 @@ def split(text: str) -> tuple[str, list[str]]:
     return header, entries
 
 
+def plain(value, limit: int = 40) -> str:
+    """A value from the log, as a check message may show it: a number, or up to 20 letters, spaces
+    and ( ) . _ - (a word such as an action name). Anything else might hold a pasted credential, so
+    it is not shown."""
+    if is_number(value):
+        return str(value)
+    if isinstance(value, str) and re.fullmatch(r"[A-Za-z ()._\-]{1,20}", value) and not secret_kinds(value):
+        return printable(value, limit)
+    return "(a value not shown)"
+
+
+def fingerprint_shown(value) -> str:
+    """The first 12 characters of what should be a fingerprint, only if they are hex."""
+    text = str(value)[:12]
+    return text if re.fullmatch(r"[0-9a-f]{12}", text) else "(not a fingerprint; not shown)"
+
+
 def problems(text: str, latest: dict | None, expect: tuple[int, str] | None = None) -> list[str]:
     """Everything wrong with the log, first problem first. An empty list means it checks clean.
     latest is the latest-entry record (MISSING if it does not exist; None to skip that check)."""
@@ -280,13 +297,15 @@ def problems(text: str, latest: dict | None, expect: tuple[int, str] | None = No
         if entry["prev"] != expected_prev:
             what = "the header" if position == 1 else f"entry {position - 1}"
             found.append(f"chain broken at entry {position}: it was written after a line with fingerprint "
-                         f"{printable(str(entry['prev'])[:12])}, but {what} now has fingerprint {expected_prev[:12]}")
+                         f"{fingerprint_shown(entry['prev'])}, but {what} now has fingerprint {expected_prev[:12]}")
         found += entry_problems(entry, position, entries)
         kinds: list[str] = []
         for value in entry.values():  # each field on its own (so one field's end can't run into the next),
             text = value if isinstance(value, str) else json.dumps(value, ensure_ascii=False)
             escaped = json.dumps(text, ensure_ascii=True)[1:-1]  # as read and as written with escapes
-            kinds += [k for k in secret_kinds(text) + (secret_kinds(escaped) if escaped != text else []) if k not in kinds]
+            for k in secret_kinds(text) + (secret_kinds(escaped) if escaped != text else []):
+                if k not in kinds:
+                    kinds.append(k)
         if any(isinstance(entry[f], str) and RANDOM_VALUE.search(entry[f]) for f in ("target", "actor", "outcome", "confirmed")):
             kinds.append("a long random-looking value (like a key or token)")
         if kinds:
@@ -326,7 +345,7 @@ def entry_problems(entry: dict, position: int, earlier: list[dict]) -> list[str]
     found = []
     action = entry["action"]
     if action not in ACTIONS:
-        return [f"entry {position}: action {printable(repr(action), 40)} is not one of {', '.join(ACTIONS)}"]
+        return [f"entry {position}: action {plain(action)} is not one of {', '.join(ACTIONS)}"]
     for field in ("target", "actor", "outcome", "confirmed"):
         value = entry[field]
         if not isinstance(value, str) or not value.strip():
@@ -357,7 +376,7 @@ def entry_problems(entry: dict, position: int, earlier: list[dict]) -> list[str]
     unknown = set(refs) - ALLOWED_REFS[action]
     if unknown:
         found.append(f"entry {position}: a {action} entry may not carry "
-                     f"{printable(', '.join('refs.' + str(name) for name in sorted(unknown)), 120)}")
+                     f"{', '.join('refs.' + plain(name, 20) for name in sorted(unknown, key=str))}")
     if "payload" in refs and not (isinstance(refs["payload"], str) and re.fullmatch(r"[0-9a-f]{12}", refs["payload"])):
         found.append(f"entry {position}: refs.payload must be 12 lower-case hex characters")
     confirmed = entry["confirmed"] if isinstance(entry["confirmed"], str) else ""
@@ -369,7 +388,7 @@ def entry_problems(entry: dict, position: int, earlier: list[dict]) -> list[str]
             return None
         target = earlier[number - 1]
         if target["action"] != kind:
-            found.append(f"entry {position}: refs.{name} points at entry {number}, a {printable(target['action'], 20)}, "
+            found.append(f"entry {position}: refs.{name} points at entry {number}, a {plain(target['action'], 20)}, "
                          f"not a {kind}")
             return None
         return target
@@ -385,7 +404,7 @@ def entry_problems(entry: dict, position: int, earlier: list[dict]) -> list[str]
             shown_in = re.match(r"[A-Z][A-Z0-9]*", preview["target"])
             if project and shown_in and project.group() != shown_in.group():
                 found.append(f"entry {position}: its target is in project {project.group()}, but the preview it "
-                             f"names (entry {refs['preview']}) was for {preview['target'].split(' ')[0]}")
+                             f"names (entry {refs['preview']}) was for {plain(preview['target'].split(' ')[0], 12)}")
             named = re.search(r"new story from entry ([0-9]+)\)$", entry["target"])
             if named and int(named.group(1)) != refs["preview"]:
                 found.append(f"entry {position}: its target says 'from entry {named.group(1)}', but refs.preview "
@@ -421,7 +440,7 @@ def entry_problems(entry: dict, position: int, earlier: list[dict]) -> list[str]
         for number, other in enumerate(earlier, start=1):
             if (other["action"] in ("write", "failure") and isinstance(other["refs"], dict)
                     and other["refs"].get("preview") == refs.get("preview")):
-                found.append(f"entry {position}: preview {refs.get('preview')} was already acted on in entry {number}; "
+                found.append(f"entry {position}: preview {plain(refs.get('preview'))} was already acted on in entry {number}; "
                              f"a new send needs a new preview")
                 return
 
@@ -465,8 +484,8 @@ def entry_problems(entry: dict, position: int, earlier: list[dict]) -> list[str]
                 found.append(f"entry {position}: it recovers entry {refs['failure']}, which was not a confirmed send "
                              f"with an unknown outcome")
             elif isinstance(failure["refs"], dict) and refs.get("preview") != failure["refs"].get("preview"):
-                found.append(f"entry {position}: it names preview {printable(refs.get('preview'), 20)}, but the "
-                             f"failure it recovers came from preview {printable(failure['refs'].get('preview'), 20)}")
+                found.append(f"entry {position}: it names preview {plain(refs.get('preview'), 20)}, but the "
+                             f"failure it recovers came from preview {plain(failure['refs'].get('preview'), 20)}")
         from_preview()
         if "corrects" in refs and is_number(refs["corrects"]) and 1 <= refs["corrects"] < position:
             corrected = earlier[refs["corrects"] - 1]
@@ -488,7 +507,7 @@ def entry_problems(entry: dict, position: int, earlier: list[dict]) -> list[str]
             if (other["action"] == "recovery" and isinstance(other["refs"], dict)
                     and other["refs"].get("failure") == refs.get("failure") and refs.get("corrects") != number
                     and not replaced(number)):
-                found.append(f"entry {position}: failure {refs.get('failure')} was already settled in entry {number}; "
+                found.append(f"entry {position}: failure {plain(refs.get('failure'))} was already settled in entry {number}; "
                              f"a different answer must correct it (refs.corrects = {number})")
                 break
     if "corrects" in refs:  # a correction is a new entry that names the one it corrects, about the same thing
@@ -499,7 +518,7 @@ def entry_problems(entry: dict, position: int, earlier: list[dict]) -> list[str]
                          f"(entry {refs['corrects']})")
         elif action == "read" and earlier[refs["corrects"] - 1]["confirmed"] != "not needed (read)":
             found.append(f"entry {position}: a read may only correct an earlier read (entry {refs['corrects']} is a "
-                         f"{printable(earlier[refs['corrects'] - 1]['action'], 20)}; a send's outcome is settled "
+                         f"{plain(earlier[refs['corrects'] - 1]['action'], 20)}; a send's outcome is settled "
                          f"with settle)")
     return found
 
@@ -521,7 +540,7 @@ def latest_problems(latest: dict, lines: list[str]) -> list[str]:
                 f"added without the tool"]
     if count and sha(lines[-1]) != last:
         return [f"entry {count}'s fingerprint is {sha(lines[-1])[:12]}, but the latest-entry record says "
-                f"{printable(last[:12])}: the last entry was changed"]
+                f"{fingerprint_shown(last)}: the last entry was changed"]
     return []
 
 
@@ -799,28 +818,41 @@ def cmd_prove(log: Path) -> int:
     print(f"1. Check the real log: clean, {len(lines)} entries; last entry {anchor[0]}:{anchor[1]} "
           f"(saved here as the anchor for the last case)")
 
-    def edited(i: int) -> list[str]:
-        """Entry i+1 with one character of its outcome changed: the bytes a hand edit would leave."""
+    def edited(i: int, char: str) -> list[str]:
+        """Entry i+1 with the last character of its outcome changed: the bytes a hand edit would leave."""
         copy = list(lines)
         entry = json.loads(copy[i])
-        entry["outcome"] = entry["outcome"][:-1] + ("X" if entry["outcome"][-1:] != "X" else "Y")
+        entry["outcome"] = entry["outcome"][:-1] + char
         copy[i] = entry_line(entry)
         return copy
 
-    def rewritten(i: int) -> tuple[list[str], dict]:
+    def rewritten(i: int, char: str) -> tuple[list[str], dict]:
         """Edit entry i+1, then re-compute every later fingerprint and the record, as a careful forger would."""
-        copy = edited(i)
+        copy = edited(i, char)
         for j in range(i + 1, len(copy)):
             entry = json.loads(copy[j])
             entry["prev"] = sha(copy[j - 1])
             copy[j] = entry_line(entry)
         return copy, {"log": log.name, "entries": len(copy), "last": sha(copy[-1])}
 
-    full, full_latest = rewritten(2)
+    # The forgery must be one the checker would otherwise accept (step 6 shows the limit), so pick a
+    # character the checker still accepts in entry 3 (a letter can turn "token: 401" into a credential shape).
+    char = None
+    for candidate in "XYZQ0123":
+        if json.loads(lines[2])["outcome"][-1:] == candidate:
+            continue
+        copy, record = rewritten(2, candidate)
+        if not problems(header + "".join(INDENT + line + "\n" for line in copy), record):
+            char = candidate
+            break
+    if char is None:
+        print("STOPPED: no one-character edit of entry 3's outcome leaves it valid, so step 6 cannot be shown")
+        return 1
+    full, full_latest = rewritten(2, char)
     swapped = list(lines)
     swapped[1], swapped[2] = swapped[2], swapped[1]
     cases = [
-        ("Change one character of entry 3's outcome (as a hand edit would)", edited(2), None, None),
+        ("Change one character of entry 3's outcome (as a hand edit would)", edited(2, char), None, None),
         ("Delete entry 3", lines[:2] + lines[3:], None, None),
         (f"Delete the last entry (entry {len(lines)})", lines[:-1], None, None),
         ("Swap entries 2 and 3", swapped, None, None),

@@ -49,9 +49,17 @@ done
 [ -t 0 ] || { echo "Run this at a terminal: the confirmation codes must be typed by a person."; exit 2; }
 [ -z "${CLAUDECODE:-}" ] || { echo "An agent is running this. Only a person may record it: run it in your own terminal."; exit 2; }
 
+nowrite() {   # an evidence file that can't be written must never end in "Done. Saved"
+  echo "STOPPED: $1 could not be written (check the disk and its permissions). The evidence is not complete."
+  exit 1
+}
 stop() {
-  echo "STOPPED: $2"; echo "STOPPED: $2" >> "$1"
-  echo "The evidence logs now hold this stopped run, not a finished one."
+  echo "STOPPED: $2"
+  if echo "STOPPED: $2" >> "$1"; then
+    echo "The evidence logs now hold this stopped run, not a finished one."
+  else
+    echo "$1 could not be written either, so it does not show this stop."
+  fi
   if [ -e "$LOG" ] || [ -e "$PRACTICE" ]; then
     echo "To try again, delete $LOG, $LATEST, $PRACTICE and $PRACTICE_LATEST yourself (before hand-in only), then run this again."
   fi
@@ -66,13 +74,15 @@ head_lines() {
   echo
 }
 
-: > "$PROOF"   # an earlier run's proof is about an earlier log; clear it before anything else
-: > "$RUN"; head_lines "the simulated Jira workflow that writes the sample log" >> "$RUN"
-echo "(The codes the person typed are not echoed in this file; each confirmed entry in the log records the code.)" >> "$RUN"
-echo >> "$RUN"
+: > "$PROOF" || nowrite "$PROOF"   # an earlier run's proof is about an earlier log; clear it before anything else
+: > "$RUN" || nowrite "$RUN"
+head_lines "the simulated Jira workflow that writes the sample log" >> "$RUN" || nowrite "$RUN"
+{ echo "(The codes the person typed are not echoed in this file; each confirmed entry in the log records the code.)"
+  echo; } >> "$RUN" || nowrite "$RUN"
 # tee ignores Ctrl-C, so the saved output keeps every line the workflow printed while it stops.
 PYTHONUNBUFFERED=1 "$PY" "$D" 2>&1 | (trap '' INT; exec tee -a "$RUN")
-code=${PIPESTATUS[0]}
+codes=("${PIPESTATUS[@]}"); code=${codes[0]}
+[ "${codes[1]}" = 0 ] || nowrite "$RUN"
 halt "$RUN"
 [ "$code" = 0 ] || stop "$RUN" "the workflow didn't complete (exit $code)"
 grep -qx "RUN COMPLETE. Check the log with: .venv/bin/python participant/tools/audit-log.py check $LOG" "$RUN" \
@@ -83,9 +93,10 @@ done
 
 echo
 echo "Now a short practice run that declines a send: when it asks for the code, just press Enter."
-{ echo; echo "== Practice run: the person declines the send (log: $PRACTICE)"; } >> "$RUN"
+{ echo; echo "== Practice run: the person declines the send (log: $PRACTICE)"; } >> "$RUN" || nowrite "$RUN"
 PYTHONUNBUFFERED=1 "$PY" "$D" --log "$PRACTICE" 2>&1 | (trap '' INT; exec tee -a "$RUN")
-code=${PIPESTATUS[0]}
+codes=("${PIPESTATUS[@]}"); code=${codes[0]}
+[ "${codes[1]}" = 0 ] || nowrite "$RUN"
 halt "$RUN"
 [ "$code" = 1 ] || stop "$RUN" "the practice run should stop at the declined send (exit $code)"
 grep -q '"action":"failure".*"confirmed":"no, ' "$PRACTICE" || stop "$RUN" "the practice run didn't log a declined send"
@@ -95,15 +106,22 @@ grep -q '^    {"n":3,[^}]*"action":"failure".*"confirmed":"no, ' "$PRACTICE" \
 out=$("$PY" "$A" check "$PRACTICE" 2>&1); code=$?
 halt "$RUN"
 printf '%s\n' "$out" | tee -a "$RUN"
+[ "${PIPESTATUS[1]}" = 0 ] || nowrite "$RUN"
 [ "$code" = 0 ] || stop "$RUN" "the practice log doesn't check clean"
 
 echo
-: > "$PROOF"; head_lines "the append-only check on $LOG" >> "$PROOF"
+: > "$PROOF" || nowrite "$PROOF"
+head_lines "the append-only check on $LOG" >> "$PROOF" || nowrite "$PROOF"
 out=$("$PY" "$A" prove-append-only "$LOG" 2>&1); code=$?
 halt "$PROOF"
 printf '%s\n' "$out" | tee -a "$PROOF"
+[ "${PIPESTATUS[1]}" = 0 ] || nowrite "$PROOF"
 [ "$code" = 0 ] || stop "$PROOF" "the append-only check failed (exit $code)"
 printf '%s\n' "$out" | grep -qx "RESULT: every one of these tamperings was caught or refused except the stated limit (step 6, caught in step 7), and the log is unchanged" \
   || stop "$PROOF" "the append-only check didn't report its result"
+# Read the saved files back: "Done" means the files on disk hold the result, not just the screen.
+grep -qx "RUN COMPLETE. Check the log with: .venv/bin/python participant/tools/audit-log.py check $LOG" "$RUN" \
+  && grep -qx "RESULT: every one of these tamperings was caught or refused except the stated limit (step 6, caught in step 7), and the log is unchanged" "$PROOF" \
+  || { echo "STOPPED: the saved evidence files don't hold the results shown above. The evidence is not complete."; exit 1; }
 echo
 echo "Done. Saved: $LOG, $RUN, $PRACTICE and $PROOF"

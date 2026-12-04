@@ -144,12 +144,15 @@ class Jira:
 
     def __init__(self, base: str) -> None:
         self.base = base
+        # No proxy, whatever the environment says: the fake Jira is on this machine, and nothing
+        # the demo sends should leave it.
+        self.opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
     def call(self, method: str, path: str, body: dict | None = None) -> dict:
         data = json.dumps(body).encode() if body is not None else None
         request = urllib.request.Request(self.base + path, data=data, method=method,
                                          headers={"Content-Type": "application/json", "Accept": "application/json"})
-        with urllib.request.urlopen(request, timeout=CLIENT_TIMEOUT) as answer:
+        with self.opener.open(request, timeout=CLIENT_TIMEOUT) as answer:
             return json.loads(answer.read())
 
 
