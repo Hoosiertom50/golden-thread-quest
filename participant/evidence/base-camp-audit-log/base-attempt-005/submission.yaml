@@ -1,0 +1,15 @@
+schema_version: 1
+submission_id: submission-20261204173509-61cb48
+quest_id: base-camp-audit-log
+quest_version: 1
+attempt_id: base-attempt-005
+content_hash: sha256:cf8119038bb8765cf210eb30185d64cded0708b04f74534eda9c50a5e8e29b25
+evidence_hash: sha256:dc81bdc903ac00a1e96962ef23a9ba16c895edf4719c7a89df4c82540d826125
+submitted_at: '2026-12-04T17:35:09Z'
+submitted_by: thomascarter
+secret_scan_clean: true
+proof_files:
+- path: participant/context/audit-log-all-events.md
+  digest: sha256:141f93bcb3f299cfaaafdd407ba64fa5ac36b1c97ce4f56658c7ff890d647491
+- path: participant/context/audit-log-format.md
+  digest: sha256:1ba694eff749622bd3e47f48875315b476e8102445dac7be45fc72a65ef8e058

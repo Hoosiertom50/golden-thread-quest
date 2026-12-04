@@ -1,0 +1,97 @@
+base-camp-audit-log: the simulated Jira workflow that writes the sample log, recorded by participant/tools/audit-log-record.sh
+Tools (SHA-256, first 12): audit-log.py 3b407c940a66, audit-log-demo.py aa07040b8c99
+
+(The codes the person typed are not echoed in this file; each confirmed entry in the log records the code.)
+
+audit-log-demo.py 1.3.0: fake Jira on 127.0.0.1 (made-up data, no credential); log: participant/context/audit-log-all-events.md
+
+== Read KAN-7
+   KAN-7 [To Do]: Guests can change their meal choice until the RSVP deadline
+   [log entry 1: read] read KAN-7 (status To Do); its text was shown on screen, not put in this log
+
+== Preview: this is exactly what would be sent (nothing is sent yet)
+   POST /rest/api/3/issue to project KAN
+   {
+     "fields": {
+       "project": {
+         "key": "KAN"
+       },
+       "issuetype": {
+         "name": "Story"
+       },
+       "summary": "Show the RSVP deadline on the guest's reply page",
+       "description": "Made-up story for the audit-log demo: the deadline appears above the reply buttons.",
+       "labels": [
+         "gtq-94a82063"
+       ]
+     }
+   }
+   confirmation code: ed0e772f
+   [log entry 2: preview] showed the payload for a new KAN story with marker label gtq-94a82063; code ed0e772f; nothing sent
+   Type the code to send it, or press Enter to stop: 
+   [log entry 3: write] created KAN-8 (id 10008) from the payload previewed in entry 2
+
+== Preview: this is exactly what would be sent (nothing is sent yet)
+   POST /rest/api/3/issue to project KAN
+   {
+     "fields": {
+       "project": {
+         "key": "KAN"
+       },
+       "issuetype": {
+         "name": "Story"
+       },
+       "summary": "Email the couple when a guest changes their meal choice",
+       "description": "Made-up story for the audit-log demo: one email per change, no more than one an hour.",
+       "labels": [
+         "gtq-326b7692"
+       ]
+     }
+   }
+   confirmation code: df42bded
+   [log entry 4: preview] showed the payload for a new KAN story with marker label gtq-326b7692; code df42bded; nothing sent
+   Type the code to send it, or press Enter to stop: 
+   [log entry 5: failure] create outcome unknown: no answer within 2 s (timeout); nothing retried
+
+== Recovery: did the story get created? Searching for its marker label gtq-326b7692
+   found KAN-9; read back matches the preview
+   [log entry 6: recovery] found KAN-9 by marker label gtq-326b7692; read back matches the payload previewed in entry 4; key recorded; not created again
+
+Requests the fake Jira received, in order:
+   GET /rest/api/3/issue/KAN-7
+   POST /rest/api/3/issue
+   POST /rest/api/3/issue
+   GET /rest/api/3/search/jql
+   GET /rest/api/3/issue/KAN-9
+
+RUN COMPLETE. Check the log with: .venv/bin/python participant/tools/audit-log.py check participant/context/audit-log-all-events.md
+
+== Practice run: the person declines the send (log: participant/evidence/base-camp-audit-log/base-attempt-005/logs/declined-run.md)
+audit-log-demo.py 1.3.0: fake Jira on 127.0.0.1 (made-up data, no credential); log: participant/evidence/base-camp-audit-log/base-attempt-005/logs/declined-run.md
+
+== Read KAN-7
+   KAN-7 [To Do]: Guests can change their meal choice until the RSVP deadline
+   [log entry 1: read] read KAN-7 (status To Do); its text was shown on screen, not put in this log
+
+== Preview: this is exactly what would be sent (nothing is sent yet)
+   POST /rest/api/3/issue to project KAN
+   {
+     "fields": {
+       "project": {
+         "key": "KAN"
+       },
+       "issuetype": {
+         "name": "Story"
+       },
+       "summary": "Show the RSVP deadline on the guest's reply page",
+       "description": "Made-up story for the audit-log demo: the deadline appears above the reply buttons.",
+       "labels": [
+         "gtq-94a82063"
+       ]
+     }
+   }
+   confirmation code: ed0e772f
+   [log entry 2: preview] showed the payload for a new KAN story with marker label gtq-94a82063; code ed0e772f; nothing sent
+   Type the code to send it, or press Enter to stop: 
+   [log entry 3: failure] not sent: nothing was typed
+CHECK PASSED: participant/evidence/base-camp-audit-log/base-attempt-005/logs/declined-run.md: 3 entries, chain intact, times in order, references valid, matches the latest-entry record, no credential shape found; last entry 3:356c529f6659

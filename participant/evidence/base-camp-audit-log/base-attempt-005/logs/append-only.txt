@@ -1,0 +1,28 @@
+base-camp-audit-log: the append-only check on participant/context/audit-log-all-events.md, recorded by participant/tools/audit-log-record.sh
+Tools (SHA-256, first 12): audit-log.py 3b407c940a66, audit-log-demo.py aa07040b8c99
+
+audit-log.py 1.4.0 prove-append-only: participant/context/audit-log-all-events.md
+run at 12-04-2026 12:29:59 PM local (2026-12-04T17:29:59Z)
+real log, before:      sha256 5a13e20ff537a5ab01ee9a3cdf77ad16ae9a10fa5c555e40f90fa2f66b8fef2d
+latest-entry record:   sha256 d3357bd0e713c14528b2a7cd47267a730f7619cc1f48168a25e6dce5f13b3046
+1. Check the real log: clean, 6 entries; last entry 6:4cf06ebc0712 (saved here as the anchor for the last case)
+2. Change one character of entry 3's outcome (as a hand edit would) (on a copy): CAUGHT
+     - chain broken at entry 4: it was written after a line with fingerprint 0f729002d417, but entry 3 now has fingerprint c3fc47252ae3
+     - adding an entry through the tool: REFUSED (will not add to audit-log-all-events.md: it fails its check (chain broken at entry 4: it was written after a line with fingerprint 0f729002d417, but entry 3 now has fingerprint c3fc47252ae3)); copy unchanged
+3. Delete entry 3 (on a copy): CAUGHT
+     - entry 3 (counting from the top) says it is entry 4: an entry is missing, added or out of place before it
+     - chain broken at entry 3: it was written after a line with fingerprint 0f729002d417, but entry 2 now has fingerprint 457ba2f02dd6
+     - entry 4 (counting from the top) says it is entry 5: an entry is missing, added or out of place before it
+4. Delete the last entry (entry 6) (on a copy): CAUGHT
+     - the log ends at entry 5, but the latest-entry record says 6 entries were written: entries after entry 5 were removed
+5. Swap entries 2 and 3 (on a copy): CAUGHT
+     - entry 2 (counting from the top) says it is entry 3: an entry is missing, added or out of place before it
+     - chain broken at entry 2: it was written after a line with fingerprint 457ba2f02dd6, but entry 1 now has fingerprint 7bbb678fc6d9
+     - entry 2: refs.preview must name an earlier entry by its number
+6. Change entry 3 and re-compute every later fingerprint and the latest-entry record (check alone, no saved fingerprint) (on a copy): NOT CAUGHT, as expected: this is the stated limit
+7. The same forgery, checked against the fingerprint saved in step 1 (on a copy): CAUGHT
+     - entry 6 now has fingerprint d9be57d142f2, but the fingerprint saved earlier is 4cf06ebc0712: entry 6 or an entry before it was rewritten
+real log, after:       sha256 5a13e20ff537a5ab01ee9a3cdf77ad16ae9a10fa5c555e40f90fa2f66b8fef2d
+latest-entry record:   sha256 d3357bd0e713c14528b2a7cd47267a730f7619cc1f48168a25e6dce5f13b3046
+8. The real log and its record are UNCHANGED (fingerprints match before and after); the copies were deleted
+RESULT: every one of these tamperings was caught or refused except the stated limit (step 6, caught in step 7), and the log is unchanged

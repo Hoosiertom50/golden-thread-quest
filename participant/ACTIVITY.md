@@ -239,3 +239,8 @@ Every change this application made to your files, newest last.
 - `2026-12-03T19:26:39Z` jira-create-story-preview: evidence_ready → locally_validated (Record that every required validator returned a qualifying result.)
 - `2026-12-03T19:27:00Z` jira-create-story-preview: locally_validated → submitted (Ask a reviewer to decide.)
 - `2026-12-03T19:27:00Z` Submitted jira-create-story-preview for review as submission-20261203192700-c41bae.
+- `2026-12-04T13:53:51Z` Started base-camp-audit-log as attempt base-attempt-005.
+- `2026-12-04T17:34:30Z` base-camp-audit-log: in_progress → evidence_ready (Assert that the required proof is assembled.)
+- `2026-12-04T17:34:47Z` base-camp-audit-log: evidence_ready → locally_validated (Record that every required validator returned a qualifying result.)
+- `2026-12-04T17:35:09Z` base-camp-audit-log: locally_validated → submitted (Ask a reviewer to decide.)
+- `2026-12-04T17:35:09Z` Submitted base-camp-audit-log for review as submission-20261204173509-61cb48.

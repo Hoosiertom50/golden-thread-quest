@@ -363,4 +363,13 @@ attempts:
   updated_at: '2026-12-03T19:27:00Z'
   evidence_path: participant/evidence/jira-create-story-preview/jira-attempt-007
   submission_id: submission-20261203192700-c41bae
-updated_at: '2026-12-03T19:27:00Z'
+- attempt_id: base-attempt-005
+  quest_id: base-camp-audit-log
+  quest_version: 1
+  content_hash: sha256:cf8119038bb8765cf210eb30185d64cded0708b04f74534eda9c50a5e8e29b25
+  state: submitted
+  started_at: '2026-12-04T13:53:51Z'
+  updated_at: '2026-12-04T17:35:09Z'
+  evidence_path: participant/evidence/base-camp-audit-log/base-attempt-005
+  submission_id: submission-20261204173509-61cb48
+updated_at: '2026-12-04T17:35:09Z'
