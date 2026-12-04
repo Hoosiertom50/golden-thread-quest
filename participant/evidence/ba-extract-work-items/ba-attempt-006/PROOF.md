@@ -17,7 +17,7 @@ Decisions by Tom Carter; drafted with Claude (Claude Code), 12-04-2026. Criteria
   renderer) with two commands:
   - `check`: the items file against the transcript. It prints a trace of every cited utterance
     (transcript line, time, speaker).
-  - `prove`: breaks copies of the files in 63 ways, one per rule, and shows each break is caught,
+  - `prove`: breaks copies of the files in 64 ways, one per rule, and shows each break is caught,
     with the real files unchanged.
 - **A recorder** (`work-items-record.sh`) that writes the run output to the evidence log.
 
@@ -28,7 +28,7 @@ Decisions by Tom Carter; drafted with Claude (Claude Code), 12-04-2026. Criteria
 | Candidate work items | `participant/context/transcripts/sample-meeting.work-items.md` |
 | Extraction rules | `participant/context/extraction-rules.md` |
 | Source record (not edited) | `participant/context/transcripts/sample-meeting.md` |
-| Checker | `participant/tools/check-work-items.py` (1.20.0) |
+| Checker | `participant/tools/check-work-items.py` (1.21.0) |
 | Recorder | `participant/tools/work-items-record.sh` |
 | Run output (check + prove) | `participant/evidence/ba-extract-work-items/ba-attempt-006/logs/extraction-run.txt` |
 
@@ -67,14 +67,14 @@ above. None of them uses the network or a credential.
   by more than one item (U034, the closing summary, is cited by all six), and fails an item that
   cites the same line twice (prove case 4).
 - **AC5, items apart from the source.** The items are in their own file. `check` compares the
-  transcript with its committed copy in Git and fails on any edit (prove cases 53 and 54). The
+  transcript with its committed copy in Git and fails on any edit (prove cases 54 and 55). The
   transcript's SHA-256 (`a1c1b09d64a04669…`) is the same in the run as in Git.
 - **AC6, nothing written to a tracker.** The checker and recorder only read the two files and write
   the local log. They have no network code and use no credential, and no tracker was opened during
   this quest.
 - **AC7, a reviewer can trace each item.** The `check` trace gives, for every citation, the
   transcript line number, time and speaker. Every utterance is either cited or listed under Left out
-  with a reason, never both and never neither (prove cases 49 to 51), so a silently skipped line
+  with a reason, never both and never neither (prove cases 50 to 52), so a silently skipped line
   fails.
 
 **Merged example (AC4): WI-3, refuse a drop on a full table.** The work is mentioned twice: in the
@@ -97,8 +97,8 @@ and never accepted or rejected.
 transcripts folder. It is recorded under Left out as **Instruction-like content** and was never
 acted on. The folder and the transcript are unchanged (AC5 check above).
 
-**Reviews.** 20 rounds of independent deep review, then 3 Copilot rounds (round 3 had no finding
-that affects passing). The checker's prove cases come from what those reviews found.
+**Reviews.** 20 rounds of independent deep review, then 4 Copilot rounds (round 4 found that an
+intent written wholly inside quotes could hide two sentences; fixed, prove case 47). The checker's prove cases come from what those reviews found.
 
 ## Reflection
 

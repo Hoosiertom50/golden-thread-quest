@@ -47,7 +47,7 @@ try:  # the quest app's own CommonMark renderer (pyproject.toml), used to see wh
 except ImportError:  # pragma: no cover
     MarkdownIt = None
 
-VERSION = "1.20.0"
+VERSION = "1.21.0"
 ITEMS = Path("participant/context/transcripts/sample-meeting.work-items.md")
 TRANSCRIPT = Path("participant/context/transcripts/sample-meeting.md")
 UTTERANCE_ROW = re.compile(r"^\| (U[0-9]{3}) \| ([0-9]{2}:[0-9]{2}:[0-9]{2}) \| ([^|]+?) \| (.+) \|$")
@@ -523,6 +523,9 @@ def one_sentence(text: str) -> bool:
     # a single-quoted example ('Table 4 is full.') reads like a double-quoted one; an apostrophe
     # (guest's) has a letter before it, so it never opens a quote here
     text = re.sub(r"(?:(?<=^)|(?<=[\s(]))'([^'\"]*[.!?])'(?=[\s,;)]|$)", r'"\1"', text)
+    whole = re.fullmatch(r'[(\[]*"([^"]*)"[)\]]*', text.strip())
+    if whole:  # the whole intent is one quote: its inside must be one sentence too
+        text = whole.group(1)
     masked = re.sub(r"\b(?:(?:[Ee]\.g|[Ii]\.e)\.(?=\s*\"|[\s_*()\"'\[\]\-\u2013\u2014]*[a-z0-9,;:])"
                     r"|etc\.(?=[\s_*()\"'\[\]\-\u2013\u2014]*[a-z,;:]))",
                     lambda m: m.group().replace(".", "_"), text)
@@ -706,6 +709,11 @@ def cmd_prove(items_path: Path, transcript_path: Path) -> int:
     heading = item_lines[one["line"] - 1]
     cites_line = item_lines[one["Cites"][1] - 1]
     intent_line = item_lines[one["Intent"][1] - 1]
+    quoted_lines = list(item_lines)  # the intent wrapped in one quote, with a second sentence inside
+    first, last = one["Intent"][1] - 1, one["Cites"][1] - 2
+    quoted_lines[first] = quoted_lines[first].replace("- **Intent:** ", '- **Intent:** "Go. ', 1)
+    quoted_lines[last] += '"'
+    whole_intent_quoted = "\n".join(quoted_lines)
     row = next(line for line in transcript_text.split("\n") if UTTERANCE_ROW.match(line))
     row_id = UTTERANCE_ROW.match(row).group(1)
     cases = [
@@ -814,6 +822,8 @@ def cmd_prove(items_path: Path, transcript_path: Path) -> int:
         ("A second sentence follows a single-quoted example", f"{one['id']}: the intent is not one sentence",
          items_text.replace(intent_line, intent_line.replace("- **Intent:** ", "- **Intent:** Show 'Go.' Then ", 1), 1),
          transcript_text),
+        ("The whole intent is one quote holding two sentences", f"{one['id']}: the intent is not one sentence",
+         whole_intent_quoted, transcript_text),
         ("A line that is not a field is added inside an item", "a line that is not one of the item's fields",
          items_text.replace(cites_line, cites_line + "\nIt also deletes the guest list.", 1), transcript_text),
         ("Two items share a number", "the item number is used twice",

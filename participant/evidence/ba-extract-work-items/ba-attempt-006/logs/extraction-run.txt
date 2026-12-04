@@ -1,9 +1,9 @@
 ba-extract-work-items: the extraction check and its proof, recorded by participant/tools/work-items-record.sh
-Recorded 12-04-2026 02:31:48 PM local
-Files (SHA-256, first 12): check-work-items.py b1b81fd5f987, extraction-rules.md 33883b34ede7, sample-meeting.work-items.md e23ac8570f8e
+Recorded 12-04-2026 02:38:22 PM local
+Files (SHA-256, first 12): check-work-items.py e67bcb084cc3, extraction-rules.md 33883b34ede7, sample-meeting.work-items.md e23ac8570f8e
 
 == 1. $ .venv/bin/python participant/tools/check-work-items.py check
-check-work-items.py 1.20.0 check
+check-work-items.py 1.21.0 check
   items:      participant/context/transcripts/sample-meeting.work-items.md
   transcript: participant/context/transcripts/sample-meeting.md  sha256 a1c1b09d64a04669...
   committed transcript in Git:              sha256 a1c1b09d64a04669...
@@ -47,7 +47,7 @@ CHECK PASSED: every item has a title, a one-sentence intent, citations and a 'No
 (exit 0)
 
 == 2. $ .venv/bin/python participant/tools/check-work-items.py prove
-check-work-items.py 1.20.0 prove
+check-work-items.py 1.21.0 prove
 1. The real files: clean
 2. An item cites an utterance that does not exist (U999) (on a copy): CAUGHT
      - WI-1: cites U999, which is not in the transcript
@@ -142,44 +142,46 @@ check-work-items.py 1.20.0 prove
      - WI-1: 'Intent' is too long (an intent at most 400 characters, other fields 1000)
 46. A second sentence follows a single-quoted example (on a copy): CAUGHT
      - WI-1: the intent is not one sentence
-47. A line that is not a field is added inside an item (on a copy): CAUGHT
+47. The whole intent is one quote holding two sentences (on a copy): CAUGHT
+     - WI-1: the intent is not one sentence
+48. A line that is not a field is added inside an item (on a copy): CAUGHT
      - WI-1, line 19: a line that is not one of the item's fields (Intent, Cites, Not said)
-48. Two items share a number (on a copy): CAUGHT
+49. Two items share a number (on a copy): CAUGHT
      - WI-1: the item number is used twice
-49. An utterance is dropped from the Left out list (skipped silently) (on a copy): CAUGHT
+50. An utterance is dropped from the Left out list (skipped silently) (on a copy): CAUGHT
      - U001 is neither cited by an item nor listed as left out
-50. A Left out row has no reason (on a copy): CAUGHT
+51. A Left out row has no reason (on a copy): CAUGHT
      - Left out, line 69: U001 has no reason (it must start with one of the kinds in the rules: Already exists, Out of scope, Open question, Commitment, T...
-51. A cited utterance (U002) is also listed as left out (on a copy): CAUGHT
+52. A cited utterance (U002) is also listed as left out (on a copy): CAUGHT
      - U002 is both cited (WI-1) and listed as left out
-52. A hidden HTML comment is added (on a copy): CAUGHT
+53. A hidden HTML comment is added (on a copy): CAUGHT
      - the items file holds an HTML comment (hidden when shown, so not allowed)
-53. The transcript is edited (one character added to an utterance) (on a copy): CAUGHT
+54. The transcript is edited (one character added to an utterance) (on a copy): CAUGHT
      - the transcript differs from its committed copy: it was edited
-54. An utterance (U001) is deleted from the transcript (on a copy): CAUGHT
+55. An utterance (U001) is deleted from the transcript (on a copy): CAUGHT
      - line 69: names U001, which is not in the transcript
      - Left out lists U001, which is not in the transcript
-55. A transcript row is added in a slightly different form (on a copy): CAUGHT
+56. A transcript row is added in a slightly different form (on a copy): CAUGHT
      - transcript line 19: a row not in the form '| U001 | 00:00:04 | Speaker | Utterance |'
-56. An utterance id (U001) appears twice in the transcript (on a copy): CAUGHT
+57. An utterance id (U001) appears twice in the transcript (on a copy): CAUGHT
      - transcript: U001 appears twice (lines 18 and 19)
-57. A second utterance table without leading pipes is added to the transcript (on a copy): CAUGHT
+58. A second utterance table without leading pipes is added to the transcript (on a copy): CAUGHT
      - transcript line 60: a table row outside the utterance table
      - transcript line 61: a table row outside the utterance table
-58. The utterance table is hidden in an HTML comment (on a copy): CAUGHT
+59. The utterance table is hidden in an HTML comment (on a copy): CAUGHT
      - the transcript holds raw HTML or an autolink (it can hide rows from a reader)
-59. A transcript row has an extra cell a reader would not see (on a copy): CAUGHT
+60. A transcript row has an extra cell a reader would not see (on a copy): CAUGHT
      - transcript line 18: a row with more than four cells (a reader would not see the extra ones)
-60. An utterance is added outside the transcript table (on a copy): CAUGHT
+61. An utterance is added outside the transcript table (on a copy): CAUGHT
      - transcript line 16: mentions U042 outside the utterance table, which has no such row
-61. An utterance outside the transcript table is written as a code span (on a copy): CAUGHT
+62. An utterance outside the transcript table is written as a code span (on a copy): CAUGHT
      - transcript line 16: mentions U042 outside the utterance table, which has no such row
-62. A fake utterance id outside the table is split by an invisible character (on a copy): CAUGHT
+63. A fake utterance id outside the table is split by an invisible character (on a copy): CAUGHT
      - transcript line 16: mentions U042 outside the utterance table, which has no such row
-63. A code block is added after the transcript table (on a copy): CAUGHT
+64. A code block is added after the transcript table (on a copy): CAUGHT
      - rendered transcript: a code block (only the header, notes and the utterance table are allowed)
-64. A transcript row is hidden after a separator character (on a copy): CAUGHT
+65. A transcript row is hidden after a separator character (on a copy): CAUGHT
      - transcript line 18: a control or line-separator character (U+001C) that could hide a row
-65. The real items file and transcript are UNCHANGED (fingerprints before and after); the copies were deleted
+66. The real items file and transcript are UNCHANGED (fingerprints before and after); the copies were deleted
 RESULT: every break was caught with the expected problem, and the real files are unchanged
 (exit 0)
