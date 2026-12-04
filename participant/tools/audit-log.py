@@ -38,6 +38,7 @@ from __future__ import annotations
 import argparse
 import contextlib
 import datetime as dt
+import errno
 import fcntl
 import hashlib
 import json
@@ -620,7 +621,16 @@ def append(log: Path, action: str, target: str, actor: str, outcome: str, confir
                       f"so a new one will not be started in its place")
     for _ in range(10):
         existed = os.path.lexists(log)
-        with open(log, "a+b") as f:
+        if existed and not stat.S_ISREG(os.lstat(log).st_mode):
+            raise Refused(f"{log.name} is a link, folder or other non-file; the log must be an ordinary file")
+        try:
+            # O_NOFOLLOW: a link put in the log's place is refused, never written through to another file
+            fd = os.open(log, os.O_RDWR | os.O_APPEND | os.O_CREAT | os.O_NOFOLLOW, 0o644)
+        except OSError as e:
+            if e.errno == errno.ELOOP:
+                raise Refused(f"{log.name} is a link; the log must be an ordinary file") from None
+            raise
+        with os.fdopen(fd, "a+b") as f:
             fcntl.flock(f.fileno(), fcntl.LOCK_EX)
             try:
                 same = os.stat(log).st_ino == os.fstat(f.fileno()).st_ino
