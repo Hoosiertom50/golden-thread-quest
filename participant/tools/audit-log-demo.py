@@ -275,6 +275,12 @@ class Run:
         except KeyboardInterrupt:
             print()
             return "no, stopped (Ctrl-C) before a code was typed"
+        except Stopped as e:
+            try:
+                print()
+            except OSError:
+                pass  # the terminal is gone (SIGHUP)
+            return f"no, stopped ({e}) before a code was typed"
         if not sys.stdout.isatty():
             print()  # output saved to a file doesn't get the typed line's line break; end the line here
         if typed == fingerprint[:8]:
@@ -386,6 +392,13 @@ def main(argv: list[str] | None = None) -> int:
         signal.pthread_sigmask(signal.SIG_SETMASK, mask)
     run = None
 
+    def stop_signal(number: int, _frame: object) -> None:
+        raise Stopped(signal.Signals(number).name)
+
+    # Closing the terminal or a stop signal anywhere in the run ends it with a STOPPED message, as
+    # Ctrl-C does (during a send, ctrl_c_waits holds them until the send's entry is written).
+    stop_handlers = {sig: signal.signal(sig, stop_signal) for sig in (signal.SIGHUP, signal.SIGTERM)}
+
     def so_far() -> str:
         if run is not None and run.unlogged:
             return "A send is NOT in the log: see the WARNING above."
@@ -430,9 +443,13 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     finally:
         previous = signal.signal(signal.SIGINT, signal.SIG_IGN)  # a second Ctrl-C can't interrupt the shutdown
+        for sig, handler in stop_handlers.items():
+            signal.signal(sig, signal.SIG_IGN)
         server.shutdown()
         server.server_close()
         signal.signal(signal.SIGINT, previous)
+        for sig, handler in stop_handlers.items():
+            signal.signal(sig, handler)
 
 
 if __name__ == "__main__":
