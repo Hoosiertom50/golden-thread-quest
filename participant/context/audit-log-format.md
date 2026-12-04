@@ -114,6 +114,10 @@ its preview:
     .venv/bin/python participant/tools/audit-log.py settle <log> --failure 5 --target KAN-9 \
         --outcome "checked Jira by hand: KAN-9 exists and matches the preview; not sent again"
 
+`settle` is for a real tracker that a person can still look in. The demo's fake Jira starts empty
+and ends with the run, so after a demo run there is nothing left to check: leave that log "not
+settled" (which is true) rather than record an answer nobody could verify.
+
 If the person later finds a different answer, a second `settle` with `--corrects <the first
 recovery's number>` replaces it; without that, the tool refuses a second answer for the same failure.
 
