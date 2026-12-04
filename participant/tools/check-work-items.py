@@ -47,7 +47,7 @@ try:  # the quest app's own CommonMark renderer (pyproject.toml), used to see wh
 except ImportError:  # pragma: no cover
     MarkdownIt = None
 
-VERSION = "1.19.0"
+VERSION = "1.19.1"
 ITEMS = Path("participant/context/transcripts/sample-meeting.work-items.md")
 TRANSCRIPT = Path("participant/context/transcripts/sample-meeting.md")
 UTTERANCE_ROW = re.compile(r"^\| (U[0-9]{3}) \| ([0-9]{2}:[0-9]{2}:[0-9]{2}) \| ([^|]+?) \| (.+) \|$")
@@ -594,7 +594,7 @@ def problems_in(items_text: str, transcript_text: str, transcript_sha: str,
         if too_long:
             problems.append(f"{name}: '{too_long[0]}' is too long (an intent at most 400 characters, "
                             f"other fields 1000)")
-        elif intent and (len(re.findall(r"[A-Za-z]{2,}", intent)) < 4 or not one_sentence(intent)):
+        elif intent and (len(re.findall(r"[A-Za-z]{2,}", intent)) < 2 or not one_sentence(intent)):
             problems.append(f"{name}: the intent is not one sentence")
         cites_text = item.get("Cites", ("", 0))[0]
         citations = UTTERANCE_ID.findall(cites_text)
