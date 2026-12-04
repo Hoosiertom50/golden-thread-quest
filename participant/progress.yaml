@@ -372,4 +372,13 @@ attempts:
   updated_at: '2026-12-04T17:35:09Z'
   evidence_path: participant/evidence/base-camp-audit-log/base-attempt-005
   submission_id: submission-20261204173509-61cb48
-updated_at: '2026-12-04T17:35:09Z'
+- attempt_id: ba-attempt-006
+  quest_id: ba-extract-work-items
+  quest_version: 1
+  content_hash: sha256:4a3f4b27deafcb402757581523ca625f98fb490e98fb7ec2066f5e66f903683a
+  state: submitted
+  started_at: '2026-12-04T17:41:49Z'
+  updated_at: '2026-12-04T20:26:54Z'
+  evidence_path: participant/evidence/ba-extract-work-items/ba-attempt-006
+  submission_id: submission-20261204202654-94a6a4
+updated_at: '2026-12-04T20:26:54Z'

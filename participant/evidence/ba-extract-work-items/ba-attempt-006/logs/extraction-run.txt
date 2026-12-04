@@ -1,0 +1,187 @@
+ba-extract-work-items: the extraction check and its proof, recorded by participant/tools/work-items-record.sh
+Recorded 12-04-2026 02:38:22 PM local
+Files (SHA-256, first 12): check-work-items.py e67bcb084cc3, extraction-rules.md 33883b34ede7, sample-meeting.work-items.md e23ac8570f8e
+
+== 1. $ .venv/bin/python participant/tools/check-work-items.py check
+check-work-items.py 1.21.0 check
+  items:      participant/context/transcripts/sample-meeting.work-items.md
+  transcript: participant/context/transcripts/sample-meeting.md  sha256 a1c1b09d64a04669...
+  committed transcript in Git:              sha256 a1c1b09d64a04669...
+
+6 items; 41 utterances in the transcript: 18 cited, 23 left out with a reason
+
+Trace (each cited utterance: transcript line, time, speaker):
+  WI-1 Drag a guest onto a table to assign them
+      U002  line 19  00:00:13  Dana Ruiz
+      U003  line 20  00:00:24  Marcus Lee
+      U004  line 21  00:00:29  Dana Ruiz
+      U034  line 51  00:03:31  Marcus Lee
+  WI-2 Show a table's guests and free seats while dragging
+      U005  line 22  00:00:36  Sam Okafor
+      U006  line 23  00:00:45  Priya Shah
+      U007  line 24  00:00:49  Sam Okafor
+      U008  line 25  00:00:55  Marcus Lee
+      U034  line 51  00:03:31  Marcus Lee
+  WI-3 Refuse a drop on a full table, with a message
+      U009  line 26  00:01:06  Priya Shah
+      U010  line 27  00:01:11  Marcus Lee
+      U011  line 28  00:01:16  Dana Ruiz
+      U034  line 51  00:03:31  Marcus Lee
+  WI-4 Move a party as one
+      U012  line 29  00:01:24  Priya Shah
+      U013  line 30  00:01:31  Marcus Lee
+      U014  line 31  00:01:37  Dana Ruiz
+      U034  line 51  00:03:31  Marcus Lee
+  WI-5 Refuse a drop on a locked table, with a message
+      U015  line 32  00:01:44  Sam Okafor
+      U016  line 33  00:01:50  Dana Ruiz
+      U034  line 51  00:03:31  Marcus Lee
+  WI-6 Undo a drop
+      U017  line 34  00:01:58  Priya Shah
+      U018  line 35  00:02:05  Marcus Lee
+      U034  line 51  00:03:31  Marcus Lee
+
+Cited by more than one item: U034 (6 items)
+
+CHECK PASSED: every item has a title, a one-sentence intent, citations and a 'Not said' list; every cited utterance exists; every utterance is cited or left out with a reason, never both; the transcript matches its committed copy
+(exit 0)
+
+== 2. $ .venv/bin/python participant/tools/check-work-items.py prove
+check-work-items.py 1.21.0 prove
+1. The real files: clean
+2. An item cites an utterance that does not exist (U999) (on a copy): CAUGHT
+     - WI-1: cites U999, which is not in the transcript
+3. An item has no citation (on a copy): CAUGHT
+     - WI-1: no 'Cites'
+4. An item cites the same utterance twice (on a copy): CAUGHT
+     - WI-1: cites U002 more than once
+5. An item's citations include words (on a copy): CAUGHT
+     - WI-1: 'Cites' must hold only utterance identifiers separated by commas
+6. An item has no title (on a copy): CAUGHT
+     - WI-1: no title (a title needs words)
+7. An item has no intent (on a copy): CAUGHT
+     - WI-1: no 'Intent'
+8. An item's 'Not said' list is removed (on a copy): CAUGHT
+     - WI-1: no 'Not said'
+9. The intent of an item is two sentences (on a copy): CAUGHT
+     - WI-1: the intent is not one sentence
+10. An item is added under a misspelled heading (on a copy): CAUGHT
+     - line 63: an unexpected heading (an item must be headed '## WI-<n> · <title>')
+11. An item's title is only an invisible character (on a copy): CAUGHT
+     - line 14: a character outside the allowed set (U+200B)
+12. A second sentence is written in look-alike wide letters (on a copy): CAUGHT
+     - line 16: a character outside the allowed set (U+FF24)
+13. A second sentence is hidden after 'etc.' (on a copy): CAUGHT
+     - WI-1: the intent is not one sentence
+14. A heading is indented so it reads as part of a field (on a copy): CAUGHT
+     - line 19: an indented heading (headings must start the line)
+15. A line is underlined with '---' so it shows as a heading (on a copy): CAUGHT
+     - line 15: a line of only '-' or '=' (it can turn the line above into a heading)
+16. Raw HTML is added that would hide the Left out table (on a copy): CAUGHT
+     - the items file holds raw HTML or an autolink (it can hide or reshape text, so not allowed)
+17. A Left out reason is not one of the kinds in the rules (on a copy): CAUGHT
+     - Left out, line 69: U001 has no reason (it must start with one of the kinds in the rules: Already exists, Out of scope, Open question, Commitment, T...
+18. A fake item is added in a quote before the Left out table (on a copy): CAUGHT
+     - Left out, line 67: the text before the table must be plain text (this line has a Markdown block marker: a leading #, > or list mark, or a | that ma...
+     - Left out, line 68: the text before the table must be plain text (this line has a Markdown block marker: a leading #, > or list mark, or a | that ma...
+19. A fake item is added as a list in the introduction (on a copy): CAUGHT
+     - line 14: the introduction must be plain text (this line has a Markdown block marker: a leading #, > or list mark, or a | that makes a table)
+20. A fake item is added in a quote inside a wrapped field (on a copy): CAUGHT
+     - WI-1, line 19: a wrapped line with a Markdown block marker: a leading #, > or list mark, or a | that makes a table
+21. A second sentence is hidden behind an HTML entity (on a copy): CAUGHT
+     - line 16: an HTML entity or link syntax (it can show text the checks never saw, so not allowed)
+22. An item's title is an empty link (on a copy): CAUGHT
+     - WI-1: no title (a title needs words)
+23. A Left out row is hidden after a separator character (on a copy): CAUGHT
+     - line 80: a character outside the allowed set (U+001C)
+24. A second sentence follows 'etc.' in emphasis (on a copy): CAUGHT
+     - WI-1: the intent is not one sentence
+25. A field ends in a hard line break (on a copy): CAUGHT
+     - line 16: ends with a backslash or spaces, which Markdown shows as a line break (not allowed)
+26. A table without leading pipes shows a fake item in the introduction (on a copy): CAUGHT
+     - line 14: the introduction must be plain text (this line has a Markdown block marker: a leading #, > or list mark, or a | that makes a table)
+     - line 15: the introduction must be plain text (this line has a Markdown block marker: a leading #, > or list mark, or a | that makes a table)
+27. A Left out row has an extra cell a reader would not see (on a copy): CAUGHT
+     - Left out, line 69: a row with more than two cells (a reader would not see the extra ones)
+28. An intent uses emphasis, so a reader sees different text from what was checked (on a copy): CAUGHT
+     - rendered: an item's fields as a reader sees them differ from what was checked (WI-1 Intent: check the space after the label; no formatting or escap...
+29. A link definition is added and used in a Left out reason (on a copy): CAUGHT
+     - rendered: a link definition (a line a reader never sees, and links are not allowed)
+30. A second sentence follows 'etc.)' (on a copy): CAUGHT
+     - WI-1: the intent is not one sentence
+31. A fake item is written as bold lines before the Left out table (on a copy): CAUGHT
+     - line 67: an item number outside an item heading (it could read as an item)
+32. A fake item number is escaped so only a reader sees it (on a copy): CAUGHT
+     - rendered: free text that shows an item number or a field label (it could read as an item)
+     - rendered: free text that shows an item number or a field label (it could read as an item)
+33. A fake item number is split by a code span in the title (on a copy): CAUGHT
+     - rendered: free text that shows an item number or a field label (it could read as an item)
+34. A Left out reason shows a fake item (on a copy): CAUGHT
+     - rendered: a Left out cell that shows an item number or a field label (it could read as an item)
+35. A field cites an utterance in its text (not in Cites) (on a copy): CAUGHT
+     - rendered: WI-1 shows an item number or a field label inside a field (it could read as another item)
+36. An item heading shows a second item number (on a copy): CAUGHT
+     - rendered: the heading of WI-1 shows another item number or a field label
+37. A Left out reason shows an item number written with '#' (on a copy): CAUGHT
+     - rendered: a Left out cell that shows an item number or a field label (it could read as an item)
+38. A Not said list names an utterance that does not exist (on a copy): CAUGHT
+     - line 19: names U997, which is not in the transcript
+39. A Left out reason shows an utterance that does not exist, split by emphasis (on a copy): CAUGHT
+     - rendered: shows U996, which is not in the transcript
+40. A Left out reason shows an item number with a spaced dash (on a copy): CAUGHT
+     - rendered: a Left out cell that shows an item number or a field label (it could read as an item)
+41. A field claims a citation in words (on a copy): CAUGHT
+     - rendered: WI-1 shows an item number or a field label inside a field (it could read as another item)
+42. Two items share a number written differently (on a copy): CAUGHT
+     - WI-01: the item number is used twice
+43. An intent is made very long (on a copy): CAUGHT
+     - items file line 16 is too long to check (at most 1000 characters)
+44. A second sentence follows a quoted two-sentence message (on a copy): CAUGHT
+     - WI-1: the intent is not one sentence
+45. An intent is wrapped over many lines of dots (on a copy): CAUGHT
+     - WI-1: 'Intent' is too long (an intent at most 400 characters, other fields 1000)
+46. A second sentence follows a single-quoted example (on a copy): CAUGHT
+     - WI-1: the intent is not one sentence
+47. The whole intent is one quote holding two sentences (on a copy): CAUGHT
+     - WI-1: the intent is not one sentence
+48. A line that is not a field is added inside an item (on a copy): CAUGHT
+     - WI-1, line 19: a line that is not one of the item's fields (Intent, Cites, Not said)
+49. Two items share a number (on a copy): CAUGHT
+     - WI-1: the item number is used twice
+50. An utterance is dropped from the Left out list (skipped silently) (on a copy): CAUGHT
+     - U001 is neither cited by an item nor listed as left out
+51. A Left out row has no reason (on a copy): CAUGHT
+     - Left out, line 69: U001 has no reason (it must start with one of the kinds in the rules: Already exists, Out of scope, Open question, Commitment, T...
+52. A cited utterance (U002) is also listed as left out (on a copy): CAUGHT
+     - U002 is both cited (WI-1) and listed as left out
+53. A hidden HTML comment is added (on a copy): CAUGHT
+     - the items file holds an HTML comment (hidden when shown, so not allowed)
+54. The transcript is edited (one character added to an utterance) (on a copy): CAUGHT
+     - the transcript differs from its committed copy: it was edited
+55. An utterance (U001) is deleted from the transcript (on a copy): CAUGHT
+     - line 69: names U001, which is not in the transcript
+     - Left out lists U001, which is not in the transcript
+56. A transcript row is added in a slightly different form (on a copy): CAUGHT
+     - transcript line 19: a row not in the form '| U001 | 00:00:04 | Speaker | Utterance |'
+57. An utterance id (U001) appears twice in the transcript (on a copy): CAUGHT
+     - transcript: U001 appears twice (lines 18 and 19)
+58. A second utterance table without leading pipes is added to the transcript (on a copy): CAUGHT
+     - transcript line 60: a table row outside the utterance table
+     - transcript line 61: a table row outside the utterance table
+59. The utterance table is hidden in an HTML comment (on a copy): CAUGHT
+     - the transcript holds raw HTML or an autolink (it can hide rows from a reader)
+60. A transcript row has an extra cell a reader would not see (on a copy): CAUGHT
+     - transcript line 18: a row with more than four cells (a reader would not see the extra ones)
+61. An utterance is added outside the transcript table (on a copy): CAUGHT
+     - transcript line 16: mentions U042 outside the utterance table, which has no such row
+62. An utterance outside the transcript table is written as a code span (on a copy): CAUGHT
+     - transcript line 16: mentions U042 outside the utterance table, which has no such row
+63. A fake utterance id outside the table is split by an invisible character (on a copy): CAUGHT
+     - transcript line 16: mentions U042 outside the utterance table, which has no such row
+64. A code block is added after the transcript table (on a copy): CAUGHT
+     - rendered transcript: a code block (only the header, notes and the utterance table are allowed)
+65. A transcript row is hidden after a separator character (on a copy): CAUGHT
+     - transcript line 18: a control or line-separator character (U+001C) that could hide a row
+66. The real items file and transcript are UNCHANGED (fingerprints before and after); the copies were deleted
+RESULT: every break was caught with the expected problem, and the real files are unchanged
+(exit 0)

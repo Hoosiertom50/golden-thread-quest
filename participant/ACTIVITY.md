@@ -244,3 +244,8 @@ Every change this application made to your files, newest last.
 - `2026-12-04T17:34:47Z` base-camp-audit-log: evidence_ready → locally_validated (Record that every required validator returned a qualifying result.)
 - `2026-12-04T17:35:09Z` base-camp-audit-log: locally_validated → submitted (Ask a reviewer to decide.)
 - `2026-12-04T17:35:09Z` Submitted base-camp-audit-log for review as submission-20261204173509-61cb48.
+- `2026-12-04T17:41:49Z` Started ba-extract-work-items as attempt ba-attempt-006.
+- `2026-12-04T20:26:12Z` ba-extract-work-items: in_progress → evidence_ready (Assert that the required proof is assembled.)
+- `2026-12-04T20:26:31Z` ba-extract-work-items: evidence_ready → locally_validated (Record that every required validator returned a qualifying result.)
+- `2026-12-04T20:26:54Z` ba-extract-work-items: locally_validated → submitted (Ask a reviewer to decide.)
+- `2026-12-04T20:26:54Z` Submitted ba-extract-work-items for review as submission-20261204202654-94a6a4.

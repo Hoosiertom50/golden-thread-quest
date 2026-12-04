@@ -1,0 +1,15 @@
+schema_version: 1
+submission_id: submission-20261204202654-94a6a4
+quest_id: ba-extract-work-items
+quest_version: 1
+attempt_id: ba-attempt-006
+content_hash: sha256:4a3f4b27deafcb402757581523ca625f98fb490e98fb7ec2066f5e66f903683a
+evidence_hash: sha256:23be28067216ed850caa297d4dff96e23a1b4bfe281c1db3928aba4412bb1393
+submitted_at: '2026-12-04T20:26:54Z'
+submitted_by: thomascarter
+secret_scan_clean: true
+proof_files:
+- path: participant/context/extraction-rules.md
+  digest: sha256:8a818b6cdc683b0dafde409878c8b23ad434680c34a378608a235be9c74116e9
+- path: participant/context/transcripts/sample-meeting.work-items.md
+  digest: sha256:689483987577d1ca32006ef562cb7b4db180ad4214efad5a2eac215e3a26ca4c
