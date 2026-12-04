@@ -80,30 +80,30 @@ numbering starts again.
 
 **read**: something was looked at; nothing changed.
 
-    {"n":1,"time":"2026-12-04T16:05:28Z","action":"read","target":"KAN-7","actor":"Tom Carter via audit-log-demo.py","outcome":"read KAN-7 (status To Do); its text was shown on screen, not put in this log","confirmed":"not needed (read)","refs":{},"prev":"d041aff62605b8093b1c4128dfa1d76b5025c3b456b091827674ac12f2fd63f1"}
+    {"n":1,"time":"2026-12-04T16:14:52Z","action":"read","target":"KAN-7","actor":"Tom Carter via audit-log-demo.py","outcome":"read KAN-7 (status To Do); its text was shown on screen, not put in this log","confirmed":"not needed (read)","refs":{},"prev":"d041aff62605b8093b1c4128dfa1d76b5025c3b456b091827674ac12f2fd63f1"}
 
 **preview**: the exact change was shown to a person, with a code to confirm it; nothing was sent.
 
-    {"n":2,"time":"2026-12-04T16:05:28Z","action":"preview","target":"KAN (new story)","actor":"Tom Carter via audit-log-demo.py","outcome":"showed the payload for a new KAN story with marker label gtq-94a82063; code ed0e772f; nothing sent","confirmed":"waiting for a person","refs":{"payload":"ed0e772f82d3"},"prev":"b364ffbed7b13539f57bb9174cf4f5da9e6cd38f86bf705c90a9706c66300ac1"}
+    {"n":2,"time":"2026-12-04T16:14:52Z","action":"preview","target":"KAN (new story)","actor":"Tom Carter via audit-log-demo.py","outcome":"showed the payload for a new KAN story with marker label gtq-94a82063; code ed0e772f; nothing sent","confirmed":"waiting for a person","refs":{"payload":"ed0e772f82d3"},"prev":"da8be653e626a245ad551c6d6df4e1457f4e1462d1236c8deb90ee0a3c9aecbd"}
 
 **write**: the change a person confirmed was made. It names the preview it came from.
 
-    {"n":3,"time":"2026-12-04T16:05:28Z","action":"write","target":"KAN-8","actor":"Tom Carter via audit-log-demo.py","outcome":"created KAN-8 (id 10008) from the payload previewed in entry 2","confirmed":"yes, Tom Carter typed code ed0e772f 0 s after the preview","refs":{"preview":2,"payload":"ed0e772f82d3"},"prev":"d4c10b772ba76e4e9197abae2528056ea3ed65581af30d8e18a739b86c5b849d"}
+    {"n":3,"time":"2026-12-04T16:14:52Z","action":"write","target":"KAN-8","actor":"Tom Carter via audit-log-demo.py","outcome":"created KAN-8 (id 10008) from the payload previewed in entry 2","confirmed":"yes, Tom Carter typed code ed0e772f 0 s after the preview","refs":{"preview":2,"payload":"ed0e772f82d3"},"prev":"1b676a595acdf3934b889140779d416706f79b1a1c5c9c7d968782a85397d1f6"}
 
 **failure**: something did not work. The reason comes from the kind of error only (a timeout, an
 HTTP status), never from the service's answer, which can repeat the private text that was sent.
 Here a confirmed create got no answer, so nobody yet knows whether the story exists:
 
-    {"n":5,"time":"2026-12-04T16:05:30Z","action":"failure","target":"KAN (new story from entry 4)","actor":"Tom Carter via audit-log-demo.py","outcome":"create outcome unknown: no answer within 2 s (timeout); nothing retried","confirmed":"yes, Tom Carter typed code df42bded 0 s after the preview","refs":{"preview":4,"payload":"df42bded4472"},"prev":"b702a6b3795c17836cc7509cae32443b31cbda93a7dc21278cd2f742ac25d48e"}
+    {"n":5,"time":"2026-12-04T16:14:54Z","action":"failure","target":"KAN (new story from entry 4)","actor":"Tom Carter via audit-log-demo.py","outcome":"create outcome unknown: no answer within 2 s (timeout); nothing retried","confirmed":"yes, Tom Carter typed code df42bded 0 s after the preview","refs":{"preview":4,"payload":"df42bded4472"},"prev":"a8c82dacb68f7a1e4e0b643abfa2b4d7297758cd6c1a244fd789363b6cb601db"}
 
 A send the person did not confirm is a failure too, saying why:
 
-    {"n":3,"time":"2026-12-04T16:05:31Z","action":"failure","target":"KAN (new story from entry 2)","actor":"Tom Carter via audit-log-demo.py","outcome":"not sent: nothing was typed","confirmed":"no, nothing was typed","refs":{"preview":2,"payload":"ed0e772f82d3"},"prev":"3e48aead8e90071e921f3f3330e9adbf16781ca694c455f11d60418f05fc06aa"}
+    {"n":3,"time":"2026-12-04T16:14:55Z","action":"failure","target":"KAN (new story from entry 2)","actor":"Tom Carter via audit-log-demo.py","outcome":"not sent: nothing was typed","confirmed":"no, nothing was typed","refs":{"preview":2,"payload":"ed0e772f82d3"},"prev":"7bebbd85da648f70a07d35cbcd00089a06d2f301afc4c72cde556adc654def98"}
 
 **recovery**: after a failure, finding out what really happened and settling it, without sending
 again. It names the failure and the preview whose payload it compared against.
 
-    {"n":6,"time":"2026-12-04T16:05:30Z","action":"recovery","target":"KAN-9","actor":"Tom Carter via audit-log-demo.py","outcome":"found KAN-9 by marker label gtq-326b7692; read back matches the payload previewed in entry 4; key recorded; not created again","confirmed":"not needed (no new write)","refs":{"failure":5,"preview":4,"payload":"df42bded4472"},"prev":"2b4629a846ae7bde23eb7b93e535a9dd263eeb96490c150cffb77e7a6105c2cb"}
+    {"n":6,"time":"2026-12-04T16:14:54Z","action":"recovery","target":"KAN-9","actor":"Tom Carter via audit-log-demo.py","outcome":"found KAN-9 by marker label gtq-326b7692; read back matches the payload previewed in entry 4; key recorded; not created again","confirmed":"not needed (no new write)","refs":{"failure":5,"preview":4,"payload":"df42bded4472"},"prev":"f53a32b6bbbb63e28a1e6f53c86179700264ecd8b507bd6d9a68d077b112b749"}
 
 If the recovery's own check cannot reach the service, that is logged as a failed read that names
 the failure in `refs.failure` (`recovery check for entry 5 failed: ...; nothing sent again; a
@@ -121,7 +121,8 @@ A Ctrl-C, a closed terminal window or a stop signal while a send is under way ta
 the send's entry is written (the send gives up after 2 seconds). Before sending, the tool also
 checks that the log will accept the entry. If the entry still cannot be written after Jira has
 answered (the log refuses it, or the disk is full), the run stops at once with a WARNING to record
-the new key, or the marker label to search for, by hand. A forced kill (`kill -9`) or a power cut
+the new key, or the marker label to search for, by hand. If a read, preview or recovery entry
+cannot be written, the stop message names that step and says it is not in the log. A forced kill (`kill -9`) or a power cut
 at that exact moment could still leave a story without its entry; nothing inside the run can catch
 those.
 
@@ -137,7 +138,7 @@ entry it corrects (the outcome is the sentence they type):
 which adds an entry like this one (an illustration added to a scratch copy of the declined-run
 log, not part of the evidence; it was run by an agent, so the actor says so):
 
-    {"n":4,"time":"2026-12-04T16:05:32Z","action":"read","target":"KAN-7","actor":"Claude Code (agent), asked by Tom Carter","outcome":"re-read KAN-7: status is In Progress; entry 1 said To Do","confirmed":"not needed (read)","refs":{"corrects":1},"prev":"3a9d63059e040eaf9c625cf8545a56c22005a0f15d440284e75874bf9455d08b"}
+    {"n":4,"time":"2026-12-04T16:14:56Z","action":"read","target":"KAN-7","actor":"Claude Code (agent), asked by Tom Carter","outcome":"re-read KAN-7: status is In Progress; entry 1 said To Do","confirmed":"not needed (read)","refs":{"corrects":1},"prev":"31d8095cf11323dd08f8a27f7db1a181263fa251fd769977d74d3392d9e2d2b8"}
 
 The sentence typed into `correct` or `settle` may hold only:
 
@@ -238,9 +239,9 @@ From the repository root:
     .venv/bin/python participant/tools/audit-log.py check participant/context/audit-log-all-events.md
 
 checks the whole log and its record and ends `CHECK PASSED` with the last entry's number and
-fingerprint (for example `last entry 6:df8cd4960854`). Save that pair; later,
+fingerprint (for example `last entry 6:8a3e56de3a6b`). Save that pair; later,
 
-    .venv/bin/python participant/tools/audit-log.py check participant/context/audit-log-all-events.md --expect 6:df8cd4960854
+    .venv/bin/python participant/tools/audit-log.py check participant/context/audit-log-all-events.md --expect 6:8a3e56de3a6b
 
 also fails if entry 6 or anything before it was rewritten, even with the record rewritten to match.
 

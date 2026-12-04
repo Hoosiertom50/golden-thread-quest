@@ -403,7 +403,7 @@ def entry_problems(entry: dict, position: int, earlier: list[dict]) -> list[str]
             project = re.match(r"[A-Z][A-Z0-9]*", entry["target"])
             shown_in = re.match(r"[A-Z][A-Z0-9]*", preview["target"])
             if project and shown_in and project.group() != shown_in.group():
-                found.append(f"entry {position}: its target is in project {project.group()}, but the preview it "
+                found.append(f"entry {position}: its target is in project {plain(project.group(), 12)}, but the preview it "
                              f"names (entry {refs['preview']}) was for {plain(preview['target'].split(' ')[0], 12)}")
             named = re.search(r"new story from entry ([0-9]+)\)$", entry["target"])
             if named and int(named.group(1)) != refs["preview"]:

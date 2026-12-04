@@ -209,9 +209,22 @@ class Run:
         self.log, self.jira, self.server = log, jira, server
         self.who = audit_log.actor("audit-log-demo.py")
         self.unlogged = False  # set when a send happened but its entry could not be written
+        self.missed = None  # the kind of step whose entry could not be written (any kind)
+
+    def entries(self) -> object:
+        latest = audit_log.read_latest(self.log)
+        return latest.get("entries") if isinstance(latest, dict) else None
 
     def note(self, action: str, target: str, outcome: str, confirmed: str, refs: dict | None = None) -> int:
-        number = audit_log.append(self.log, action, target, self.who, outcome, confirmed, refs)
+        before = self.entries()
+        try:
+            number = audit_log.append(self.log, action, target, self.who, outcome, confirmed, refs)
+        except BaseException:
+            # append keeps an entry whose record was written (a Ctrl-C right after it still stops the
+            # run); only an entry the record does not show is missing from the log.
+            if self.entries() == before:
+                self.missed = action
+            raise
         try:
             print(f"   [log entry {number}: {action}] {audit_log.printable(outcome)}")
         except OSError:
@@ -372,6 +385,9 @@ def main(argv: list[str] | None = None) -> int:
     def so_far() -> str:
         if run is not None and run.unlogged:
             return "A send is NOT in the log: see the WARNING above."
+        if run is not None and run.missed is not None:
+            return (f"The {run.missed} step just done is NOT in the log (its entry could not be written); "
+                    f"the log holds the steps before it.")
         return "The log holds everything done so far."
 
     try:
