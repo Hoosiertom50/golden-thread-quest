@@ -937,7 +937,8 @@ def main(argv: list[str] | None = None) -> int:
         try:
             if os.path.lexists(args.log) and not stat.S_ISREG(os.lstat(args.log).st_mode):
                 raise Refused(f"{args.log.name} exists but is not a file")
-            _, lines = split(read_text(args.log))
+            with reading(args.log):  # waits for a run that is part-way through adding an entry
+                _, lines = split(read_text(args.log))
             if not 1 <= args.failure <= len(lines):
                 raise Refused(f"entry {args.failure} does not exist (the log has entries 1 to {len(lines)})")
             failure = json.loads(lines[args.failure - 1])
