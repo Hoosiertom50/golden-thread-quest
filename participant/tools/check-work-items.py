@@ -47,7 +47,7 @@ try:  # the quest app's own CommonMark renderer (pyproject.toml), used to see wh
 except ImportError:  # pragma: no cover
     MarkdownIt = None
 
-VERSION = "1.19.1"
+VERSION = "1.20.0"
 ITEMS = Path("participant/context/transcripts/sample-meeting.work-items.md")
 TRANSCRIPT = Path("participant/context/transcripts/sample-meeting.md")
 UTTERANCE_ROW = re.compile(r"^\| (U[0-9]{3}) \| ([0-9]{2}:[0-9]{2}:[0-9]{2}) \| ([^|]+?) \| (.+) \|$")
@@ -512,7 +512,7 @@ SENTENCE_END = ".!?\u2026\uff0e\u3002\uff01\uff1f"  # . ! ? and the ellipsis and
 def one_sentence(text: str) -> bool:
     """A single sentence: it ends with . ! or ? (a closing quote or bracket may follow), and no
     sentence end inside it is followed by more words. A quoted example ending in a full stop is
-    allowed in double quotes (straight or curly, not single) when the sentence carries on in lower
+    allowed in double or single quotes (straight or curly) when the sentence carries on in lower
     case after it, past a comma, semicolon, bracket or dash (for example "Table 4 is full." or
     "No room. Pick another table."); "e.g.", "i.e.", "etc." and
     decimals such as 1.5 are not sentence ends when the sentence carries on in lower case (past any
@@ -520,7 +520,10 @@ def one_sentence(text: str) -> bool:
     them without the full stops."""
     text = text.replace("\u201c", '"').replace("\u201d", '"').replace("\u2018", "'").replace("\u2019", "'")
     # e.g., i.e. and etc. are not sentence ends, unless a capital letter follows (a new sentence)
-    masked = re.sub(r"\b(?:(?:[Ee]\.g|[Ii]\.e)\.(?=[\s_*()\"'\[\]\-\u2013\u2014]*[a-z0-9,;:])"
+    # a single-quoted example ('Table 4 is full.') reads like a double-quoted one; an apostrophe
+    # (guest's) has a letter before it, so it never opens a quote here
+    text = re.sub(r"(?:(?<=^)|(?<=[\s(]))'([^'\"]*[.!?])'(?=[\s,;)]|$)", r'"\1"', text)
+    masked = re.sub(r"\b(?:(?:[Ee]\.g|[Ii]\.e)\.(?=\s*\"|[\s_*()\"'\[\]\-\u2013\u2014]*[a-z0-9,;:])"
                     r"|etc\.(?=[\s_*()\"'\[\]\-\u2013\u2014]*[a-z,;:]))",
                     lambda m: m.group().replace(".", "_"), text)
     masked = re.sub(r"(?<=[0-9])\.(?=[0-9])", "_", masked)
@@ -808,6 +811,9 @@ def cmd_prove(items_path: Path, transcript_path: Path) -> int:
          transcript_text),
         ("An intent is wrapped over many lines of dots", "is too long",
          items_text.replace(intent_line, intent_line + ("\n  " + "." * 200) * 3, 1), transcript_text),
+        ("A second sentence follows a single-quoted example", f"{one['id']}: the intent is not one sentence",
+         items_text.replace(intent_line, intent_line.replace("- **Intent:** ", "- **Intent:** Show 'Go.' Then ", 1), 1),
+         transcript_text),
         ("A line that is not a field is added inside an item", "a line that is not one of the item's fields",
          items_text.replace(cites_line, cites_line + "\nIt also deletes the guest list.", 1), transcript_text),
         ("Two items share a number", "the item number is used twice",
