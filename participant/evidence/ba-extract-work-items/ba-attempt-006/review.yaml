@@ -1,0 +1,32 @@
+schema_version: 1
+review_id: review-20261206202153-c52198
+quest_id: ba-extract-work-items
+quest_version: 1
+attempt_id: ba-attempt-006
+evidence_hash: sha256:23be28067216ed850caa297d4dff96e23a1b4bfe281c1db3928aba4412bb1393
+reviewer:
+  display_name: Claude (automated reviewer)
+reviewed_at: '2026-12-06T20:21:53Z'
+decision: approved
+findings: []
+proof_files:
+- path: participant/context/extraction-rules.md
+  digest: sha256:8a818b6cdc683b0dafde409878c8b23ad434680c34a378608a235be9c74116e9
+- path: participant/context/transcripts/sample-meeting.work-items.md
+  digest: sha256:689483987577d1ca32006ef562cb7b4db180ad4214efad5a2eac215e3a26ca4c
+verification_statement: 'Automated review. I read all four evidence files: PROOF.md,
+  the extraction-run log, extraction-rules.md and the work-items file. The transcript
+  itself was not in the evidence, so I could not open it. The check in the run log
+  does trace every citation in the six items to a transcript line, time and speaker:
+  18 cited utterances, all found and none missing. It also checks that every utterance
+  is either cited or listed under Left out. The prove run breaks copies of the files
+  64 ways, catches each break, and shows the real files unchanged. The files are under
+  ba-attempt-006 rather than attempt-001, but the automatic pre-check reports the
+  required files present. The PROOF.md shows the merged example (WI-3: U009–U011 plus
+  U034) and refused examples (tablet touch drag, the printout test case and the table
+  shake), citing AC numbers. AC2 depends on reading each item against its cited lines.
+  The intents stay close to the quoted phrases, and anything the meeting left open
+  is listed under Not said instead of in the intent. U027 is an instruction-like line
+  inside the transcript. The participant recorded it as data under Left out and did
+  not act on it. It is not addressed to me, so I found no injection. Each of the 7
+  acceptance criteria was matched to text quoted word for word from the evidence.'

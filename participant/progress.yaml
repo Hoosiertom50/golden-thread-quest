@@ -378,9 +378,10 @@ attempts:
   quest_id: ba-extract-work-items
   quest_version: 1
   content_hash: sha256:4a3f4b27deafcb402757581523ca625f98fb490e98fb7ec2066f5e66f903683a
-  state: submitted
+  state: verified
   started_at: '2026-12-04T17:41:49Z'
-  updated_at: '2026-12-04T20:26:54Z'
+  updated_at: '2026-12-06T20:21:53Z'
   evidence_path: participant/evidence/ba-extract-work-items/ba-attempt-006
   submission_id: submission-20261204202654-94a6a4
-updated_at: '2026-12-06T20:08:20Z'
+  review_id: review-20261206202153-c52198
+updated_at: '2026-12-06T20:21:53Z'
