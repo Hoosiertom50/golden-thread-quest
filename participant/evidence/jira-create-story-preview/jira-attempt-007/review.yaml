@@ -1,0 +1,28 @@
+schema_version: 1
+review_id: review-20261206185236-d3d67c
+quest_id: jira-create-story-preview
+quest_version: 1
+attempt_id: jira-attempt-007
+evidence_hash: sha256:4d2b1d9fb9aba621776619f0fd2b102260dabfd726798aa081d62390cee9c128
+reviewer:
+  display_name: Claude (automated reviewer)
+reviewed_at: '2026-12-06T18:52:36Z'
+decision: approved
+findings: []
+proof_files:
+- path: participant/context/jira/new-story/draft.md
+  digest: sha256:0215a8b02be71fa16eb4996a3e30e02151a6aa832330bbe7d48fc430b3486834
+- path: participant/context/jira/new-story/payload.md
+  digest: sha256:4a482305cf56fc694c0b6308c949c55305a3055a8888817e7aa1faa438c2bdde
+verification_statement: 'Automated review. I read all five evidence files: PROOF.md,
+  preview-run.txt, missing-field-run.txt, draft.md and payload.md. The logs are under
+  jira-attempt-007/ instead of attempt-001/. PROOF.md explains this (attempts are
+  numbered across all Jira quests), so I accepted it. The line numbers PROOF.md cites
+  match both logs. The numbers agree across files: the before and after snapshot hashes
+  match in both runs, the payload SHA-256 81fa121f... is the same in the log and in
+  payload.md, payload.md''s hash is the same before and after the refused run, and
+  there are 6 citations for the full draft against 5 for the draft without a summary.
+  Every logged request is a GET. The site and cloud ID appear only as placeholders.
+  No text in the evidence is addressed to the reviewer, so I found no injection attempt.
+  Each of the 7 acceptance criteria was matched to text quoted word for word from
+  the evidence.'

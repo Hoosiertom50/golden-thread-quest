@@ -358,11 +358,12 @@ attempts:
   quest_id: jira-create-story-preview
   quest_version: 1
   content_hash: sha256:217f4b5c1d2af697d5b1f5445a3d648bfd6a561b421ca52528a901dec2ff7288
-  state: submitted
+  state: verified
   started_at: '2026-12-03T13:39:15Z'
-  updated_at: '2026-12-03T19:27:00Z'
+  updated_at: '2026-12-06T18:52:36Z'
   evidence_path: participant/evidence/jira-create-story-preview/jira-attempt-007
   submission_id: submission-20261203192700-c41bae
+  review_id: review-20261206185236-d3d67c
 - attempt_id: base-attempt-005
   quest_id: base-camp-audit-log
   quest_version: 1
@@ -381,4 +382,4 @@ attempts:
   updated_at: '2026-12-04T20:26:54Z'
   evidence_path: participant/evidence/ba-extract-work-items/ba-attempt-006
   submission_id: submission-20261204202654-94a6a4
-updated_at: '2026-12-04T20:26:54Z'
+updated_at: '2026-12-06T18:52:36Z'
