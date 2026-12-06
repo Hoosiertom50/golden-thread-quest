@@ -1,0 +1,27 @@
+schema_version: 1
+review_id: review-20261206200820-bb8461
+quest_id: base-camp-audit-log
+quest_version: 1
+attempt_id: base-attempt-005
+evidence_hash: sha256:dc81bdc903ac00a1e96962ef23a9ba16c895edf4719c7a89df4c82540d826125
+reviewer:
+  display_name: Claude (automated reviewer)
+reviewed_at: '2026-12-06T20:08:20Z'
+decision: approved
+findings: []
+proof_files:
+- path: participant/context/audit-log-all-events.md
+  digest: sha256:141f93bcb3f299cfaaafdd407ba64fa5ac36b1c97ce4f56658c7ff890d647491
+- path: participant/context/audit-log-format.md
+  digest: sha256:1ba694eff749622bd3e47f48875315b476e8102445dac7be45fc72a65ef8e058
+verification_statement: 'Automated review. I checked the format doc, the sample log,
+  the workflow run, the declined-run log and append-only.txt against each other, and
+  they agree. The prev fingerprints quoted in the append-only check (0f729002d417,
+  457ba2f02dd6, 7bbb678fc6d9) match the prev fields in the sample log. Entry times
+  run in order, and the confirmation waits (27 s, 76 s) fit inside the gaps between
+  entries. The list of requests the fake Jira received matches the log entries. The
+  evidence folder is named base-attempt-005 rather than attempt-001, and PROOF.md
+  explains why. I found no credential and no private record body: entries hold identifiers,
+  fingerprints and fixed sentences only. Nothing in the evidence is addressed to the
+  reviewer, so I found no prompt injection. Each of the 6 acceptance criteria was
+  matched to text quoted word for word from the evidence.'
