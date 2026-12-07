@@ -33,7 +33,8 @@ such a stop (a timeout) after the Nth story.
 The output names stories by key and tracker number and lists which fields changed. It never prints a
 story's description; it prints titles only when it refuses an input, to name the stories at fault.
 
-Exit codes: 0 done; 1 refused, nothing written; 2 couldn't run; 3 stopped on purpose (--stop-after).
+Exit codes: 0 done; 1 refused, nothing written; 2 couldn't run (or a save failed part-way: what was saved
+is reported); 3 stopped on purpose (--stop-after).
 """
 from __future__ import annotations
 
@@ -50,7 +51,7 @@ from pathlib import Path
 
 import yaml
 
-VERSION = "1.2.5"
+VERSION = "1.2.6"
 DATA_DIR = Path("local-data/fake-rerun-tracker")
 KEY = re.compile(r"^ST-[0-9]{3}$")
 LABEL = re.compile(r"^[a-z][a-z0-9-]{0,29}$")
@@ -76,6 +77,10 @@ class Refused(Exception):
 
 class CannotRun(Exception):
     """Something outside the input stopped the run."""
+
+
+class SaveFailed(Exception):
+    """A save failed part-way through a run; what was saved has already been reported."""
 
 
 def say(text: str = "") -> None:
@@ -108,7 +113,11 @@ def plain_line(value, limit: int) -> bool:
 
 
 def shown(value, limit: int = 60) -> str:
-    """A value from the input, safe to print on one line (it is only printed when the input is refused)."""
+    """A value from the input, safe to print on one line (it is only printed when the input is refused).
+    Only plain text and numbers are shown; anything else (a nested list or mapping) is named by its kind,
+    never printed, so content can't leak through a malformed field."""
+    if isinstance(value, bool) or not isinstance(value, (str, int, float)):
+        return f"<a {type(value).__name__}>"
     text = str(value)
     text = "".join(ch if unicodedata.category(ch) not in HIDDEN else "?" for ch in text)
     return text if len(text) <= limit else text[:limit - 3] + "..."
@@ -174,7 +183,7 @@ def read_input(path: str) -> tuple[list[dict], str]:
             continue
         if "id" not in story:
             problems.append(f"{where} has no id: every story needs its own id, given once and never reused")
-        extra = sorted(str(k) for k in story if k not in STORY_FIELDS)
+        extra = sorted((k for k in story if k not in STORY_FIELDS), key=str)
         missing = [k for k in STORY_FIELDS if k != "id" and k not in story]
         if extra:
             problems.append(f"{where} has unknown field(s): {', '.join(shown(k) for k in extra)}")
@@ -332,6 +341,21 @@ def cmd_run(input_path: str, name: str, stop_after: int | None) -> int:
                       f"last) and this input needs {new}\nTracker: {path}, file SHA-256 before {before_file}, after "
                       f"{after_cap}" + (" (unchanged: nothing was written)" if after_cap == before_file else " (CHANGED)"))
     created = updated = skipped = 0
+
+    def save_or_report(n: int, key: str) -> None:
+        """Save; if the save fails, report what earlier saves left in the tracker, then stop (exit 2)."""
+        try:
+            save_tracker(path, data)
+        except OSError:
+            saved = load_tracker(path)[0]
+            say("")
+            say(f"COULDN'T SAVE story {n} of {len(stories)} ({key}): a file or folder couldn't be written. Every "
+                "story before it is saved; run again with the same input to finish.")
+            say(f"Tracker result SHA-256 now (as saved): {result_sha(saved)}")
+            say(f"RESULT: save failed at {n} of {len(stories)}; saved before it: created {created}, "
+                f"updated {updated}, skipped {skipped}")
+            raise SaveFailed() from None
+
     for n, story in enumerate(stories, 1):
         key, new_sha = story["id"], content_sha(story)
         item = by_key.get(key)
@@ -344,7 +368,7 @@ def cmd_run(input_path: str, name: str, stop_after: int | None) -> int:
             data["items"].append(item)
             data["next"] += 1
             by_key[key] = item
-            save_tracker(path, data)
+            save_or_report(n, key)
             created += 1
             say(f"{n:>2}. CREATED {key} as {tid} (not in the tracker before)")
         elif item["content_sha256"] == new_sha:
@@ -358,7 +382,7 @@ def cmd_run(input_path: str, name: str, stop_after: int | None) -> int:
             item["content_sha256"] = new_sha
             item["version"] += 1
             item["updated_at"] = now_utc()
-            save_tracker(path, data)
+            save_or_report(n, key)
             updated += 1
             say(f"{n:>2}. UPDATED {key} ({item['tracker_id']}) in place: {', '.join(changed) or 'content'} changed; "
                 f"version {item['version'] - 1} -> {item['version']}")
@@ -446,6 +470,8 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     except CannotRun as error:
         say(f"COULDN'T RUN: {error}")
+        return 2
+    except SaveFailed:
         return 2
     except OSError:
         say("COULDN'T RUN: a file or folder couldn't be read or written")
