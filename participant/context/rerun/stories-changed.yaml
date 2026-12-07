@@ -1,0 +1,45 @@
+# The same ten stories with ONE story changed: ST-004's title and description (a pickup window was added).
+# Each story's key is its id: given once, when the story is first written here, and never reused or
+# changed, even if the title, the description, the labels, the order or this file's name change.
+# The rules: participant/context/rerun-key-rules.md
+stories:
+  - id: ST-001
+    title: Show today's specials at the top of the menu
+    description: Customers see the day's specials first, before the regular menu.
+    labels: [menu]
+  - id: ST-002
+    title: Allergen labels on the menu
+    description: Show allergen information next to each dish on the menu.
+    labels: [menu, allergens]
+  - id: ST-003
+    title: Filter the menu by dietary need
+    description: Customers can filter the menu to vegetarian, vegan or gluten-free dishes.
+    labels: [menu]
+  - id: ST-004
+    title: Order ahead and choose a pickup window
+    description: Customers place an order online and choose a 15-minute pickup window.
+    labels: [ordering]
+  - id: ST-005
+    title: Order status updates
+    description: Customers see when their order is received, being made and ready.
+    labels: [ordering]
+  - id: ST-006
+    title: Repeat a past order
+    description: Customers can place a previous order again with one tap.
+    labels: [ordering]
+  - id: ST-007
+    title: Loyalty stamps
+    description: Customers earn a stamp per visit and a free drink after ten.
+    labels: [loyalty]
+  - id: ST-008
+    title: Opening hours on the home page
+    description: The home page shows today's opening hours and holiday closures.
+    labels: [info]
+  - id: ST-009
+    title: Café location map
+    description: The contact page shows a map and directions to the café.
+    labels: [info]
+  - id: ST-010
+    title: Gift cards
+    description: Customers can buy a gift card online and send it by e-mail.
+    labels: [payments]
