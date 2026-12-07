@@ -35,7 +35,9 @@ create: refuses, with nothing sent, when the project or site is not on the allow
   field for field (participant/context/jira/new-story/linked.md). A create with no answer (a timeout) or
   a server error (5xx) is never retried: its outcome is unknown. A local note (new-story/create-pending.json),
   written just before the POST, keeps a second create from being sent until the next create finds the story
-  by its marker (Jira's search can lag behind a create) or a person checks Jira and removes the note.
+  by its marker (Jira's search can lag behind a create) or a person checks Jira and removes the note. The
+  note names its site fingerprint and project; a note for another site or project refuses the create.
+  The description is compared as a whole document (formatting and links too), not only its words.
 
 Exit codes: 0 done (previewed, created, or already created and matched); 1 refused, nothing sent;
 2 couldn't run or couldn't finish (the output says what was and wasn't done).
@@ -56,7 +58,7 @@ import urllib.request
 from pathlib import Path
 from urllib.parse import quote
 
-VERSION = "1.3.0"
+VERSION = "1.4.0"
 HERE = Path(__file__).resolve().parent
 
 
@@ -353,20 +355,47 @@ def adf_text(value) -> str | None:
     return text.get("text") if text.get("type") == "text" and isinstance(text.get("text"), str) else None
 
 
+def adf_canon(value):
+    """A description document as compared: the whole document (text, formatting, links, structure), with only the
+    node IDs Jira may add on its own (attrs.localId) left out. JSON key order doesn't matter (sort_keys)."""
+    def strip(v):
+        if isinstance(v, list):
+            return [strip(x) for x in v]
+        if not isinstance(v, dict):
+            return v
+        out = {}
+        for k, x in v.items():
+            if k == "attrs" and isinstance(x, dict):
+                x = {a: y for a, y in x.items() if a != "localId"}
+                if not x:
+                    continue
+            out[k] = strip(x)
+        return out
+    return json.dumps(strip(value), sort_keys=True, ensure_ascii=False)
+
+
 def compare(payload: dict, issue: dict, reporter_sent: bool) -> list[tuple[str, str, str, bool]]:
-    """(field, previewed, read back, same) for every field the payload sends."""
+    """(field, previewed, read back, same) for every field the payload sends. The description is the same only
+    if its whole document is (formatting and links included), not just its words."""
     want, got = payload["fields"], obj(issue.get("fields"))
+    want_text = adf_text(want["description"]) or ""
+    got_text = adf_text(got.get("description"))
+    same_doc = adf_canon(want["description"]) == adf_canon(got.get("description"))
+    if got_text is None:
+        got_text = "(not one plain paragraph)"
+    elif not same_doc and got_text == want_text:
+        got_text += " (same words, different formatting or structure)"
     rows = [("project", want["project"]["key"], str(obj(got.get("project")).get("key"))),
             ("issue type", f"ID {want['issuetype']['id']}", f"ID {obj(got.get('issuetype')).get('id')}"),
             ("summary", want["summary"], str(got.get("summary"))),
-            ("description", adf_text(want["description"]) or "", str(adf_text(got.get("description")))),
+            ("description", want_text, got_text),
             ("labels", ", ".join(sorted(want.get("labels", []))),
              ", ".join(sorted(l for l in got.get("labels") or [] if isinstance(l, str))))]
     if "parent" in want:
         rows.append(("parent", want["parent"]["key"], str(obj(got.get("parent")).get("key"))))
     if reporter_sent:
         rows.append(("reporter", want["reporter"]["id"], str(obj(got.get("reporter")).get("accountId"))))
-    return [(n, w, g, w == g) for n, w, g in rows]
+    return [(n, w, g, same_doc if n == "description" else w == g) for n, w, g in rows]
 
 
 def read_back(base: str, issue_id: str) -> dict:
@@ -411,7 +440,8 @@ def linked_text(record: dict, key: str, issue_id: str, rows, matched_by: str) ->
          "| Field | Previewed (sent) | Read back from Jira | Same |", "| --- | --- | --- | --- |"]
     for name, want, got, same in rows:
         L.append(f"| {name} | {cat.cell(want)} | {cat.cell(got)} | {'yes' if same else 'NO'} |")
-    L += ["", "Labels are compared as a set (Jira may list them in another order). Fields the payload doesn't "
+    L += ["", "Labels are compared as a set (Jira may list them in another order). The description is compared as a "
+          "whole document (formatting and links too), leaving out only the node IDs Jira may add. Fields the payload doesn't "
           "send (key, status, created time) are filled in by Jira and aren't part of the comparison.", ""]
     return "\n".join(L)
 
@@ -471,6 +501,18 @@ def marker_search(base: str, marker: str) -> list[tuple[str, str]]:
     return found
 
 
+def pending_note() -> dict | None:
+    """The note of a create whose outcome is unknown: None if there is none, {} if it can't be read as one."""
+    raw = read_file(PENDING)
+    if raw is None:
+        return None
+    try:
+        note = json.loads(raw)
+    except ValueError:
+        return {}
+    return note if isinstance(note, dict) else {}
+
+
 def clear_pending() -> None:
     try:
         ROOT.joinpath(*PENDING).unlink()
@@ -504,6 +546,12 @@ def cmd_create(draft: str) -> int:
         raise Refused(f"{rel(RESULT)} records {earlier['key']} on site {earlier['site'] or '(unreadable)'}, project "
                       f"{shown(earlier['project'])}, not this site ({site_fp}) and project ({record['project']}): look at it "
                       "before creating anything")
+    note = pending_note()
+    if note is not None and (note.get("site") != site_fp or note.get("project") != record["project"]):
+        raise Refused(f"{rel(PENDING)} is an earlier create whose outcome is unknown, sent to site "
+                      f"{shown(note.get('site') or '(not recorded)')}, project {shown(note.get('project') or '(not recorded)')}, "
+                      f"not this site ({site_fp}) and project ({record['project']}). Resolve it there first (run create "
+                      "on that site, or look for its marker label in Jira by hand); nothing was sent")
     base = q32.connect()
     show_site_on_screen()
     say(f"Jira site: <site>.atlassian.net (site fingerprint {site_fp}); project {record['project']}")
@@ -541,11 +589,8 @@ def cmd_create(draft: str) -> int:
         key, issue_id = found[0]
         say(f"Already in Jira as {key}: an earlier create landed but its key wasn't recorded. Reconciling, not creating.")
         same, created = link_and_compare(base, record, key, issue_id, f"found by its marker label {marker}")
-        try:
-            sent = json.loads(read_file(PENDING) or b"{}")
-        except ValueError:
-            sent = {}
-        confirmed = (sent.get("confirmed") if isinstance(sent, dict) and sent.get("marker") == marker
+        sent = note or {}   # checked above: the note, if any, is for this site and project
+        confirmed = (sent.get("confirmed") if sent.get("marker") == marker
                      and isinstance(sent.get("confirmed"), str) else None)
         write_checked(RESULT, result_text(key, issue_id, record, created, cat.cell(confirmed) if confirmed else
                                        "not recorded: the earlier run's confirmation wasn't saved; recovered from Jira by marker",
@@ -555,15 +600,9 @@ def cmd_create(draft: str) -> int:
         say(f"RESULT: no duplicate; {key} reconciled by marker; nothing sent")
         return 0 if same else 2
 
-    pending = read_file(PENDING)
-    if pending is not None:
-        try:
-            sent = json.loads(pending)
-        except ValueError:
-            sent = {}
-        if not isinstance(sent, dict):   # a note edited by hand into something else
-            sent = {}
-        old = sent.get("marker") if isinstance(sent, dict) and isinstance(sent.get("marker"), str) else ""
+    if note is not None:
+        sent = note
+        old = sent.get("marker") if isinstance(sent.get("marker"), str) else ""
         if old != marker:   # the earlier create was of another payload: look for that one, by its own marker
             there = marker_search(base, old) if MARKER.fullmatch(old) else []
             raise Refused(f"an earlier create of a different payload (marker {shown(old) or 'unknown'}) was sent at "
@@ -594,8 +633,9 @@ def cmd_create(draft: str) -> int:
     confirmed = f"{name} typed code {typed} {waited} s after the preview"
     say(f"Confirmed: {confirmed} (in this terminal, in the same run as the write).")
     token = write_token()
-    write_file(PENDING, json.dumps({"marker": marker, "payload_sha256": record["payload_sha256"], "confirmed": confirmed,
-                                    "sent_at": utc_now().isoformat().replace("+00:00", "Z")}) + "\n")
+    write_checked(PENDING, json.dumps({"site": site_fp, "project": record["project"], "marker": marker,
+                                       "payload_sha256": record["payload_sha256"], "confirmed": confirmed,
+                                       "sent_at": utc_now().isoformat().replace("+00:00", "Z")}) + "\n")
     status, raw = post(base, "/rest/api/3/issue", body, token)
     if status is None or status >= 500:
         what = "NO ANSWER from Jira (timeout or connection lost)" if status is None else f"Jira answered {status} (a server error)"
