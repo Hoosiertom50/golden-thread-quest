@@ -1,0 +1,43 @@
+{
+  "draft": "participant/context/jira/new-story/draft.md",
+  "fingerprint": "f809ad97d5c89ff431b5a294a9eb631f2cf931da0904cbbd45e973d85d04aca6",
+  "marker": "gtq-81fa121f",
+  "payload": {
+    "fields": {
+      "description": {
+        "content": [
+          {
+            "content": [
+              {
+                "text": "Show allergen information next to each dish on the menu.",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          }
+        ],
+        "type": "doc",
+        "version": 1
+      },
+      "issuetype": {
+        "id": "10009"
+      },
+      "labels": [
+        "menu",
+        "gtq-81fa121f"
+      ],
+      "project": {
+        "key": "KAN"
+      },
+      "reporter": {
+        "id": "712020:4bcf8541-fc41-414f-8af4-bed0352cd06e"
+      },
+      "summary": "Allergen labels on the menu"
+    }
+  },
+  "payload_sha256": "7cc1e347633fa7983c075a397cb65a8eef095a54945fa642900ad799448f4001",
+  "previewed_at": "2026-12-07T15:32:06Z",
+  "project": "KAN",
+  "site_fingerprint": "5b11b92558a8",
+  "tool": "create-jira-story.py 1.4.0"
+}

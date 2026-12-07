@@ -1,0 +1,136 @@
+jira-create-story: the approved workflow run a second time (no duplicate), recorded by participant/tools/create-story-record.sh
+Redaction: the site name, cloud ID, sign-in e-mail and tokens appear only as placeholders (<site>,
+<cloud id>); the site is identified by its fingerprint; people appear by their opaque account ID, except
+the confirmer, who is named (Git's user.name), as the quest's result record requires.
+
+== Preview again, then create again (no code is asked: the result record is read first)
+create-jira-story 1.4.0 preview, run 12-07-2026 10:32:03 AM (UTC-05:00)
+Sandbox allowlist: site 5b11b92558a8 with project KAN is on participant/context/jira/sandbox-allowlist.md (1 row(s)); checked before any request to Jira.
+Jira site: <site>.atlassian.net (site fingerprint 5b11b92558a8: the first 12 hex characters of the SHA-256 of the site name; the name itself is shown on the person's screen only)
+
+== Quest 36's preview (participant/tools/preview-jira-story.py, unchanged)
+Jira snapshot before the preview: 14 item(s) in KAN; newest key KAN-14; SHA-256 of every key and last update: a738feda7767968adff0f1c5401b832054964928a2673aaa8486a016b9cca172
+Draft: participant/context/jira/new-story/draft.md
+Field citations checked: 6. Each file citation states the same value it is cited for (labels: the same set), under that field's name (a summary may cite a proposal's 'title:'); the project, issue type and reporter are checked against Jira's answers below.
+Jira's create metadata for a Story in KAN: 20 field(s); required by Jira: issuetype, project, reporter, summary; required by our team rules too: summary, description (a story needs a title; a story without a description tells the team nothing).
+Allowed values: project KAN is in Jira's list; issue type Story (ID 10009) is in Jira's list.
+Required fields: all present (project: required by Jira; issue type: required by Jira; summary: required by Jira; description: required by our team rule; reporter: required by Jira).
+Duplicate search citation checked: participant/evidence/jira-duplicate-search/jira-attempt-006/logs/duplicate-run.txt:63 is quest 35's 'Likely duplicates: none.' result for the proposal titled "Allergen labels on the menu".
+Signed-in account (the reporter): 712020:4bcf8541-fc41-414f-8af4-bed0352cd06e
+
+Permission check (Jira's answer for the signed-in account in KAN): 'Create issues': yes; 'Modify reporter' (needed to send the reporter field): yes.
+This preview's token is used for GET requests only: it reads, and a later write (with a person's approval, in another quest) is what would send the payload.
+
+Duplicate search (quest 35's rules), before anything is created:
+Catalog searched: participant/context/jira/new-story/catalog-searched.md (built just now, and saved with the payload if the run ends with no change in Jira's search, from every record in participant/context/jira/stories/ with quest 35's own code), SHA-256 30db46f5a8c10dfb2b26256d25ab5a8cbd178975e6bab517e61706921bd26fdb: 14 stor(ies), 0 file(s) not included.
+Draft as searched: "Allergen labels on the menu"; labels menu; parent -; description key words: allergen dish information menu next show
+Likely duplicates: none. Recommendation: proceed (create the new item; a person decides).
+  looked at, not reported: KAN-7 "Café menu ✨ handle résumé uploads": 2 signal(s): description, open; title: title words shared: menu
+  looked at, not reported: KAN-8 "Catalog test: menu prices in euros": 2 signal(s): description, open; title: title words shared: menu
+Jira's KAN items not in the local records, so not searched: none.
+
+Payload built; SHA-256 of the exact JSON body: 81fa121fe2c5a14aa0999b4b28d5efff1f500fc716e66e3a67f81f963cd5d005
+POST https://api.atlassian.com/ex/jira/<cloud id>/rest/api/3/issue would send:
+  {
+    "fields": {
+      "description": {
+        "content": [
+          {
+            "content": [
+              {
+                "text": "Show allergen information next to each dish on the menu.",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          }
+        ],
+        "type": "doc",
+        "version": 1
+      },
+      "issuetype": {
+        "id": "10009"
+      },
+      "labels": [
+        "menu"
+      ],
+      "project": {
+        "key": "KAN"
+      },
+      "reporter": {
+        "id": "712020:4bcf8541-fc41-414f-8af4-bed0352cd06e"
+      },
+      "summary": "Allergen labels on the menu"
+    }
+  }
+
+Jira snapshot after the preview: 14 item(s) in KAN; newest key KAN-14; SHA-256 of every key and last update: a738feda7767968adff0f1c5401b832054964928a2673aaa8486a016b9cca172
+Jira unchanged in its search: yes (item count, newest key and every last update compared; Jira's search can lag a few seconds behind a change, so a change made by someone else in those seconds may not show).
+Requests made: GET https://<site>.atlassian.net/_edge/tenant_info (not signed in); GET https://api.atlassian.com/ex/jira/<cloud id>/rest/api/3/search/jql?jql=project%20%3D%20KAN%20ORDER%20BY%20key%20ASC&fields=updated,issuetype&maxResults=100; GET https://api.atlassian.com/ex/jira/<cloud id>/rest/api/3/issue/createmeta/KAN/issuetypes?maxResults=200&startAt=0; GET https://api.atlassian.com/ex/jira/<cloud id>/rest/api/3/issue/createmeta/KAN/issuetypes/10009?maxResults=200&startAt=0; GET https://api.atlassian.com/ex/jira/<cloud id>/rest/api/3/myself; GET https://api.atlassian.com/ex/jira/<cloud id>/rest/api/3/mypermissions?projectKey=KAN&permissions=CREATE_ISSUES,MODIFY_REPORTER; GET https://api.atlassian.com/ex/jira/<cloud id>/rest/api/3/search/jql?jql=project%20%3D%20KAN%20ORDER%20BY%20key%20ASC&fields=updated,issuetype&maxResults=100
+Only GET requests were made; this run created or changed nothing in Jira.
+Payload: participant/context/jira/new-story/payload-create.md written; SHA-256 of the exact JSON body: 81fa121fe2c5a14aa0999b4b28d5efff1f500fc716e66e3a67f81f963cd5d005
+Catalog: participant/context/jira/new-story/catalog-searched.md written.
+RESULT: previewed; duplicates none; create permission yes; reporter sent; Jira unchanged in its search: yes
+
+== Added by create-jira-story.py
+Marker label added so the story can be found again if its key is never recorded: gtq-81fa121f (gtq- and the first 8 hex characters of the SHA-256 of quest 36's payload above)
+Target: <site>.atlassian.net (site fingerprint 5b11b92558a8), project KAN, POST https://api.atlassian.com/ex/jira/<cloud id>/rest/api/3/issue
+The exact payload a confirmed create sends, byte for byte (quest 36's plus the marker label):
+  {
+    "fields": {
+      "description": {
+        "content": [
+          {
+            "content": [
+              {
+                "text": "Show allergen information next to each dish on the menu.",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          }
+        ],
+        "type": "doc",
+        "version": 1
+      },
+      "issuetype": {
+        "id": "10009"
+      },
+      "labels": [
+        "menu",
+        "gtq-81fa121f"
+      ],
+      "project": {
+        "key": "KAN"
+      },
+      "reporter": {
+        "id": "712020:4bcf8541-fc41-414f-8af4-bed0352cd06e"
+      },
+      "summary": "Allergen labels on the menu"
+    }
+  }
+SHA-256 of the exact payload: 7cc1e347633fa7983c075a397cb65a8eef095a54945fa642900ad799448f4001
+Previewed at 2026-12-07T15:32:06Z (UTC) = 12-07-2026 10:32:06 AM (UTC-05:00); expires 15 minutes later.
+Preview fingerprint (SHA-256 of the site fingerprint, project, payload SHA-256 and preview time): f809ad97d5c89ff431b5a294a9eb631f2cf931da0904cbbd45e973d85d04aca6
+CONFIRMATION CODE: f809ad97 (type it at the create step, in this terminal, within 15 minutes)
+Preview record: participant/context/jira/new-story/create-preview.json written (local only).
+Nothing was sent: every request in this run was a GET (listed above by quest 36's preview).
+RESULT: previewed; code f809ad97; nothing written to Jira
+create-jira-story 1.4.0 create, run 12-07-2026 10:32:06 AM (UTC-05:00)
+Sandbox allowlist: site 5b11b92558a8 with project KAN is on participant/context/jira/sandbox-allowlist.md (1 row(s)); checked before any request to Jira.
+Preview record: fingerprint f809ad97d5c89ff431b5a294a9eb631f2cf931da0904cbbd45e973d85d04aca6, previewed at 2026-12-07T15:32:06Z (UTC), 0 min 0 s ago (good for 15 minutes).
+Jira site: <site>.atlassian.net (site fingerprint 5b11b92558a8); project KAN
+Already created: participant/context/jira/results/create-story.md records KAN-15 (identifier 10056) for this exact payload. Nothing will be sent; matching it to Jira by identifier instead.
+Read back by identifier: GET /rest/api/3/issue/10056 returned KAN-15 (id 10056).
+Field-for-field comparison with the preview:
+  project: same (previewed 'KAN'; read back 'KAN')
+  issue type: same (previewed 'ID 10009'; read back 'ID 10009')
+  summary: same (previewed 'Allergen labels on the menu'; read back 'Allergen labels on the menu')
+  description: same (previewed 'Show allergen information next to each dish on the menu.'; read back 'Show allergen information next to each dish on the menu.')
+  labels: same (previewed 'gtq-81fa121f, menu'; read back 'gtq-81fa121f, menu')
+  reporter: same (previewed '712020:4bcf8541-fc41-414f-8af4-bed0352cd06e'; read back '712020:4bcf8541-fc41-414f-8af4-bed0352cd06e')
+Local files left as they were (participant/context/jira/results/create-story.md, participant/context/jira/new-story/linked.md): a rerun changes nothing.
+Requests made: GET https://<site>.atlassian.net/_edge/tenant_info (not signed in); GET https://api.atlassian.com/ex/jira/<cloud id>/rest/api/3/issue/10056?fields=project,issuetype,summary,description,labels,parent,reporter,created
+Only GET requests were made; nothing was created or changed.
+RESULT: no duplicate; KAN-15 already created and matches the preview; nothing sent
+RUN COMPLETE

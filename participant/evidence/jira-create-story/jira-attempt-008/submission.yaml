@@ -1,0 +1,15 @@
+schema_version: 1
+submission_id: submission-20261207153743-09efa5
+quest_id: jira-create-story
+quest_version: 1
+attempt_id: jira-attempt-008
+content_hash: sha256:3e67297d48a1c298a945bd97e574107597012309d16368a433a4606e95c15d9f
+evidence_hash: sha256:f19bdf0e06902b6c5eb4e323cca536d6052a43f525e43da9ac1388f6a87c0040
+submitted_at: '2026-12-07T15:37:43Z'
+submitted_by: thomascarter
+secret_scan_clean: true
+proof_files:
+- path: participant/context/jira/new-story/linked.md
+  digest: sha256:e4efe515d00ecef6277b048af30228f51d328d0c20c7ce7b8164d5fcde4620ee
+- path: participant/context/jira/results/create-story.md
+  digest: sha256:be2fbd713277eb714feb2240f6e5685bcdcf6bbc74f5f2f89a7caef21117934f
