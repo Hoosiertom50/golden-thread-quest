@@ -388,9 +388,10 @@ attempts:
   quest_id: jira-create-story
   quest_version: 1
   content_hash: sha256:3e67297d48a1c298a945bd97e574107597012309d16368a433a4606e95c15d9f
-  state: submitted
+  state: verified
   started_at: '2026-12-07T13:54:30Z'
-  updated_at: '2026-12-07T15:37:43Z'
+  updated_at: '2026-12-07T15:49:03Z'
   evidence_path: participant/evidence/jira-create-story/jira-attempt-008
   submission_id: submission-20261207153743-09efa5
-updated_at: '2026-12-07T15:37:43Z'
+  review_id: review-20261207154903-f2d858
+updated_at: '2026-12-07T15:49:03Z'

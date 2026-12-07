@@ -1,0 +1,32 @@
+schema_version: 1
+review_id: review-20261207154903-f2d858
+quest_id: jira-create-story
+quest_version: 1
+attempt_id: jira-attempt-008
+evidence_hash: sha256:f19bdf0e06902b6c5eb4e323cca536d6052a43f525e43da9ac1388f6a87c0040
+reviewer:
+  display_name: Claude (automated reviewer)
+reviewed_at: '2026-12-07T15:49:03Z'
+decision: approved
+findings: []
+proof_files:
+- path: participant/context/jira/new-story/linked.md
+  digest: sha256:e4efe515d00ecef6277b048af30228f51d328d0c20c7ce7b8164d5fcde4620ee
+- path: participant/context/jira/results/create-story.md
+  digest: sha256:be2fbd713277eb714feb2240f6e5685bcdcf6bbc74f5f2f89a7caef21117934f
+verification_statement: 'Automated review. I read all six evidence files and checked
+  that the times, hashes and request counts agree with each other. - The first preview
+  (10:15:03, code 85c31371) is the one used for refusals 1, 2 and 4. Refusal 4 at
+  10:30:34 comes just over 15 minutes after that preview. - The approved preview is
+  at 10:30:37 with code 342aa721. The confirmation was typed 85 s later, and Jira
+  records the story as created at 10:32:02.453-0500, which matches. The result was
+  recorded at 15:32:03Z. - The payload SHA-256 is 7cc1e347… in the preview, the rebuilt
+  payload, linked.md and the result record. The changed draft produced a different
+  hash, 87911f…, and was refused. - The refusal request counts match the step where
+  each run stopped: 8 GETs, 7 GETs, then none and none. - The rerun still shows 14
+  items in KAN with newest key KAN-14. PROOF.md explains this as Jira''s search lagging
+  behind the create. The rerun read the local result record first and sent nothing.
+  - The attempt-008 folder in place of the required attempt-001 is explained in PROOF.md,
+  and the pre-check found all required files. - The site name is redacted, and no
+  secrets appear. - No text in the evidence addresses the reviewer. Each of the 9
+  acceptance criteria was matched to text quoted word for word from the evidence.'
