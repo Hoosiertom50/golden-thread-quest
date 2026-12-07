@@ -1,0 +1,13 @@
+schema_version: 1
+submission_id: submission-20261207171418-4750fc
+quest_id: base-camp-safe-rerun
+quest_version: 1
+attempt_id: base-attempt-006
+content_hash: sha256:f3734c3c69b8ee79e4cea72824ec3c7982a788c35b35132885192e89de8956fa
+evidence_hash: sha256:c0e2d4f5aff222e58bb0fcc57900fb81e0f5baecbd445cce9fa830a68a3ae5b5
+submitted_at: '2026-12-07T17:14:18Z'
+submitted_by: thomascarter
+secret_scan_clean: true
+proof_files:
+- path: participant/context/rerun-key-rules.md
+  digest: sha256:9dfcc7c8d2d8ac2385c826d10a88da6cbf82c2d3f400b569ac625477fbe34a6c

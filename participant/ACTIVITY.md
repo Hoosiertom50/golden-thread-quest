@@ -258,3 +258,8 @@ Every change this application made to your files, newest last.
 - `2026-12-07T15:37:43Z` jira-create-story: locally_validated → submitted (Ask a reviewer to decide.)
 - `2026-12-07T15:37:43Z` Submitted jira-create-story for review as submission-20261207153743-09efa5.
 - `2026-12-07T15:49:03Z` Review of jira-create-story: approved by Claude (automated reviewer).
+- `2026-12-07T16:07:04Z` Started base-camp-safe-rerun as attempt base-attempt-006.
+- `2026-12-07T17:12:35Z` base-camp-safe-rerun: in_progress → evidence_ready (Assert that the required proof is assembled.)
+- `2026-12-07T17:13:54Z` base-camp-safe-rerun: evidence_ready → locally_validated (Record that every required validator returned a qualifying result.)
+- `2026-12-07T17:14:18Z` base-camp-safe-rerun: locally_validated → submitted (Ask a reviewer to decide.)
+- `2026-12-07T17:14:18Z` Submitted base-camp-safe-rerun for review as submission-20261207171418-4750fc.

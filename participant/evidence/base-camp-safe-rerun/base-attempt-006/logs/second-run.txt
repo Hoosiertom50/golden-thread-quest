@@ -1,0 +1,26 @@
+base-camp-safe-rerun: the second run on the same input (the tracker as the first run left it), recorded by participant/tools/rerun-record.sh
+
+$ .venv/bin/python participant/tools/rerun-sync.py run participant/context/rerun/stories.yaml
+rerun-sync 1.2.9 run, 12-07-2026 12:05:39 PM (UTC-05:00)
+Input: participant/context/rerun/stories.yaml (SHA-256 38e001270bafb38b693086f39c86f2e3b3fca3e63f065fd6ba6bb82cd1fb932f), 10 stories, keys ST-001 to ST-010
+Tracker: local-data/fake-rerun-tracker/main.json (10 item(s) before this run)
+Tracker file SHA-256 before: 9c415b2179df8d00829967ae646cac2b71b8cbeb8ffbbb7feba2b09f8ef89f0b
+Tracker result SHA-256 before: 440a6b31cae577a217e20448a5fac5a62abd1584f515f7356a9f6f0778e82eb7
+
+ 1. SKIPPED ST-001 (FT-1): already done, content unchanged; nothing written
+ 2. SKIPPED ST-002 (FT-2): already done, content unchanged; nothing written
+ 3. SKIPPED ST-003 (FT-3): already done, content unchanged; nothing written
+ 4. SKIPPED ST-004 (FT-4): already done, content unchanged; nothing written
+ 5. SKIPPED ST-005 (FT-5): already done, content unchanged; nothing written
+ 6. SKIPPED ST-006 (FT-6): already done, content unchanged; nothing written
+ 7. SKIPPED ST-007 (FT-7): already done, content unchanged; nothing written
+ 8. SKIPPED ST-008 (FT-8): already done, content unchanged; nothing written
+ 9. SKIPPED ST-009 (FT-9): already done, content unchanged; nothing written
+10. SKIPPED ST-010 (FT-10): already done, content unchanged; nothing written
+
+Tracker file SHA-256 after: 9c415b2179df8d00829967ae646cac2b71b8cbeb8ffbbb7feba2b09f8ef89f0b (the same as before: the file wasn't touched)
+Tracker result SHA-256 after: 440a6b31cae577a217e20448a5fac5a62abd1584f515f7356a9f6f0778e82eb7 (the same as before)
+RESULT: created 0, updated 0, skipped 10, of 10 stories; tracker result 440a6b31cae5
+
+Same result as the first run: tracker result 440a6b31cae5 both times.
+RUN COMPLETE

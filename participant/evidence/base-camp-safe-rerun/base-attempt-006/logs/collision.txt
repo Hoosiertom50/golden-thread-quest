@@ -1,0 +1,10 @@
+base-camp-safe-rerun: stretch goal: two stories share an id (story 9 was given ST-003), recorded by participant/tools/rerun-record.sh
+
+$ .venv/bin/python participant/tools/rerun-sync.py run participant/context/rerun/stories-collision.yaml
+rerun-sync 1.2.9 run, 12-07-2026 12:05:48 PM (UTC-05:00)
+REFUSED: participant/context/rerun/stories-collision.yaml can't be used, so nothing was written:
+  - the id ST-003 is used by 2 stories (story 3: 'Filter the menu by dietary need'; story 9: 'Café location map'). Two stories can't share a key: the later one would overwrite the earlier one in the tracker. Give one of them a new, unused id
+Tracker: local-data/fake-rerun-tracker/main.json, file SHA-256 before f8216ad77096e3fe2379e7450662274231156f27ebe44d2f5c700c1ae134add2, after f8216ad77096e3fe2379e7450662274231156f27ebe44d2f5c700c1ae134add2 (unchanged: nothing was written)
+RESULT: refused; nothing written (created 0, updated 0, skipped 0)
+
+RUN COMPLETE

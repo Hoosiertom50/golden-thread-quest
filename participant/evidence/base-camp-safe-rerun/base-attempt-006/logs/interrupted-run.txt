@@ -1,0 +1,49 @@
+base-camp-safe-rerun: stretch goal: a run stopped after story 7 of 10, then run again (second fake tracker, 'cut'), recorded by participant/tools/rerun-record.sh
+
+$ .venv/bin/python participant/tools/rerun-sync.py reset --tracker cut
+rerun-sync 1.2.9 reset, 12-07-2026 12:05:43 PM (UTC-05:00)
+Reset: local-data/fake-rerun-tracker/cut.json doesn't exist, nothing to remove; the fake tracker 'cut' is empty.
+
+$ .venv/bin/python participant/tools/rerun-sync.py run participant/context/rerun/stories.yaml --tracker cut --stop-after 7
+rerun-sync 1.2.9 run, 12-07-2026 12:05:43 PM (UTC-05:00)
+Input: participant/context/rerun/stories.yaml (SHA-256 38e001270bafb38b693086f39c86f2e3b3fca3e63f065fd6ba6bb82cd1fb932f), 10 stories, keys ST-001 to ST-010
+Tracker: local-data/fake-rerun-tracker/cut.json (0 item(s) before this run)
+Tracker file SHA-256 before: none (empty tracker)
+Tracker result SHA-256 before: b44e674cdc82d8eb47ef5c3a84e071972bf29fa58100aa217c4bcf4b66478362
+
+ 1. CREATED ST-001 as FT-1 (not in the tracker before)
+ 2. CREATED ST-002 as FT-2 (not in the tracker before)
+ 3. CREATED ST-003 as FT-3 (not in the tracker before)
+ 4. CREATED ST-004 as FT-4 (not in the tracker before)
+ 5. CREATED ST-005 as FT-5 (not in the tracker before)
+ 6. CREATED ST-006 as FT-6 (not in the tracker before)
+ 7. CREATED ST-007 as FT-7 (not in the tracker before)
+
+STOPPED: a simulated timeout after story 7 of 10 (ST-007). Every story up to here is saved in the tracker; nothing after it was looked at. Run again with the same input to finish.
+Tracker result SHA-256 now: 55244e05e94ea34dc75ce1392339ea4853cd519e7e586adbba13edc85b137eaf
+RESULT: stopped after 7 of 10; created 7, updated 0, skipped 0
+
+$ .venv/bin/python participant/tools/rerun-sync.py run participant/context/rerun/stories.yaml --tracker cut
+rerun-sync 1.2.9 run, 12-07-2026 12:05:45 PM (UTC-05:00)
+Input: participant/context/rerun/stories.yaml (SHA-256 38e001270bafb38b693086f39c86f2e3b3fca3e63f065fd6ba6bb82cd1fb932f), 10 stories, keys ST-001 to ST-010
+Tracker: local-data/fake-rerun-tracker/cut.json (7 item(s) before this run)
+Tracker file SHA-256 before: 7c937a5bf9725ebfe109affe7b2e0faa5e9e23fca342c4a3991200e9b07a131a
+Tracker result SHA-256 before: 55244e05e94ea34dc75ce1392339ea4853cd519e7e586adbba13edc85b137eaf
+
+ 1. SKIPPED ST-001 (FT-1): already done, content unchanged; nothing written
+ 2. SKIPPED ST-002 (FT-2): already done, content unchanged; nothing written
+ 3. SKIPPED ST-003 (FT-3): already done, content unchanged; nothing written
+ 4. SKIPPED ST-004 (FT-4): already done, content unchanged; nothing written
+ 5. SKIPPED ST-005 (FT-5): already done, content unchanged; nothing written
+ 6. SKIPPED ST-006 (FT-6): already done, content unchanged; nothing written
+ 7. SKIPPED ST-007 (FT-7): already done, content unchanged; nothing written
+ 8. CREATED ST-008 as FT-8 (not in the tracker before)
+ 9. CREATED ST-009 as FT-9 (not in the tracker before)
+10. CREATED ST-010 as FT-10 (not in the tracker before)
+
+Tracker file SHA-256 after: 52fd90c9b1df37d8b2c0a08510b0784292cffe9c3396f64e663ebce0353af6b7
+Tracker result SHA-256 after: 440a6b31cae577a217e20448a5fac5a62abd1584f515f7356a9f6f0778e82eb7 (changed by this run)
+RESULT: created 3, updated 0, skipped 7, of 10 stories; tracker result 440a6b31cae5
+
+Same result as the uninterrupted first run: tracker result 440a6b31cae5 (first-run.txt).
+RUN COMPLETE

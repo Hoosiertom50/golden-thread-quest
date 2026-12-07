@@ -1,0 +1,46 @@
+base-camp-safe-rerun: the first run, starting from an empty fake tracker, recorded by participant/tools/rerun-record.sh
+
+$ .venv/bin/python participant/tools/rerun-sync.py reset
+rerun-sync 1.2.9 reset, 12-07-2026 12:05:37 PM (UTC-05:00)
+Reset: local-data/fake-rerun-tracker/main.json doesn't exist, nothing to remove; the fake tracker 'main' is empty.
+
+The fake tracker is emptied here, once, before the first run only. second-run.txt and changed-input.txt
+have no reset: each starts from the tracker file the run before it left (compare the file SHA-256 lines).
+
+$ .venv/bin/python participant/tools/rerun-sync.py run participant/context/rerun/stories.yaml
+rerun-sync 1.2.9 run, 12-07-2026 12:05:37 PM (UTC-05:00)
+Input: participant/context/rerun/stories.yaml (SHA-256 38e001270bafb38b693086f39c86f2e3b3fca3e63f065fd6ba6bb82cd1fb932f), 10 stories, keys ST-001 to ST-010
+Tracker: local-data/fake-rerun-tracker/main.json (0 item(s) before this run)
+Tracker file SHA-256 before: none (empty tracker)
+Tracker result SHA-256 before: b44e674cdc82d8eb47ef5c3a84e071972bf29fa58100aa217c4bcf4b66478362
+
+ 1. CREATED ST-001 as FT-1 (not in the tracker before)
+ 2. CREATED ST-002 as FT-2 (not in the tracker before)
+ 3. CREATED ST-003 as FT-3 (not in the tracker before)
+ 4. CREATED ST-004 as FT-4 (not in the tracker before)
+ 5. CREATED ST-005 as FT-5 (not in the tracker before)
+ 6. CREATED ST-006 as FT-6 (not in the tracker before)
+ 7. CREATED ST-007 as FT-7 (not in the tracker before)
+ 8. CREATED ST-008 as FT-8 (not in the tracker before)
+ 9. CREATED ST-009 as FT-9 (not in the tracker before)
+10. CREATED ST-010 as FT-10 (not in the tracker before)
+
+Tracker file SHA-256 after: 9c415b2179df8d00829967ae646cac2b71b8cbeb8ffbbb7feba2b09f8ef89f0b
+Tracker result SHA-256 after: 440a6b31cae577a217e20448a5fac5a62abd1584f515f7356a9f6f0778e82eb7 (changed by this run)
+RESULT: created 10, updated 0, skipped 0, of 10 stories; tracker result 440a6b31cae5
+
+$ .venv/bin/python participant/tools/rerun-sync.py show
+rerun-sync 1.2.9 show, 12-07-2026 12:05:37 PM (UTC-05:00)
+Tracker: local-data/fake-rerun-tracker/main.json, 10 item(s); file SHA-256 9c415b2179df8d00829967ae646cac2b71b8cbeb8ffbbb7feba2b09f8ef89f0b; result SHA-256 440a6b31cae577a217e20448a5fac5a62abd1584f515f7356a9f6f0778e82eb7
+  FT-1  ST-001  version 1  content 1a42d11655c5  created 2026-12-07T17:05:37Z  updated 2026-12-07T17:05:37Z
+  FT-2  ST-002  version 1  content 0eec3fb54610  created 2026-12-07T17:05:37Z  updated 2026-12-07T17:05:37Z
+  FT-3  ST-003  version 1  content 3413dc1e803a  created 2026-12-07T17:05:37Z  updated 2026-12-07T17:05:37Z
+  FT-4  ST-004  version 1  content 06efb1f19d84  created 2026-12-07T17:05:37Z  updated 2026-12-07T17:05:37Z
+  FT-5  ST-005  version 1  content b508c3c1824a  created 2026-12-07T17:05:37Z  updated 2026-12-07T17:05:37Z
+  FT-6  ST-006  version 1  content b5ec6018c664  created 2026-12-07T17:05:37Z  updated 2026-12-07T17:05:37Z
+  FT-7  ST-007  version 1  content 689683c773a1  created 2026-12-07T17:05:37Z  updated 2026-12-07T17:05:37Z
+  FT-8  ST-008  version 1  content b11cf455214a  created 2026-12-07T17:05:37Z  updated 2026-12-07T17:05:37Z
+  FT-9  ST-009  version 1  content 42c24733c8ef  created 2026-12-07T17:05:37Z  updated 2026-12-07T17:05:37Z
+  FT-10  ST-010  version 1  content 6c99c6f422b5  created 2026-12-07T17:05:37Z  updated 2026-12-07T17:05:37Z
+
+RUN COMPLETE

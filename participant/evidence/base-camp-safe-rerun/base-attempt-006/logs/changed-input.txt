@@ -1,0 +1,45 @@
+base-camp-safe-rerun: one story changed (ST-004's title and description), in a file with another name, recorded by participant/tools/rerun-record.sh
+
+The title and description lines that differ from stories.yaml (< before, > now); only ST-004's changed:
+<     title: Order ahead for pickup
+<     description: Customers place an order online and choose a pickup time.
+>     title: Order ahead and choose a pickup window
+>     description: Customers place an order online and choose a 15-minute pickup window.
+
+$ .venv/bin/python participant/tools/rerun-sync.py run participant/context/rerun/stories-changed.yaml
+rerun-sync 1.2.9 run, 12-07-2026 12:05:41 PM (UTC-05:00)
+Input: participant/context/rerun/stories-changed.yaml (SHA-256 355ea7f0d70ee976d3965fdff68c790a2c9ad0745cc81ccef2d01ff02bc013a8), 10 stories, keys ST-001 to ST-010
+Tracker: local-data/fake-rerun-tracker/main.json (10 item(s) before this run)
+Tracker file SHA-256 before: 9c415b2179df8d00829967ae646cac2b71b8cbeb8ffbbb7feba2b09f8ef89f0b
+Tracker result SHA-256 before: 440a6b31cae577a217e20448a5fac5a62abd1584f515f7356a9f6f0778e82eb7
+
+ 1. SKIPPED ST-001 (FT-1): already done, content unchanged; nothing written
+ 2. SKIPPED ST-002 (FT-2): already done, content unchanged; nothing written
+ 3. SKIPPED ST-003 (FT-3): already done, content unchanged; nothing written
+ 4. UPDATED ST-004 (FT-4) in place: title, description changed; version 1 -> 2
+ 5. SKIPPED ST-005 (FT-5): already done, content unchanged; nothing written
+ 6. SKIPPED ST-006 (FT-6): already done, content unchanged; nothing written
+ 7. SKIPPED ST-007 (FT-7): already done, content unchanged; nothing written
+ 8. SKIPPED ST-008 (FT-8): already done, content unchanged; nothing written
+ 9. SKIPPED ST-009 (FT-9): already done, content unchanged; nothing written
+10. SKIPPED ST-010 (FT-10): already done, content unchanged; nothing written
+
+Tracker file SHA-256 after: f8216ad77096e3fe2379e7450662274231156f27ebe44d2f5c700c1ae134add2
+Tracker result SHA-256 after: 158f202be69a9ac8bcea3cd1f8685fce92f74974d2e1a33f44a47fd163bd83de (changed by this run)
+RESULT: created 0, updated 1, skipped 9, of 10 stories; tracker result 158f202be69a
+
+$ .venv/bin/python participant/tools/rerun-sync.py show
+rerun-sync 1.2.9 show, 12-07-2026 12:05:41 PM (UTC-05:00)
+Tracker: local-data/fake-rerun-tracker/main.json, 10 item(s); file SHA-256 f8216ad77096e3fe2379e7450662274231156f27ebe44d2f5c700c1ae134add2; result SHA-256 158f202be69a9ac8bcea3cd1f8685fce92f74974d2e1a33f44a47fd163bd83de
+  FT-1  ST-001  version 1  content 1a42d11655c5  created 2026-12-07T17:05:37Z  updated 2026-12-07T17:05:37Z
+  FT-2  ST-002  version 1  content 0eec3fb54610  created 2026-12-07T17:05:37Z  updated 2026-12-07T17:05:37Z
+  FT-3  ST-003  version 1  content 3413dc1e803a  created 2026-12-07T17:05:37Z  updated 2026-12-07T17:05:37Z
+  FT-4  ST-004  version 2  content 87f1366f4611  created 2026-12-07T17:05:37Z  updated 2026-12-07T17:05:41Z
+  FT-5  ST-005  version 1  content b508c3c1824a  created 2026-12-07T17:05:37Z  updated 2026-12-07T17:05:37Z
+  FT-6  ST-006  version 1  content b5ec6018c664  created 2026-12-07T17:05:37Z  updated 2026-12-07T17:05:37Z
+  FT-7  ST-007  version 1  content 689683c773a1  created 2026-12-07T17:05:37Z  updated 2026-12-07T17:05:37Z
+  FT-8  ST-008  version 1  content b11cf455214a  created 2026-12-07T17:05:37Z  updated 2026-12-07T17:05:37Z
+  FT-9  ST-009  version 1  content 42c24733c8ef  created 2026-12-07T17:05:37Z  updated 2026-12-07T17:05:37Z
+  FT-10  ST-010  version 1  content 6c99c6f422b5  created 2026-12-07T17:05:37Z  updated 2026-12-07T17:05:37Z
+
+RUN COMPLETE
