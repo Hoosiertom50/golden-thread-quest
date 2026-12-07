@@ -51,7 +51,7 @@ from pathlib import Path
 
 import yaml
 
-VERSION = "1.2.8"
+VERSION = "1.2.9"
 DATA_DIR = Path("local-data/fake-rerun-tracker")
 KEY = re.compile(r"^ST-[0-9]{3}$")
 LABEL = re.compile(r"^[a-z][a-z0-9-]{0,29}$")
@@ -194,7 +194,7 @@ def read_input(path: str) -> tuple[list[dict], str]:
         key = story.get("id")
         if "id" in story:
             if not isinstance(key, str) or not KEY.fullmatch(key):
-                problems.append(f"{where} has id {shown(key)!r}, not of the form ST-001")
+                problems.append(f"{where}'s id isn't of the form ST-001 (not shown: it could be pasted content)")
             else:
                 seen.setdefault(key, []).append(n)
                 where = f"story {n} ({key})"
