@@ -51,7 +51,7 @@ from pathlib import Path
 
 import yaml
 
-VERSION = "1.2.7"
+VERSION = "1.2.8"
 DATA_DIR = Path("local-data/fake-rerun-tracker")
 KEY = re.compile(r"^ST-[0-9]{3}$")
 LABEL = re.compile(r"^[a-z][a-z0-9-]{0,29}$")
@@ -166,7 +166,9 @@ def read_input(path: str) -> tuple[list[dict], str]:
         problem = (error.problem if str(error.problem).startswith(("the field ", "a field "))
                    else "YAML merge keys (<<) aren't allowed: write each story's fields out in full"
                    if "tag:yaml.org,2002:merge" in str(error.problem)
-                   else shown(error.problem, 160))
+                   else "a YAML tag (!...) isn't allowed: write plain values"
+                   if "constructor for the tag" in str(error.problem)
+                   else "a value isn't in a form this tool accepts")   # YAML's own text could quote the input
         raise Refused(f"{path} can't be used, so nothing was written: {problem}{line}") from None
     except (UnicodeDecodeError, yaml.YAMLError, ValueError, RecursionError, AttributeError, TypeError):
         raise Refused(f"{path} isn't readable YAML (UTF-8)") from None
