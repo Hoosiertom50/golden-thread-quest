@@ -1,0 +1,30 @@
+schema_version: 1
+review_id: review-20261207183356-09416d
+quest_id: base-camp-interruption-recovery
+quest_version: 1
+attempt_id: base-attempt-007
+evidence_hash: sha256:9a16b3fc6b77e99a1e5f2edbe8e8d857d44141d86e079be05affd7c9c0db4170
+reviewer:
+  display_name: Claude (automated reviewer)
+reviewed_at: '2026-12-07T18:33:56Z'
+decision: approved
+findings: []
+proof_files:
+- path: participant/context/recovery-notes.md
+  digest: sha256:231fa0fa70518269f3871e825ec4d5029ac7eb0d023b728d2e76d721ca3f6265
+verification_statement: 'Automated review. I checked all three required files and
+  the three extra logs against each other. The folder is `base-attempt-007`, not the
+  brief''s `attempt-001`; PROOF.md explains that the app named it. The logs agree
+  with each other throughout: - interrupted.txt shows a `kill -9` with exit status
+  137, a listing with only `.ST-005.md.tmp` beside ST-001.md to ST-004.md, and a progress.json
+  holding exactly 4 entries with state running. - resumed.txt shows INTERRUPTED, the
+  temporary file removed, 4 skipped and 6 written, and a checksum that matches the
+  uninterrupted run (470c9bb4…), plus a `diff -r` with no differences. - replaced.txt
+  shows the old ST-004 hash (a4e82a88…) surviving a kill before the rename, and the
+  resumed result matching a clean run of the changed input (7819fb44…). - three-points.txt
+  shows the RECORDED path, where a page was renamed into place but not yet recorded.
+  The SHA-256 values match across files, and the times and process numbers run in
+  order. Nothing in the evidence addresses the reviewer. The only gap, which PROOF.md
+  admits, is that no log shows a kill partway through writing a temporary file. The
+  logged kill points are enough for the criteria. Each of the 6 acceptance criteria
+  was matched to text quoted word for word from the evidence.'
