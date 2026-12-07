@@ -42,6 +42,7 @@ Exit codes: 0 done (previewed, created, or already created and matched); 1 refus
 """
 import base64
 import datetime as dt
+import fcntl
 import hashlib
 import importlib.util
 import json
@@ -55,7 +56,7 @@ import urllib.request
 from pathlib import Path
 from urllib.parse import quote
 
-VERSION = "1.2.0"
+VERSION = "1.3.0"
 HERE = Path(__file__).resolve().parent
 
 
@@ -140,6 +141,15 @@ def write_file(parts: tuple[str, ...], text: str) -> None:
         fh.flush()
         os.fsync(fh.fileno())
     os.replace(tmp, ROOT.joinpath(*parts))
+
+
+def write_checked(parts: tuple[str, ...], text: str) -> None:
+    """A file holding values read back from Jira: every private value (site, e-mail, tokens, cloud ID) is
+    replaced by its placeholder first; a file that would still hold one in another form isn't written."""
+    text = q32.hide(text)
+    if q32.leftovers(text):
+        raise CannotRun(f"{rel(parts)} would hold a private value in another form, so it wasn't written")
+    write_file(parts, text)
 
 
 # ---------------------------------------------------------------- the allowlist
@@ -268,14 +278,23 @@ def cmd_preview(draft: str) -> int:
 
 # ---------------------------------------------------------------- create
 
+def register_write_token() -> None:
+    """Registers the write token (if loaded) for hiding, before anything is printed or written, on every
+    command: a value Jira or a file echoes back is then hidden on read-only paths too."""
+    token = os.environ.get("GTQ_JIRA_WRITE_TOKEN", "").strip()
+    if not token:
+        return
+    q32.SECRETS[token] = "<write token>"
+    q32.TOKEN_PIECES.extend(token[i:i + 16] for i in range(0, len(token) - 15))
+    email = os.environ.get("GTQ_JIRA_EMAIL", "").strip()
+    if email:
+        q32.SECRETS[base64.b64encode(f"{email}:{token}".encode()).decode()] = "<encoded sign-in>"
+
+
 def write_token() -> str:
     token = os.environ.get("GTQ_JIRA_WRITE_TOKEN", "").strip()
     if len(token) < 32 or any(c.isspace() for c in token):
         raise CannotRun("load GTQ_JIRA_WRITE_TOKEN (read -rs GTQ_JIRA_WRITE_TOKEN && export GTQ_JIRA_WRITE_TOKEN)")
-    email = os.environ["GTQ_JIRA_EMAIL"]
-    q32.SECRETS[token] = "<write token>"
-    q32.TOKEN_PIECES.extend(token[i:i + 16] for i in range(0, len(token) - 15))
-    q32.SECRETS[base64.b64encode(f"{email}:{token}".encode()).decode()] = "<encoded sign-in>"
     return token
 
 
@@ -373,8 +392,9 @@ def recorded_result() -> dict | None:
     for line in data.decode("utf-8", "replace").split("\n"):
         cells = [c.strip() for c in line.strip().strip("|").split("|")]
         if len(cells) == 10 and q36.cat.KEY.fullmatch(cells[0]) and re.fullmatch(r"[1-9][0-9]{0,17}", cells[1]):
-            return {"key": cells[0], "id": cells[1], "project": cells[2], "payload_sha256": cells[7].strip("`"),
-                    "marker": cells[8]}
+            site = re.fullmatch(r"<site> \(([0-9a-f]{12})\)", cells[3])
+            return {"key": cells[0], "id": cells[1], "project": cells[2], "site": site.group(1) if site else "",
+                    "payload_sha256": cells[7].strip("`"), "marker": cells[8]}
     raise CannotRun(f"{rel(RESULT)} exists but holds no result row; look at it before creating anything")
 
 
@@ -410,7 +430,7 @@ def link_and_compare(base: str, record: dict, key: str, issue_id: str, how: str,
     if write:
         text = linked_text(record, key, issue_id, rows,
                            f"GET /rest/api/3/issue/{issue_id} returned key {key} and identifier {issue_id} ({how})")
-        write_file(LINKED, text)
+        write_checked(LINKED, text)
         say(f"Local story file: {rel(LINKED)} written (key {key}, identifier {issue_id}, comparison).")
     return all(same for *_, same in rows), shown(created)
 
@@ -458,13 +478,32 @@ def clear_pending() -> None:
         pass
 
 
+LOCK: list[int] = []   # held for the whole create run
+
+
+def one_create_at_a_time() -> None:
+    """Two creates at once could both pass the checks and both send; the second one is refused instead."""
+    fd = os.open(ROOT.joinpath(*NEW_STORY), os.O_RDONLY | os.O_DIRECTORY)   # the folder itself: no lock file left behind
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        os.close(fd)
+        raise Refused("another create is running in this repository; wait for it to finish (one create at a time)") from None
+    LOCK.append(fd)
+
+
 def cmd_create(draft: str) -> int:
+    one_create_at_a_time()
     site_fp = site_fingerprint()
     check_allowlist(site_fp, draft_project(draft))   # before connecting: a refused project costs no request
     record = load_preview_record(draft, site_fp)
     say(f"Preview record: fingerprint {record['fingerprint']}, previewed at {record['previewed_at']} (UTC), "
         f"{record['age'] // 60} min {record['age'] % 60} s ago (good for {EXPIRES_MINUTES} minutes).")
     earlier = recorded_result()
+    if earlier and (earlier["site"] != site_fp or earlier["project"] != record["project"]):
+        raise Refused(f"{rel(RESULT)} records {earlier['key']} on site {earlier['site'] or '(unreadable)'}, project "
+                      f"{shown(earlier['project'])}, not this site ({site_fp}) and project ({record['project']}): look at it "
+                      "before creating anything")
     base = q32.connect()
     show_site_on_screen()
     say(f"Jira site: <site>.atlassian.net (site fingerprint {site_fp}); project {record['project']}")
@@ -508,7 +547,7 @@ def cmd_create(draft: str) -> int:
             sent = {}
         confirmed = (sent.get("confirmed") if isinstance(sent, dict) and sent.get("marker") == marker
                      and isinstance(sent.get("confirmed"), str) else None)
-        write_file(RESULT, result_text(key, issue_id, record, created, cat.cell(confirmed) if confirmed else
+        write_checked(RESULT, result_text(key, issue_id, record, created, cat.cell(confirmed) if confirmed else
                                        "not recorded: the earlier run's confirmation wasn't saved; recovered from Jira by marker",
                                        "reconciled"))
         say(f"Result record: {rel(RESULT)} written ({key}, identifier {issue_id}).")
@@ -580,15 +619,15 @@ def cmd_create(draft: str) -> int:
         return 2
     say(f"CREATED: {key} (identifier {issue_id}).")
     try:
-        write_file(RESULT, result_text(key, issue_id, record, "not read back yet", confirmed, "created"))
-    except OSError:
+        write_checked(RESULT, result_text(key, issue_id, record, "not read back yet", confirmed, "created"))
+    except (OSError, CannotRun):
         say(f"COULDN'T WRITE {rel(RESULT)}: the story WAS created as {key} (identifier {issue_id}). Write it down. "
             f"Running create again finds it by its marker {marker} and records it; it never creates a second one.")
         return 2
     say(f"Result record: {rel(RESULT)} written ({key}, identifier {issue_id}, project {record['project']}, confirmer).")
     clear_pending()
     same, created = link_and_compare(base, record, key, issue_id, "the identifier Jira returned to the create")
-    write_file(RESULT, result_text(key, issue_id, record, created, confirmed, "created"))
+    write_checked(RESULT, result_text(key, issue_id, record, created, confirmed, "created"))
     say(f"Result record: {rel(RESULT)} updated with Jira's created time ({created}).")
     say("Requests made: " + "; ".join(q32.REQUESTS))
     posts = [r for r in q32.REQUESTS if not r.startswith("GET ")]
@@ -603,6 +642,7 @@ def main(argv: list[str] | None = None) -> int:
         print("usage: create-jira-story.py site-fingerprint | preview <draft.md> | create <draft.md>")
         return 2
     cat.EVIDENCE_PARTS = ("participant", "evidence", "jira-create-story")
+    register_write_token()
     now = dt.datetime.now().astimezone()
     try:
         if args[0] == "site-fingerprint":
