@@ -404,4 +404,13 @@ attempts:
   evidence_path: participant/evidence/base-camp-safe-rerun/base-attempt-006
   submission_id: submission-20261207171418-4750fc
   review_id: review-20261207172142-5808d9
-updated_at: '2026-12-07T17:21:42Z'
+- attempt_id: base-attempt-007
+  quest_id: base-camp-interruption-recovery
+  quest_version: 1
+  content_hash: sha256:8bd51ccd40c74b3330a467c231df998344ea5c18d8a50a5a236d2a28fef01805
+  state: submitted
+  started_at: '2026-12-07T17:26:57Z'
+  updated_at: '2026-12-07T18:26:14Z'
+  evidence_path: participant/evidence/base-camp-interruption-recovery/base-attempt-007
+  submission_id: submission-20261207182614-eced6a
+updated_at: '2026-12-07T18:26:14Z'

@@ -264,3 +264,8 @@ Every change this application made to your files, newest last.
 - `2026-12-07T17:14:18Z` base-camp-safe-rerun: locally_validated → submitted (Ask a reviewer to decide.)
 - `2026-12-07T17:14:18Z` Submitted base-camp-safe-rerun for review as submission-20261207171418-4750fc.
 - `2026-12-07T17:21:42Z` Review of base-camp-safe-rerun: approved by Claude (automated reviewer).
+- `2026-12-07T17:26:57Z` Started base-camp-interruption-recovery as attempt base-attempt-007.
+- `2026-12-07T18:24:59Z` base-camp-interruption-recovery: in_progress → evidence_ready (Assert that the required proof is assembled.)
+- `2026-12-07T18:25:23Z` base-camp-interruption-recovery: evidence_ready → locally_validated (Record that every required validator returned a qualifying result.)
+- `2026-12-07T18:26:14Z` base-camp-interruption-recovery: locally_validated → submitted (Ask a reviewer to decide.)
+- `2026-12-07T18:26:15Z` Submitted base-camp-interruption-recovery for review as submission-20261207182614-eced6a.

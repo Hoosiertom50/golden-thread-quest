@@ -1,0 +1,13 @@
+schema_version: 1
+submission_id: submission-20261207182614-eced6a
+quest_id: base-camp-interruption-recovery
+quest_version: 1
+attempt_id: base-attempt-007
+content_hash: sha256:8bd51ccd40c74b3330a467c231df998344ea5c18d8a50a5a236d2a28fef01805
+evidence_hash: sha256:9a16b3fc6b77e99a1e5f2edbe8e8d857d44141d86e079be05affd7c9c0db4170
+submitted_at: '2026-12-07T18:26:14Z'
+submitted_by: thomascarter
+secret_scan_clean: true
+proof_files:
+- path: participant/context/recovery-notes.md
+  digest: sha256:231fa0fa70518269f3871e825ec4d5029ac7eb0d023b728d2e76d721ca3f6265

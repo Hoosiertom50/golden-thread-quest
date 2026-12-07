@@ -1,0 +1,172 @@
+base-camp-interruption-recovery: stretch goal: killed at three different points, each resumed and compared with the uninterrupted run (470c9bb4682ca5899d9363c6e158175b1584c4c6eedd7b081e9da5509061849c), recorded by participant/tools/pages-record.sh
+Every output folder in these logs is new (the script checks before it starts): nothing is reset and no progress
+record is deleted. The only files removed are leftover temporary files, each named in the run's output.
+
+==== Stop point before-write:3 (output folder 'write')
+$ .venv/bin/python participant/tools/story-pages.py run participant/context/rerun/stories.yaml --out write --pause-at before-write:3
+story-pages 1.1.0 run, 12-07-2026 01:20:52 PM (UTC-05:00)
+Input: participant/context/rerun/stories.yaml (SHA-256 38e001270bafb38b693086f39c86f2e3b3fca3e63f065fd6ba6bb82cd1fb932f), 10 stories, keys ST-001 to ST-010
+Output: local-data/story-pages/write/pages/ (one page per story); progress record: local-data/story-pages/write/progress.json
+No progress record yet: this is the first run in this folder.
+
+ 1. WROTE ST-001 (no page under its final name yet): temporary file, then renamed into place; progress recorded
+ 2. WROTE ST-002 (no page under its final name yet): temporary file, then renamed into place; progress recorded
+PAUSED at before-write, story 3 (ST-003); process 34592 is waiting to be stopped.
+[killed: kill -9 34592, this run's own process, at before-write:3; exit status 137, so no clean-up ran]
+
+$ ls -la local-data/story-pages/write/pages   (shown: permissions, size in bytes, name; . and .. left out)
+  -rw-r--r-- 135 ST-001.md
+  -rw-r--r-- 121 ST-002.md
+
+$ .venv/bin/python participant/tools/story-pages.py status --out write
+story-pages 1.1.0 status, 12-07-2026 01:20:53 PM (UTC-05:00)
+Output: local-data/story-pages/write/pages/
+  ST-001.md         135 bytes  SHA-256 fd1575b7b65d  recorded done, matches
+  ST-002.md         121 bytes  SHA-256 3a2b793ed2bf  recorded done, matches
+Progress record: local-data/story-pages/write/progress.json: state running, 2 page(s) recorded done (the last run didn't finish)
+Result checksum now: f0eb21be84fd31ee73c707a85c203fdc85fb90eea6ebed53af9f5ee2688d2ab7 (2 page(s))
+
+$ .venv/bin/python participant/tools/story-pages.py run participant/context/rerun/stories.yaml --out write
+story-pages 1.1.0 run, 12-07-2026 01:20:55 PM (UTC-05:00)
+Input: participant/context/rerun/stories.yaml (SHA-256 38e001270bafb38b693086f39c86f2e3b3fca3e63f065fd6ba6bb82cd1fb932f), 10 stories, keys ST-001 to ST-010
+Output: local-data/story-pages/write/pages/ (one page per story); progress record: local-data/story-pages/write/progress.json
+INTERRUPTED: the last run didn't finish: its progress record says 2 page(s) done for this input and was never marked finished. Resuming from that record.
+
+ 1. SKIPPED ST-001: done in an earlier run (recorded, and the page on disk matches)
+ 2. SKIPPED ST-002: done in an earlier run (recorded, and the page on disk matches)
+ 3. WROTE ST-003 (no page under its final name yet): temporary file, then renamed into place; progress recorded
+ 4. WROTE ST-004 (no page under its final name yet): temporary file, then renamed into place; progress recorded
+ 5. WROTE ST-005 (no page under its final name yet): temporary file, then renamed into place; progress recorded
+ 6. WROTE ST-006 (no page under its final name yet): temporary file, then renamed into place; progress recorded
+ 7. WROTE ST-007 (no page under its final name yet): temporary file, then renamed into place; progress recorded
+ 8. WROTE ST-008 (no page under its final name yet): temporary file, then renamed into place; progress recorded
+ 9. WROTE ST-009 (no page under its final name yet): temporary file, then renamed into place; progress recorded
+10. WROTE ST-010 (no page under its final name yet): temporary file, then renamed into place; progress recorded
+
+Result checksum (SHA-256 of every page's name and content): 470c9bb4682ca5899d9363c6e158175b1584c4c6eedd7b081e9da5509061849c (10 page(s))
+RESULT: wrote 8, recorded 0, skipped 2, of 10 stories; run finished; result 470c9bb4682c
+
+Resumed after before-write:3: result 470c9bb4682ca5899d9363c6e158175b1584c4c6eedd7b081e9da5509061849c, the same as the uninterrupted run.
+
+==== Stop point before-rename:6 (output folder 'rename')
+$ .venv/bin/python participant/tools/story-pages.py run participant/context/rerun/stories.yaml --out rename --pause-at before-rename:6
+story-pages 1.1.0 run, 12-07-2026 01:20:55 PM (UTC-05:00)
+Input: participant/context/rerun/stories.yaml (SHA-256 38e001270bafb38b693086f39c86f2e3b3fca3e63f065fd6ba6bb82cd1fb932f), 10 stories, keys ST-001 to ST-010
+Output: local-data/story-pages/rename/pages/ (one page per story); progress record: local-data/story-pages/rename/progress.json
+No progress record yet: this is the first run in this folder.
+
+ 1. WROTE ST-001 (no page under its final name yet): temporary file, then renamed into place; progress recorded
+ 2. WROTE ST-002 (no page under its final name yet): temporary file, then renamed into place; progress recorded
+ 3. WROTE ST-003 (no page under its final name yet): temporary file, then renamed into place; progress recorded
+ 4. WROTE ST-004 (no page under its final name yet): temporary file, then renamed into place; progress recorded
+ 5. WROTE ST-005 (no page under its final name yet): temporary file, then renamed into place; progress recorded
+PAUSED at before-rename, story 6 (ST-006); process 34650 is waiting to be stopped.
+[killed: kill -9 34650, this run's own process, at before-rename:6; exit status 137, so no clean-up ran]
+
+$ ls -la local-data/story-pages/rename/pages   (shown: permissions, size in bytes, name; . and .. left out)
+  -rw-r--r-- 106 .ST-006.md.tmp
+  -rw-r--r-- 135 ST-001.md
+  -rw-r--r-- 121 ST-002.md
+  -rw-r--r-- 131 ST-003.md
+  -rw-r--r-- 110 ST-004.md
+  -rw-r--r-- 116 ST-005.md
+
+$ .venv/bin/python participant/tools/story-pages.py status --out rename
+story-pages 1.1.0 status, 12-07-2026 01:20:55 PM (UTC-05:00)
+Output: local-data/story-pages/rename/pages/
+  .ST-006.md.tmp    106 bytes  TEMPORARY: not under a final name, not part of the result
+  ST-001.md         135 bytes  SHA-256 fd1575b7b65d  recorded done, matches
+  ST-002.md         121 bytes  SHA-256 3a2b793ed2bf  recorded done, matches
+  ST-003.md         131 bytes  SHA-256 0d236b6cdf68  recorded done, matches
+  ST-004.md         110 bytes  SHA-256 a4e82a88a95f  recorded done, matches
+  ST-005.md         116 bytes  SHA-256 52935576846d  recorded done, matches
+Progress record: local-data/story-pages/rename/progress.json: state running, 5 page(s) recorded done (the last run didn't finish)
+Result checksum now: 823525f08ce9871e1fbc2e77df48861a0308c3fb62198210ab58a88d247937c9 (5 page(s))
+
+$ .venv/bin/python participant/tools/story-pages.py run participant/context/rerun/stories.yaml --out rename
+story-pages 1.1.0 run, 12-07-2026 01:20:57 PM (UTC-05:00)
+Input: participant/context/rerun/stories.yaml (SHA-256 38e001270bafb38b693086f39c86f2e3b3fca3e63f065fd6ba6bb82cd1fb932f), 10 stories, keys ST-001 to ST-010
+Output: local-data/story-pages/rename/pages/ (one page per story); progress record: local-data/story-pages/rename/progress.json
+INTERRUPTED: the last run didn't finish: its progress record says 5 page(s) done for this input and was never marked finished. Resuming from that record.
+Leftover temporary file local-data/story-pages/rename/pages/.ST-006.md.tmp: never under a final name, so it was never part of the result; removed.
+
+ 1. SKIPPED ST-001: done in an earlier run (recorded, and the page on disk matches)
+ 2. SKIPPED ST-002: done in an earlier run (recorded, and the page on disk matches)
+ 3. SKIPPED ST-003: done in an earlier run (recorded, and the page on disk matches)
+ 4. SKIPPED ST-004: done in an earlier run (recorded, and the page on disk matches)
+ 5. SKIPPED ST-005: done in an earlier run (recorded, and the page on disk matches)
+ 6. WROTE ST-006 (no page under its final name yet): temporary file, then renamed into place; progress recorded
+ 7. WROTE ST-007 (no page under its final name yet): temporary file, then renamed into place; progress recorded
+ 8. WROTE ST-008 (no page under its final name yet): temporary file, then renamed into place; progress recorded
+ 9. WROTE ST-009 (no page under its final name yet): temporary file, then renamed into place; progress recorded
+10. WROTE ST-010 (no page under its final name yet): temporary file, then renamed into place; progress recorded
+
+Result checksum (SHA-256 of every page's name and content): 470c9bb4682ca5899d9363c6e158175b1584c4c6eedd7b081e9da5509061849c (10 page(s))
+RESULT: wrote 5, recorded 0, skipped 5, of 10 stories; run finished; result 470c9bb4682c
+
+Resumed after before-rename:6: result 470c9bb4682ca5899d9363c6e158175b1584c4c6eedd7b081e9da5509061849c, the same as the uninterrupted run.
+
+==== Stop point before-record:8 (output folder 'record')
+$ .venv/bin/python participant/tools/story-pages.py run participant/context/rerun/stories.yaml --out record --pause-at before-record:8
+story-pages 1.1.0 run, 12-07-2026 01:20:58 PM (UTC-05:00)
+Input: participant/context/rerun/stories.yaml (SHA-256 38e001270bafb38b693086f39c86f2e3b3fca3e63f065fd6ba6bb82cd1fb932f), 10 stories, keys ST-001 to ST-010
+Output: local-data/story-pages/record/pages/ (one page per story); progress record: local-data/story-pages/record/progress.json
+No progress record yet: this is the first run in this folder.
+
+ 1. WROTE ST-001 (no page under its final name yet): temporary file, then renamed into place; progress recorded
+ 2. WROTE ST-002 (no page under its final name yet): temporary file, then renamed into place; progress recorded
+ 3. WROTE ST-003 (no page under its final name yet): temporary file, then renamed into place; progress recorded
+ 4. WROTE ST-004 (no page under its final name yet): temporary file, then renamed into place; progress recorded
+ 5. WROTE ST-005 (no page under its final name yet): temporary file, then renamed into place; progress recorded
+ 6. WROTE ST-006 (no page under its final name yet): temporary file, then renamed into place; progress recorded
+ 7. WROTE ST-007 (no page under its final name yet): temporary file, then renamed into place; progress recorded
+PAUSED at before-record, story 8 (ST-008); process 34708 is waiting to be stopped.
+[killed: kill -9 34708, this run's own process, at before-record:8; exit status 137, so no clean-up ran]
+
+$ ls -la local-data/story-pages/record/pages   (shown: permissions, size in bytes, name; . and .. left out)
+  -rw-r--r-- 135 ST-001.md
+  -rw-r--r-- 121 ST-002.md
+  -rw-r--r-- 131 ST-003.md
+  -rw-r--r-- 110 ST-004.md
+  -rw-r--r-- 116 ST-005.md
+  -rw-r--r-- 106 ST-006.md
+  -rw-r--r-- 104 ST-007.md
+  -rw-r--r-- 120 ST-008.md
+
+$ .venv/bin/python participant/tools/story-pages.py status --out record
+story-pages 1.1.0 status, 12-07-2026 01:20:58 PM (UTC-05:00)
+Output: local-data/story-pages/record/pages/
+  ST-001.md         135 bytes  SHA-256 fd1575b7b65d  recorded done, matches
+  ST-002.md         121 bytes  SHA-256 3a2b793ed2bf  recorded done, matches
+  ST-003.md         131 bytes  SHA-256 0d236b6cdf68  recorded done, matches
+  ST-004.md         110 bytes  SHA-256 a4e82a88a95f  recorded done, matches
+  ST-005.md         116 bytes  SHA-256 52935576846d  recorded done, matches
+  ST-006.md         106 bytes  SHA-256 45cb2812b7b8  recorded done, matches
+  ST-007.md         104 bytes  SHA-256 3694c0f575bd  recorded done, matches
+  ST-008.md         120 bytes  SHA-256 a26749865a26  whole page, not recorded yet
+Progress record: local-data/story-pages/record/progress.json: state running, 7 page(s) recorded done (the last run didn't finish)
+Result checksum now: e2949bcd4674158c3c5bd4c84ac5bda11e100f8b50c7a82e3786df53a937f035 (8 page(s))
+
+$ .venv/bin/python participant/tools/story-pages.py run participant/context/rerun/stories.yaml --out record
+story-pages 1.1.0 run, 12-07-2026 01:21:00 PM (UTC-05:00)
+Input: participant/context/rerun/stories.yaml (SHA-256 38e001270bafb38b693086f39c86f2e3b3fca3e63f065fd6ba6bb82cd1fb932f), 10 stories, keys ST-001 to ST-010
+Output: local-data/story-pages/record/pages/ (one page per story); progress record: local-data/story-pages/record/progress.json
+INTERRUPTED: the last run didn't finish: its progress record says 7 page(s) done for this input and was never marked finished. Resuming from that record.
+
+ 1. SKIPPED ST-001: done in an earlier run (recorded, and the page on disk matches)
+ 2. SKIPPED ST-002: done in an earlier run (recorded, and the page on disk matches)
+ 3. SKIPPED ST-003: done in an earlier run (recorded, and the page on disk matches)
+ 4. SKIPPED ST-004: done in an earlier run (recorded, and the page on disk matches)
+ 5. SKIPPED ST-005: done in an earlier run (recorded, and the page on disk matches)
+ 6. SKIPPED ST-006: done in an earlier run (recorded, and the page on disk matches)
+ 7. SKIPPED ST-007: done in an earlier run (recorded, and the page on disk matches)
+ 8. RECORDED ST-008: the page was already whole and matching (most likely an earlier run stopped after renaming it, before recording it); recorded as done, not written again
+ 9. WROTE ST-009 (no page under its final name yet): temporary file, then renamed into place; progress recorded
+10. WROTE ST-010 (no page under its final name yet): temporary file, then renamed into place; progress recorded
+
+Result checksum (SHA-256 of every page's name and content): 470c9bb4682ca5899d9363c6e158175b1584c4c6eedd7b081e9da5509061849c (10 page(s))
+RESULT: wrote 2, recorded 1, skipped 7, of 10 stories; run finished; result 470c9bb4682c
+
+Resumed after before-record:8: result 470c9bb4682ca5899d9363c6e158175b1584c4c6eedd7b081e9da5509061849c, the same as the uninterrupted run.
+
+RUN COMPLETE

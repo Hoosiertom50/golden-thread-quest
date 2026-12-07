@@ -1,0 +1,42 @@
+base-camp-interruption-recovery: stretch goal: a second run while one is going is refused, recorded by participant/tools/pages-record.sh
+Every output folder in these logs is new (the script checks before it starts): nothing is reset and no progress
+record is deleted. The only files removed are leftover temporary files, each named in the run's output.
+
+$ .venv/bin/python participant/tools/story-pages.py run participant/context/rerun/stories.yaml --out locked --pause-at before-write:2   (left running)
+story-pages 1.1.0 run, 12-07-2026 01:21:07 PM (UTC-05:00)
+Input: participant/context/rerun/stories.yaml (SHA-256 38e001270bafb38b693086f39c86f2e3b3fca3e63f065fd6ba6bb82cd1fb932f), 10 stories, keys ST-001 to ST-010
+Output: local-data/story-pages/locked/pages/ (one page per story); progress record: local-data/story-pages/locked/progress.json
+No progress record yet: this is the first run in this folder.
+
+ 1. WROTE ST-001 (no page under its final name yet): temporary file, then renamed into place; progress recorded
+PAUSED at before-write, story 2 (ST-002); process 34913 is waiting to be stopped.
+
+While that run is going, a second run on the same output:
+$ .venv/bin/python participant/tools/story-pages.py run participant/context/rerun/stories.yaml --out locked
+story-pages 1.1.0 run, 12-07-2026 01:21:07 PM (UTC-05:00)
+REFUSED: another run is writing to this output; wait for it to finish (one run at a time)
+RESULT: refused; nothing written (wrote 0, recorded 0, skipped 0)
+
+[the first run stopped: kill -9 34913, its own process; exit status 137]
+
+$ .venv/bin/python participant/tools/story-pages.py run participant/context/rerun/stories.yaml --out locked
+story-pages 1.1.0 run, 12-07-2026 01:21:08 PM (UTC-05:00)
+Input: participant/context/rerun/stories.yaml (SHA-256 38e001270bafb38b693086f39c86f2e3b3fca3e63f065fd6ba6bb82cd1fb932f), 10 stories, keys ST-001 to ST-010
+Output: local-data/story-pages/locked/pages/ (one page per story); progress record: local-data/story-pages/locked/progress.json
+INTERRUPTED: the last run didn't finish: its progress record says 1 page(s) done for this input and was never marked finished. Resuming from that record.
+
+ 1. SKIPPED ST-001: done in an earlier run (recorded, and the page on disk matches)
+ 2. WROTE ST-002 (no page under its final name yet): temporary file, then renamed into place; progress recorded
+ 3. WROTE ST-003 (no page under its final name yet): temporary file, then renamed into place; progress recorded
+ 4. WROTE ST-004 (no page under its final name yet): temporary file, then renamed into place; progress recorded
+ 5. WROTE ST-005 (no page under its final name yet): temporary file, then renamed into place; progress recorded
+ 6. WROTE ST-006 (no page under its final name yet): temporary file, then renamed into place; progress recorded
+ 7. WROTE ST-007 (no page under its final name yet): temporary file, then renamed into place; progress recorded
+ 8. WROTE ST-008 (no page under its final name yet): temporary file, then renamed into place; progress recorded
+ 9. WROTE ST-009 (no page under its final name yet): temporary file, then renamed into place; progress recorded
+10. WROTE ST-010 (no page under its final name yet): temporary file, then renamed into place; progress recorded
+
+Result checksum (SHA-256 of every page's name and content): 470c9bb4682ca5899d9363c6e158175b1584c4c6eedd7b081e9da5509061849c (10 page(s))
+RESULT: wrote 9, recorded 0, skipped 1, of 10 stories; run finished; result 470c9bb4682c
+
+RUN COMPLETE

@@ -1,0 +1,52 @@
+base-camp-interruption-recovery: a run stopped partway (killed after story 5's temporary file was written, before its rename), recorded by participant/tools/pages-record.sh
+Every output folder in these logs is new (the script checks before it starts): nothing is reset and no progress
+record is deleted. The only files removed are leftover temporary files, each named in the run's output.
+
+$ .venv/bin/python participant/tools/story-pages.py run participant/context/rerun/stories.yaml --out main --pause-at before-rename:5
+story-pages 1.1.0 run, 12-07-2026 01:20:45 PM (UTC-05:00)
+Input: participant/context/rerun/stories.yaml (SHA-256 38e001270bafb38b693086f39c86f2e3b3fca3e63f065fd6ba6bb82cd1fb932f), 10 stories, keys ST-001 to ST-010
+Output: local-data/story-pages/main/pages/ (one page per story); progress record: local-data/story-pages/main/progress.json
+No progress record yet: this is the first run in this folder.
+
+ 1. WROTE ST-001 (no page under its final name yet): temporary file, then renamed into place; progress recorded
+ 2. WROTE ST-002 (no page under its final name yet): temporary file, then renamed into place; progress recorded
+ 3. WROTE ST-003 (no page under its final name yet): temporary file, then renamed into place; progress recorded
+ 4. WROTE ST-004 (no page under its final name yet): temporary file, then renamed into place; progress recorded
+PAUSED at before-rename, story 5 (ST-005); process 34451 is waiting to be stopped.
+[killed: kill -9 34451, this run's own process, at before-rename:5; exit status 137, so no clean-up ran]
+
+What the killed run left behind:
+$ ls -la local-data/story-pages/main/pages   (shown: permissions, size in bytes, name; . and .. left out)
+  -rw-r--r-- 116 .ST-005.md.tmp
+  -rw-r--r-- 135 ST-001.md
+  -rw-r--r-- 121 ST-002.md
+  -rw-r--r-- 131 ST-003.md
+  -rw-r--r-- 110 ST-004.md
+
+$ .venv/bin/python participant/tools/story-pages.py status --out main
+story-pages 1.1.0 status, 12-07-2026 01:20:46 PM (UTC-05:00)
+Output: local-data/story-pages/main/pages/
+  .ST-005.md.tmp    116 bytes  TEMPORARY: not under a final name, not part of the result
+  ST-001.md         135 bytes  SHA-256 fd1575b7b65d  recorded done, matches
+  ST-002.md         121 bytes  SHA-256 3a2b793ed2bf  recorded done, matches
+  ST-003.md         131 bytes  SHA-256 0d236b6cdf68  recorded done, matches
+  ST-004.md         110 bytes  SHA-256 a4e82a88a95f  recorded done, matches
+Progress record: local-data/story-pages/main/progress.json: state running, 4 page(s) recorded done (the last run didn't finish)
+Result checksum now: 0c40b816b9fb6aa37dcd00a5f073de0c35325d0ca1c16cb01a3df51d99c72c25 (4 page(s))
+
+$ cat local-data/story-pages/main/progress.json   (keys, SHA-256s and times only)
+{
+  "done": {
+    "ST-001": "fd1575b7b65d51c6f6bbf33d3b6f59740d33d010da35dd500f8fdfbceab08c3d",
+    "ST-002": "3a2b793ed2bf05d86869e4cdfb3c783c93a3a445b3b19c18da9b8a92ed53833e",
+    "ST-003": "0d236b6cdf6865bfb2169377e389f19e1e41451ef79bd4884c0b051fe1321273",
+    "ST-004": "a4e82a88a95f7f1c36dce689fd1676c116a1b1a2d9904f1369022b8a0c9cfffa"
+  },
+  "input_sha256": "38e001270bafb38b693086f39c86f2e3b3fca3e63f065fd6ba6bb82cd1fb932f",
+  "started": "12-07-2026 01:20:45 PM (UTC-05:00)",
+  "state": "running"
+}
+
+Under final names: ST-001.md to ST-004.md, each whole and recorded. ST-005 exists only as its temporary file,
+which is never under a final name. The progress record still says the run is going (it never finished).
+RUN COMPLETE
