@@ -51,7 +51,7 @@ from pathlib import Path
 
 import yaml
 
-VERSION = "1.2.6"
+VERSION = "1.2.7"
 DATA_DIR = Path("local-data/fake-rerun-tracker")
 KEY = re.compile(r"^ST-[0-9]{3}$")
 LABEL = re.compile(r"^[a-z][a-z0-9-]{0,29}$")
@@ -139,9 +139,9 @@ def _no_repeats(loader, node, deep=False):
             seen.add(key)
         except TypeError:
             raise yaml.constructor.ConstructorError(None, None, "a field name isn't plain text", key_node.start_mark)
-        if repeated:
-            raise yaml.constructor.ConstructorError(None, None, f"the field {shown(key)!r} is written twice",
-                                                    key_node.start_mark)
+        if repeated:   # named only when it is one of this tool's own field names: other text could be content
+            named = f"the field {key!r}" if key in STORY_FIELDS or key == "stories" else "a field"
+            raise yaml.constructor.ConstructorError(None, None, f"{named} is written twice", key_node.start_mark)
     return yaml.SafeLoader.construct_mapping(loader, node, deep)
 
 
@@ -163,7 +163,7 @@ def read_input(path: str) -> tuple[list[dict], str]:
         data = yaml.load(raw.decode("utf-8"), Loader=StrictLoader)
     except yaml.constructor.ConstructorError as error:
         line = f" (line {error.problem_mark.line + 1})" if error.problem_mark else ""
-        problem = (error.problem if str(error.problem).startswith(("the field ", "a field name "))
+        problem = (error.problem if str(error.problem).startswith(("the field ", "a field "))
                    else "YAML merge keys (<<) aren't allowed: write each story's fields out in full"
                    if "tag:yaml.org,2002:merge" in str(error.problem)
                    else shown(error.problem, 160))
@@ -186,7 +186,7 @@ def read_input(path: str) -> tuple[list[dict], str]:
         extra = sorted((k for k in story if k not in STORY_FIELDS), key=str)
         missing = [k for k in STORY_FIELDS if k != "id" and k not in story]
         if extra:
-            problems.append(f"{where} has unknown field(s): {', '.join(shown(k) for k in extra)}")
+            problems.append(f"{where} has {len(extra)} unknown field(s); only {', '.join(STORY_FIELDS)} are allowed")
         if missing:
             problems.append(f"{where} is missing: {', '.join(missing)}")
         key = story.get("id")
