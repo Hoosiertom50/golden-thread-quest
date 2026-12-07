@@ -1,0 +1,27 @@
+schema_version: 1
+review_id: review-20261207172142-5808d9
+quest_id: base-camp-safe-rerun
+quest_version: 1
+attempt_id: base-attempt-006
+evidence_hash: sha256:c0e2d4f5aff222e58bb0fcc57900fb81e0f5baecbd445cce9fa830a68a3ae5b5
+reviewer:
+  display_name: Claude (automated reviewer)
+reviewed_at: '2026-12-07T17:21:42Z'
+decision: approved
+findings: []
+proof_files:
+- path: participant/context/rerun-key-rules.md
+  digest: sha256:9dfcc7c8d2d8ac2385c826d10a88da6cbf82c2d3f400b569ac625477fbe34a6c
+verification_statement: 'Automated review. I read all seven evidence files: PROOF.md,
+  the five logs and the key rules. The logs agree with each other. The tracker file
+  SHA-256 after the first run (9c415b21…) matches the value before the second run.
+  The second run''s "after" hash matches the "before" hash of the changed-input run.
+  The changed-input run''s "after" hash (f8216ad7…) matches the "before" hash in collision.txt.
+  So the tracker was not reset between runs. The result fingerprint 440a6b31cae5…
+  is the same after the first run, after the second run and after the interrupted
+  run was finished. Timestamps go up in order from 12:05:37 to 12:05:48. The attempt
+  folder is named base-attempt-006 instead of the brief''s attempt-001, and PROOF.md
+  explains why. The automatic pre-check also passed. The tracker is simulated, and
+  the logs contain only synthetic story text. Nothing in the evidence is addressed
+  to the reviewer, so I found no prompt injection. Each of the 6 acceptance criteria
+  was matched to text quoted word for word from the evidence.'
