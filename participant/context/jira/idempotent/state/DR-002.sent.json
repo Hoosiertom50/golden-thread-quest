@@ -1,0 +1,42 @@
+{
+  "confirmed": "Tom Carter typed code 3e6248f4 28 s after the preview",
+  "draft_id": "DR-002",
+  "id": "10058",
+  "key": "KAN-17",
+  "key_label": "gtq-key-DR-002",
+  "payload": {
+    "fields": {
+      "description": {
+        "content": [
+          {
+            "content": [
+              {
+                "text": "Add a heart button next to each dish so a signed-in customer can find it again quickly.",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          }
+        ],
+        "type": "doc",
+        "version": 1
+      },
+      "issuetype": {
+        "id": "10009"
+      },
+      "labels": [
+        "menu",
+        "favourites",
+        "gtq-key-DR-002"
+      ],
+      "project": {
+        "key": "KAN"
+      },
+      "summary": "Let customers save a favourite dish"
+    }
+  },
+  "payload_sha256": "349ad9db2c8f250c666af9c0f547f4ffd51beab1fc825e7416561e2bb76e7408",
+  "project": "KAN",
+  "sent_at": "2026-12-08T15:59:55Z",
+  "site": "5b11b92558a8"
+}

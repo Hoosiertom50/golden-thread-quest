@@ -414,4 +414,13 @@ attempts:
   evidence_path: participant/evidence/base-camp-interruption-recovery/base-attempt-007
   submission_id: submission-20261207182614-eced6a
   review_id: review-20261207183356-09416d
-updated_at: '2026-12-07T18:33:56Z'
+- attempt_id: jira-attempt-009
+  quest_id: jira-idempotent-create
+  quest_version: 1
+  content_hash: sha256:95fb57ed90a0010ff104ec64b6971e471f239011a7363c25ac8fb3559b67c89a
+  state: submitted
+  started_at: '2026-12-08T13:41:02Z'
+  updated_at: '2026-12-08T16:11:41Z'
+  evidence_path: participant/evidence/jira-idempotent-create/jira-attempt-009
+  submission_id: submission-20261208161141-689723
+updated_at: '2026-12-08T16:11:41Z'

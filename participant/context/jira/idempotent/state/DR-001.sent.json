@@ -1,0 +1,41 @@
+{
+  "confirmed": "Tom Carter typed code e4f155cb 26 s after the preview",
+  "draft_id": "DR-001",
+  "id": "10057",
+  "key": "KAN-16",
+  "key_label": "gtq-key-DR-001",
+  "payload": {
+    "fields": {
+      "description": {
+        "content": [
+          {
+            "content": [
+              {
+                "text": "Add today's opening hours at the top of the menu page, so customers know when they can order.",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          }
+        ],
+        "type": "doc",
+        "version": 1
+      },
+      "issuetype": {
+        "id": "10009"
+      },
+      "labels": [
+        "menu",
+        "gtq-key-DR-001"
+      ],
+      "project": {
+        "key": "KAN"
+      },
+      "summary": "Show the opening hours on the menu page"
+    }
+  },
+  "payload_sha256": "a751637d3abf595eac45f6d01b0395eaf3e14ad41430538b06367232e7a507f6",
+  "project": "KAN",
+  "sent_at": "2026-12-08T15:55:33Z",
+  "site": "5b11b92558a8"
+}

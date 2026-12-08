@@ -1,0 +1,42 @@
+{
+  "draft": "participant/context/jira/idempotent/drafts/DR-002.md",
+  "draft_id": "DR-002",
+  "fingerprint": "3e6248f4e36d82088fe1f8b578e01ceeeecf63b6c778d2c8fb73e44db9bbe227",
+  "key_label": "gtq-key-DR-002",
+  "payload": {
+    "fields": {
+      "description": {
+        "content": [
+          {
+            "content": [
+              {
+                "text": "Add a heart button next to each dish so a signed-in customer can find it again quickly.",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          }
+        ],
+        "type": "doc",
+        "version": 1
+      },
+      "issuetype": {
+        "id": "10009"
+      },
+      "labels": [
+        "menu",
+        "favourites",
+        "gtq-key-DR-002"
+      ],
+      "project": {
+        "key": "KAN"
+      },
+      "summary": "Let customers save a favourite dish"
+    }
+  },
+  "payload_sha256": "349ad9db2c8f250c666af9c0f547f4ffd51beab1fc825e7416561e2bb76e7408",
+  "previewed_at": "2026-12-08T15:59:27Z",
+  "project": "KAN",
+  "site_fingerprint": "5b11b92558a8",
+  "tool": "idempotent-create.py 1.0.0"
+}

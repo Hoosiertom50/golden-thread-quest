@@ -1,0 +1,60 @@
+Recorded by participant/tools/idempotent-record.sh in Tom Carter's terminal, 12-08-2026 10:54:08 AM (UTC-05:00).
+The preview of DR-002: stops at the preview, GET requests only, Jira unchanged.
+
+$ .venv/bin/python participant/tools/idempotent-create.py preview participant/context/jira/idempotent/drafts/DR-002.md
+idempotent-create 1.0.0 preview, run 12-08-2026 10:54:08 AM (UTC-05:00)
+Sandbox allowlist: site 5b11b92558a8 with project KAN is on participant/context/jira/sandbox-allowlist.md (1 row(s)); checked before any request to Jira.
+Draft: participant/context/jira/idempotent/drafts/DR-002.md, draft id DR-002; stable key = label gtq-key-DR-002 (on the story) + draft id DR-002 (in participant/context/jira/results/idempotent-create.md). The key comes from the draft id, never the title or content.
+Jira site: <site>.atlassian.net (site fingerprint 5b11b92558a8: the first 12 hex characters of the SHA-256 of the site name; the name itself is shown on the person's screen only); project KAN
+Jira snapshot before: 15 item(s) in KAN; newest key KAN-15; SHA-256 of every key and last update: 27f8c00a8659d492ee93eacf37d6270796b71be622dd37b26275aaf5554ef472
+Jira's required fields for a Story in KAN: issuetype, project, reporter, summary; every one is sent or has a default Jira fills in.
+Permission check (may this account create here?): 'Create issues' in KAN: yes (Jira's answer for the signed-in account).
+Duplicate check:
+  local result record (participant/context/jira/results/idempotent-create.md): no row for DR-002
+  search for the key label gtq-key-DR-002 in KAN: none
+  same title (case and spacing ignored) in KAN: none
+
+Target: <site>.atlassian.net (site fingerprint 5b11b92558a8), project KAN, POST https://api.atlassian.com/ex/jira/<cloud id>/rest/api/3/issue
+The exact payload a confirmed create sends, byte for byte (the draft's fields plus the key label):
+  {
+    "fields": {
+      "description": {
+        "content": [
+          {
+            "content": [
+              {
+                "text": "Add a heart button next to each dish so a signed-in customer can find it again quickly.",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          }
+        ],
+        "type": "doc",
+        "version": 1
+      },
+      "issuetype": {
+        "id": "10009"
+      },
+      "labels": [
+        "menu",
+        "favourites",
+        "gtq-key-DR-002"
+      ],
+      "project": {
+        "key": "KAN"
+      },
+      "summary": "Let customers save a favourite dish"
+    }
+  }
+SHA-256 of the exact payload: 349ad9db2c8f250c666af9c0f547f4ffd51beab1fc825e7416561e2bb76e7408
+Previewed at 12-08-2026 10:54:11 AM (UTC-05:00); expires 5 minutes later.
+Preview fingerprint (SHA-256 of site fingerprint, project, draft id, payload SHA-256, time): d42bb9fce3d70426175b0085a53d22142f9c0a872293c37ec8ebda9e5e9adaf2
+CONFIRMATION CODE: d42bb9fc (type it at the create step, in this terminal, within 5 minutes)
+Preview record: participant/context/jira/idempotent/state/DR-002.preview.json written (local only).
+Jira snapshot after: 15 item(s) in KAN; newest key KAN-15; SHA-256 of every key and last update: 27f8c00a8659d492ee93eacf37d6270796b71be622dd37b26275aaf5554ef472
+Jira unchanged: the snapshot after is the same as before.
+Requests made (8): GET https://<site>.atlassian.net/_edge/tenant_info (not signed in); GET https://api.atlassian.com/ex/jira/<cloud id>/rest/api/3/search/jql?jql=project%20%3D%20KAN%20ORDER%20BY%20key%20ASC&fields=updated,issuetype&maxResults=100; GET https://api.atlassian.com/ex/jira/<cloud id>/rest/api/3/issue/createmeta/KAN/issuetypes?maxResults=200&startAt=0; GET https://api.atlassian.com/ex/jira/<cloud id>/rest/api/3/issue/createmeta/KAN/issuetypes/10009?maxResults=200&startAt=0; GET https://api.atlassian.com/ex/jira/<cloud id>/rest/api/3/mypermissions?projectKey=KAN&permissions=CREATE_ISSUES; GET https://api.atlassian.com/ex/jira/<cloud id>/rest/api/3/search/jql?jql=project%20%3D%20KAN%20AND%20labels%20%3D%20%22gtq-key-DR-002%22&fields=summary&maxResults=10; GET https://api.atlassian.com/ex/jira/<cloud id>/rest/api/3/search/jql?jql=project%20%3D%20KAN%20ORDER%20BY%20key%20ASC&fields=summary&maxResults=100; GET https://api.atlassian.com/ex/jira/<cloud id>/rest/api/3/search/jql?jql=project%20%3D%20KAN%20ORDER%20BY%20key%20ASC&fields=updated,issuetype&maxResults=100
+Every request was a GET: nothing was written to Jira.
+RESULT: previewed DR-002; code d42bb9fc; nothing written to Jira
+(exit status 0)

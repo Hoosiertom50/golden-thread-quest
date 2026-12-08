@@ -1,0 +1,15 @@
+schema_version: 1
+submission_id: submission-20261208161141-689723
+quest_id: jira-idempotent-create
+quest_version: 1
+attempt_id: jira-attempt-009
+content_hash: sha256:95fb57ed90a0010ff104ec64b6971e471f239011a7363c25ac8fb3559b67c89a
+evidence_hash: sha256:b468a189d27d90a403c8b67694d443a8211929d9a9de2d8cf2e1697eb82c44f9
+submitted_at: '2026-12-08T16:11:41Z'
+submitted_by: thomascarter
+secret_scan_clean: true
+proof_files:
+- path: participant/context/jira/idempotent/design.md
+  digest: sha256:13c6619cb377cf6bc03f7ccec6fd3e1f02dad45fb822d96aee2b7b1b22bfb295
+- path: participant/context/jira/results/idempotent-create.md
+  digest: sha256:1a5b1d53ccb98131136463b539dd2a697b3df2379834b056675f524614cc84d5

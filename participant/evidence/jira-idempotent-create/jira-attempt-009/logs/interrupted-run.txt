@@ -1,0 +1,128 @@
+Recorded by participant/tools/idempotent-record.sh in Tom Carter's terminal, 12-08-2026 10:55:05 AM (UTC-05:00).
+DR-001: created, then killed with kill -9 right after Jira answered 'created' and before anything was
+recorded (the tool's --pause-at after-create). Then the reruns: they search for the key label first.
+
+$ .venv/bin/python participant/tools/idempotent-create.py preview participant/context/jira/idempotent/drafts/DR-001.md
+idempotent-create 1.0.0 preview, run 12-08-2026 10:55:05 AM (UTC-05:00)
+Sandbox allowlist: site 5b11b92558a8 with project KAN is on participant/context/jira/sandbox-allowlist.md (1 row(s)); checked before any request to Jira.
+Draft: participant/context/jira/idempotent/drafts/DR-001.md, draft id DR-001; stable key = label gtq-key-DR-001 (on the story) + draft id DR-001 (in participant/context/jira/results/idempotent-create.md). The key comes from the draft id, never the title or content.
+Jira site: <site>.atlassian.net (site fingerprint 5b11b92558a8: the first 12 hex characters of the SHA-256 of the site name; the name itself is shown on the person's screen only); project KAN
+Jira snapshot before: 15 item(s) in KAN; newest key KAN-15; SHA-256 of every key and last update: 27f8c00a8659d492ee93eacf37d6270796b71be622dd37b26275aaf5554ef472
+Jira's required fields for a Story in KAN: issuetype, project, reporter, summary; every one is sent or has a default Jira fills in.
+Permission check (may this account create here?): 'Create issues' in KAN: yes (Jira's answer for the signed-in account).
+Duplicate check:
+  local result record (participant/context/jira/results/idempotent-create.md): no row for DR-001
+  search for the key label gtq-key-DR-001 in KAN: none
+  same title (case and spacing ignored) in KAN: none
+
+Target: <site>.atlassian.net (site fingerprint 5b11b92558a8), project KAN, POST https://api.atlassian.com/ex/jira/<cloud id>/rest/api/3/issue
+The exact payload a confirmed create sends, byte for byte (the draft's fields plus the key label):
+  {
+    "fields": {
+      "description": {
+        "content": [
+          {
+            "content": [
+              {
+                "text": "Add today's opening hours at the top of the menu page, so customers know when they can order.",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          }
+        ],
+        "type": "doc",
+        "version": 1
+      },
+      "issuetype": {
+        "id": "10009"
+      },
+      "labels": [
+        "menu",
+        "gtq-key-DR-001"
+      ],
+      "project": {
+        "key": "KAN"
+      },
+      "summary": "Show the opening hours on the menu page"
+    }
+  }
+SHA-256 of the exact payload: a751637d3abf595eac45f6d01b0395eaf3e14ad41430538b06367232e7a507f6
+Previewed at 12-08-2026 10:55:07 AM (UTC-05:00); expires 5 minutes later.
+Preview fingerprint (SHA-256 of site fingerprint, project, draft id, payload SHA-256, time): e4f155cba67aeb5d698e6dcc4c08678d4f60faed2d0abc1f54629d5f3186d98b
+CONFIRMATION CODE: e4f155cb (type it at the create step, in this terminal, within 5 minutes)
+Preview record: participant/context/jira/idempotent/state/DR-001.preview.json written (local only).
+Jira snapshot after: 15 item(s) in KAN; newest key KAN-15; SHA-256 of every key and last update: 27f8c00a8659d492ee93eacf37d6270796b71be622dd37b26275aaf5554ef472
+Jira unchanged: the snapshot after is the same as before.
+Requests made (8): GET https://<site>.atlassian.net/_edge/tenant_info (not signed in); GET https://api.atlassian.com/ex/jira/<cloud id>/rest/api/3/search/jql?jql=project%20%3D%20KAN%20ORDER%20BY%20key%20ASC&fields=updated,issuetype&maxResults=100; GET https://api.atlassian.com/ex/jira/<cloud id>/rest/api/3/issue/createmeta/KAN/issuetypes?maxResults=200&startAt=0; GET https://api.atlassian.com/ex/jira/<cloud id>/rest/api/3/issue/createmeta/KAN/issuetypes/10009?maxResults=200&startAt=0; GET https://api.atlassian.com/ex/jira/<cloud id>/rest/api/3/mypermissions?projectKey=KAN&permissions=CREATE_ISSUES; GET https://api.atlassian.com/ex/jira/<cloud id>/rest/api/3/search/jql?jql=project%20%3D%20KAN%20AND%20labels%20%3D%20%22gtq-key-DR-001%22&fields=summary&maxResults=10; GET https://api.atlassian.com/ex/jira/<cloud id>/rest/api/3/search/jql?jql=project%20%3D%20KAN%20ORDER%20BY%20key%20ASC&fields=summary&maxResults=100; GET https://api.atlassian.com/ex/jira/<cloud id>/rest/api/3/search/jql?jql=project%20%3D%20KAN%20ORDER%20BY%20key%20ASC&fields=updated,issuetype&maxResults=100
+Every request was a GET: nothing was written to Jira.
+RESULT: previewed DR-001; code e4f155cb; nothing written to Jira
+(exit status 0)
+
+$ .venv/bin/python participant/tools/idempotent-create.py create participant/context/jira/idempotent/drafts/DR-001.md --pause-at after-create
+idempotent-create 1.0.0 create, run 12-08-2026 10:55:08 AM (UTC-05:00)
+Sandbox allowlist: site 5b11b92558a8 with project KAN is on participant/context/jira/sandbox-allowlist.md (1 row(s)); checked before any request to Jira.
+Draft: participant/context/jira/idempotent/drafts/DR-001.md, draft id DR-001; key label gtq-key-DR-001.
+Jira site: <site>.atlassian.net (site fingerprint 5b11b92558a8: the first 12 hex characters of the SHA-256 of the site name; the name itself is shown on the person's screen only); project KAN
+Preview record: fingerprint e4f155cba67aeb5d698e6dcc4c08678d4f60faed2d0abc1f54629d5f3186d98b, previewed at 12-08-2026 10:55:07 AM (UTC-05:00), 0 min 1 s ago (good for 5 minutes).
+Payload built from the draft now: SHA-256 a751637d3abf595eac45f6d01b0395eaf3e14ad41430538b06367232e7a507f6, the same as previewed.
+Search for the key label gtq-key-DR-001 before creating: none
+
+Ready to create DR-001 on <site>.atlassian.net (site fingerprint 5b11b92558a8), project KAN: the payload previewed 0 min 1 s ago (SHA-256 a751637d3abf595eac45f6d01b0395eaf3e14ad41430538b06367232e7a507f6).
+Confirmed: Tom Carter typed code e4f155cb 26 s after the preview (in this terminal, in the same run as the write).
+Pending note participant/context/jira/idempotent/state/DR-001.pending.json written: from here until the result is recorded, the outcome counts as unknown. The preview is used up (participant/context/jira/idempotent/state/DR-001.preview-used.json): its code can't be used again.
+PAUSED after-create (pid 20298): Jira answered 201 (created); nothing is recorded yet. Waiting up to 300 s.
+kill -9 20298 (the paused create, checked with ps to be idempotent-create.py) at 10:55:35 AM
+(exit status 137)
+
+Left behind by the kill (DR-001's local files):
+  DR-001.pending.json
+  DR-001.preview-used.json
+  participant/context/jira/results/idempotent-create.md does not exist: the key was never recorded
+
+== Rerun 1 after the interruption
+
+$ .venv/bin/python participant/tools/idempotent-create.py create participant/context/jira/idempotent/drafts/DR-001.md
+idempotent-create 1.0.0 create, run 12-08-2026 10:55:35 AM (UTC-05:00)
+Sandbox allowlist: site 5b11b92558a8 with project KAN is on participant/context/jira/sandbox-allowlist.md (1 row(s)); checked before any request to Jira.
+Draft: participant/context/jira/idempotent/drafts/DR-001.md, draft id DR-001; key label gtq-key-DR-001.
+Jira site: <site>.atlassian.net (site fingerprint 5b11b92558a8: the first 12 hex characters of the SHA-256 of the site name; the name itself is shown on the person's screen only); project KAN
+An earlier create of DR-001 was sent at 12-08-2026 10:55:33 AM (UTC-05:00) (participant/context/jira/idempotent/state/DR-001.pending.json) and its result was never recorded. Searching for the key label gtq-key-DR-001 before anything else (repeated up to 4 times, because Jira's search can lag behind a create). Nothing will be sent in this run.
+  search 1 of 4 for gtq-key-DR-001: none
+  (Jira's search can lag behind a create; waiting 10 s)
+  search 2 of 4 for gtq-key-DR-001: KAN-16
+Read back by identifier: GET /rest/api/3/issue/10057 returned KAN-16 (id 10057); key label gtq-key-DR-001 still on it.
+Found: the earlier create DID land, as KAN-16. Recording it, not creating it again.
+Compared with the payload that was sent, field for field:
+  project: same (sent 'KAN'; in Jira now 'KAN')
+  issue type: same (sent 'ID 10009'; in Jira now 'ID 10009')
+  summary: same (sent 'Show the opening hours on the menu page'; in Jira now 'Show the opening hours on the menu page')
+  description: same (sent "Add today's opening hours at the top of the menu page, so customers know when they can order."; in Jira now "Add today's opening hours at the top of the menu page, so customers know when they can order.")
+  labels: same (sent 'gtq-key-DR-001, menu'; in Jira now 'gtq-key-DR-001, menu')
+Result record: participant/context/jira/results/idempotent-create.md written (DR-001 = KAN-16, identifier 10057).
+Sent note participant/context/jira/idempotent/state/DR-001.sent.json kept: the outcome is known and recorded now.
+Requests made (4): GET https://<site>.atlassian.net/_edge/tenant_info (not signed in); GET https://api.atlassian.com/ex/jira/<cloud id>/rest/api/3/search/jql?jql=project%20%3D%20KAN%20AND%20labels%20%3D%20%22gtq-key-DR-001%22&fields=summary&maxResults=10; GET https://api.atlassian.com/ex/jira/<cloud id>/rest/api/3/search/jql?jql=project%20%3D%20KAN%20AND%20labels%20%3D%20%22gtq-key-DR-001%22&fields=summary&maxResults=10; GET https://api.atlassian.com/ex/jira/<cloud id>/rest/api/3/issue/10057?fields=project,issuetype,summary,description,labels,created
+Every request was a GET: nothing was written to Jira.
+RESULT: no duplicate; DR-001 found by its key as KAN-16 and recorded; nothing sent
+(exit status 0)
+
+== One more run: DR-001 is recorded now, so it is read back and its key checked; nothing is sent
+
+$ .venv/bin/python participant/tools/idempotent-create.py create participant/context/jira/idempotent/drafts/DR-001.md
+idempotent-create 1.0.0 create, run 12-08-2026 10:55:46 AM (UTC-05:00)
+Sandbox allowlist: site 5b11b92558a8 with project KAN is on participant/context/jira/sandbox-allowlist.md (1 row(s)); checked before any request to Jira.
+Draft: participant/context/jira/idempotent/drafts/DR-001.md, draft id DR-001; key label gtq-key-DR-001.
+Jira site: <site>.atlassian.net (site fingerprint 5b11b92558a8: the first 12 hex characters of the SHA-256 of the site name; the name itself is shown on the person's screen only); project KAN
+Already created: participant/context/jira/results/idempotent-create.md records DR-001 as KAN-16 (identifier 10057). Nothing will be sent; checking it in Jira instead.
+Read back by identifier: GET /rest/api/3/issue/10057 returned KAN-16 (id 10057); key label gtq-key-DR-001 still on it.
+Items carrying the key label gtq-key-DR-001 in KAN: KAN-16 (exactly one: no duplicate)
+Compared with the draft as it is now, field for field:
+  project: same (draft 'KAN'; in Jira now 'KAN')
+  issue type: same (draft 'ID 10009'; in Jira now 'ID 10009')
+  summary: same (draft 'Show the opening hours on the menu page'; in Jira now 'Show the opening hours on the menu page')
+  description: same (draft "Add today's opening hours at the top of the menu page, so customers know when they can order."; in Jira now "Add today's opening hours at the top of the menu page, so customers know when they can order.")
+  labels: same (draft 'gtq-key-DR-001, menu'; in Jira now 'gtq-key-DR-001, menu')
+Requests made (5): GET https://<site>.atlassian.net/_edge/tenant_info (not signed in); GET https://api.atlassian.com/ex/jira/<cloud id>/rest/api/3/issue/10057?fields=project,issuetype,summary,description,labels,created; GET https://api.atlassian.com/ex/jira/<cloud id>/rest/api/3/search/jql?jql=project%20%3D%20KAN%20AND%20labels%20%3D%20%22gtq-key-DR-001%22&fields=summary&maxResults=10; GET https://api.atlassian.com/ex/jira/<cloud id>/rest/api/3/issue/createmeta/KAN/issuetypes?maxResults=200&startAt=0; GET https://api.atlassian.com/ex/jira/<cloud id>/rest/api/3/issue/createmeta/KAN/issuetypes/10009?maxResults=200&startAt=0
+Every request was a GET: nothing was written to Jira.
+RESULT: no duplicate; DR-001 is KAN-16; matches the draft; nothing sent
+(exit status 0)
