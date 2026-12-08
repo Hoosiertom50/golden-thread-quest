@@ -240,6 +240,18 @@ def write_json(parts: tuple[str, ...], value: dict) -> None:
     if q32.leftovers(text) or q32.hide(text) != text:
         raise CannotRun(f"{rel(parts)} would hold a private value, so it wasn't written")
     q37.write_file(parts, text)
+    sync_folders(parts)
+
+
+def sync_folders(parts: tuple[str, ...]) -> None:
+    """Flushes the file's folder and the folder above it to disk, so a rename into place (and a newly made
+    state folder) survives a power cut, not only a killed process. Done before the create is sent."""
+    for folder in (ROOT.joinpath(*parts[:-1]), ROOT.joinpath(*parts[:-2])):
+        fd = os.open(folder, os.O_RDONLY)
+        try:
+            os.fsync(fd)
+        finally:
+            os.close(fd)
 
 
 def settle(did: str, key: str, issue_id: str) -> None:
@@ -730,6 +742,7 @@ def cmd_create(path: str, pause_at: str | None) -> int:
                                             "payload_sha256": record["payload_sha256"], "payload": payload,
                                             "confirmed": confirmed, "sent_at": stamp()})
     os.replace(ROOT.joinpath(*state_file(did, "preview")), ROOT.joinpath(*state_file(did, "preview-used")))
+    sync_folders(state_file(did, "preview-used"))
     say(f"Pending note {rel(state_file(did, 'pending'))} written: from here until the result is recorded, the outcome "
         f"counts as unknown. The preview is used up ({rel(state_file(did, 'preview-used'))}): its code can't be used again.")
     status, raw = q37.post(base, "/rest/api/3/issue", body, token)

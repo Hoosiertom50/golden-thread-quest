@@ -119,7 +119,8 @@ again; find out first.** A duplicate is harder to undo than a short wait.
   rerun with a local record still finds the story by its identifier. It then stops and asks a person
   instead of guessing. Without a local record, a removed label means the story can't be found by
   search, so the pending or sent note is what prevents a second create: the run stops rather than
-  sending (a sent note also names the story by its identifier). If every local file were lost as well, a second create would be possible; that is the limit.
+  sending (a sent note also names the story by its identifier). If the local record and notes were lost as well, a second create would be possible; that is the limit. The same holds when a run found the story by its key before creating: nothing was sent, so no note was
+  written, and the result record is then the only local trace (a new preview's same-title check is the last guard).
 - **The search lag is handled by waiting, not by certainty.** If Jira's search lagged longer than the
   retries, the run stops instead of creating. It is safe, but a person has to look.
 - **The key is unique only within this project and these drafts.** Another tool using the same label
