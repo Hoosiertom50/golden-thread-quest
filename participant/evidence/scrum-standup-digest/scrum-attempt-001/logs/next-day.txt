@@ -1,0 +1,14 @@
+Recorded by participant/tools/standup-record.sh in Tom Carter's terminal, 12-08-2026 12:59:28 PM (UTC-05:00).
+The same local model, with no new synchronization, judged as if the digest were 25 hours later (2026-12-09T13:59:28-05:00).
+Written to participant/evidence/scrum-standup-digest/scrum-attempt-001/logs/next-day/ so the committed digest is untouched. Every item should be stale and none asserted.
+
+$ .venv/bin/python participant/tools/standup-digest.py --as-of 2026-12-09T13:59:28-05:00 --out participant/evidence/scrum-standup-digest/scrum-attempt-001/logs/next-day --sync participant/context/scrum/sync
+wrote participant/evidence/scrum-standup-digest/scrum-attempt-001/logs/next-day/standup-gaps.md  sha256 ac9c9c8cb1a1071e95378dd329a011f2eb7abe0d9c18d9d17539047993ee648a
+wrote participant/evidence/scrum-standup-digest/scrum-attempt-001/logs/next-day/standup-digest.md  sha256 c9c3345ad76aeb605a4a5071e3b6f94da31aa9b8ba60d6a7ec17a751eebf9efb
+wrote participant/evidence/scrum-standup-digest/scrum-attempt-001/logs/next-day/standup-digest.html  sha256 783dae4e8de249f89a84563ecbeb1e4602c51a4f28bba5222320c7aba19e8b2e
+wrote participant/evidence/scrum-standup-digest/scrum-attempt-001/logs/next-day/history/digest-20261209T185928Z.json  sha256 38225f8d07be2901e3a4ba88e2eb15420f8939cb536e1fa9ef7463de4758635e
+RESULT: digest for 12-09-2026 1:59 PM EST written from the local model only
+(exit status 0)
+
+Checked: item IDs anywhere in the next-day digest: 0 (expected 0: every item stale, so none is named
+in any section; the stale items are listed in the next-day standup-gaps.md).

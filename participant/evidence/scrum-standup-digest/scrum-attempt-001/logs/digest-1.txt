@@ -1,0 +1,12 @@
+Recorded by participant/tools/standup-record.sh in Tom Carter's terminal, 12-08-2026 12:56:46 PM (UTC-05:00).
+Digest 1 from the local model only. The digest time is an input: 2026-12-08T12:56:46-05:00 (this terminal's clock, read once).
+
+$ .venv/bin/python participant/tools/standup-digest.py --as-of 2026-12-08T12:56:46-05:00
+wrote participant/context/scrum/standup-gaps.md  sha256 77be5daa2c4c412e5f88d1c321d62d742b27d10a94d85ba0a4ae3c43033bbd40
+wrote participant/context/scrum/standup-digest.md  sha256 17de7957c5d2729e99471dae424fae42ba1b571b84409938ae35a7b5acf9e556
+wrote participant/context/scrum/standup-digest.html  sha256 e8403c591093b17c41f789c6a9ed1afaeed4e7cf668d1f180a8829595267f184
+wrote participant/context/scrum/history/digest-20261208T175646Z.json  sha256 9ab632c64501967c006c203eb38f4674c7e2d6880091d0d44364a5df3c7580a6
+RESULT: digest for 12-08-2026 12:56 PM EST written from the local model only
+(exit status 0)
+
+Kept as participant/evidence/scrum-standup-digest/scrum-attempt-001/logs/digest-1.md, digest-1.html and gaps-1.md (the second part overwrites the files in participant/context/scrum).

@@ -1,0 +1,138 @@
+{
+  "as_of": "2026-12-08T17:59:28+00:00",
+  "items": {
+    "github:I_kwDOV40wwM8AAAABiMSvpw": {
+      "asserted": true,
+      "not_refreshed": false,
+      "status": "done",
+      "title": "Print view for recipes and shopping lists (renamed for the identity check)",
+      "title_sha256": "03648b5fb9867b72a2ffc082e8122b3ec5000478fd558a80e4b51069c096d2c1"
+    },
+    "github:I_kwDOV40wwM8AAAABme-U9g": {
+      "asserted": true,
+      "not_refreshed": false,
+      "status": "todo",
+      "title": "Show allergen icons on the menu",
+      "title_sha256": "08846493951220c68525492600d5e4cf602b5fbd9e342df7cfbe98d90f008686"
+    },
+    "jira:KAN-1": {
+      "asserted": true,
+      "not_refreshed": false,
+      "status": "todo",
+      "title": "Create your first tasks",
+      "title_sha256": "1e4dfb5b03c961ed0d011674cfefcd5b18928d2ef0619a89a32110fd9be062dd"
+    },
+    "jira:KAN-10": {
+      "asserted": true,
+      "not_refreshed": false,
+      "status": "todo",
+      "title": "Catalog test: table booking reminder",
+      "title_sha256": "b4c0700a553e478815a376134371a4d83fdc17ee0f97d8ea98819895f7f09a3d"
+    },
+    "jira:KAN-11": {
+      "asserted": true,
+      "not_refreshed": false,
+      "status": "todo",
+      "title": "Online ordering",
+      "title_sha256": "00a338840a433bafdc148e79a7664b92f05fda8a1e7edc1bd3d643089678f132"
+    },
+    "jira:KAN-12": {
+      "asserted": true,
+      "not_refreshed": false,
+      "status": "todo",
+      "title": "Save a favourite order",
+      "title_sha256": "b715415fd0ed2abc94f9feffabd02be74f9db72313ccee3cf29de1c16ec42286"
+    },
+    "jira:KAN-13": {
+      "asserted": true,
+      "not_refreshed": false,
+      "status": "done",
+      "title": "Reorder my last order",
+      "title_sha256": "754307ebb96f4a19ae2c5774b19117f495b0c67f4bd08b33ed3fa54c0838a2ea"
+    },
+    "jira:KAN-14": {
+      "asserted": true,
+      "not_refreshed": false,
+      "status": "todo",
+      "title": "Favourites list",
+      "title_sha256": "23fabfbeb1b7774e25fe2571101e4496c5698b495798647cf7c48a8d0c693600"
+    },
+    "jira:KAN-15": {
+      "asserted": true,
+      "not_refreshed": false,
+      "status": "todo",
+      "title": "Allergen labels on the menu",
+      "title_sha256": "f939f7c27026f0e810cce2ab097936474fbb7349fb42ccad55d37df339b76e6a"
+    },
+    "jira:KAN-16": {
+      "asserted": true,
+      "not_refreshed": false,
+      "status": "todo",
+      "title": "Show the opening hours on the menu page",
+      "title_sha256": "e0b29789cf4336e317748a6d6a44ec5a36fa24a2b3a27dd665621261ece9059c"
+    },
+    "jira:KAN-17": {
+      "asserted": true,
+      "not_refreshed": false,
+      "status": "todo",
+      "title": "Let customers save a favourite dish (edited)",
+      "title_sha256": "0ed8991a347e25e471aab48587f5c05d88548bdc68786edd3ca46e66d9fdc350"
+    },
+    "jira:KAN-2": {
+      "asserted": true,
+      "not_refreshed": false,
+      "status": "todo",
+      "title": "Connect your coding tools",
+      "title_sha256": "afa1824033a5e26aa041cf1deb5cb125ea2196419f7a512cfc7ae9442156bb9a"
+    },
+    "jira:KAN-3": {
+      "asserted": true,
+      "not_refreshed": false,
+      "status": "todo",
+      "title": "Get ready for your team",
+      "title_sha256": "4f199d22f0e26534354652ec98498fe1003268b0e654759486e444d4526ced55"
+    },
+    "jira:KAN-4": {
+      "asserted": true,
+      "not_refreshed": false,
+      "status": "todo",
+      "title": "Add a print view for recipes",
+      "title_sha256": "6e8d7cf9834d0bde53bf7ecb33217605dc6108c28c0f9cf3c191cb32c094db61"
+    },
+    "jira:KAN-5": {
+      "asserted": true,
+      "not_refreshed": false,
+      "status": "todo",
+      "title": "Recipe search ignores accents",
+      "title_sha256": "f010f11254280a0a65da4074308a64dbcc039eed1f42553cedabab12c115e715"
+    },
+    "jira:KAN-6": {
+      "asserted": true,
+      "not_refreshed": false,
+      "status": "todo",
+      "title": "Show cooking time on the recipe card",
+      "title_sha256": "61fdf5fbe4f20084c3a0605585196516d9e78f267d4365fb2861f82aace3fb31"
+    },
+    "jira:KAN-7": {
+      "asserted": true,
+      "not_refreshed": false,
+      "status": "todo",
+      "title": "Café menu ✨ handle résumé uploads",
+      "title_sha256": "a74948ef481758f9f40de78c05723a99c5d4a02ee6c64e1d27ed8762ee821337"
+    },
+    "jira:KAN-8": {
+      "asserted": true,
+      "not_refreshed": false,
+      "status": "in_progress",
+      "title": "Catalog test: menu prices in euros",
+      "title_sha256": "e7c8c9d1751517172338079b69af360b0c39661a9cab3f786e9cebdbf870bcee"
+    },
+    "jira:KAN-9": {
+      "asserted": true,
+      "not_refreshed": false,
+      "status": "done",
+      "title": "Catalog test: upload size limit",
+      "title_sha256": "186c95baa092f874ae3ccb69c67ec6cd928ca28f25401a29de176c2784bddb29"
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "account": {
+    "account_id": "account-c32ac4497b18fad9"
+  },
+  "assigned_elsewhere": 11,
+  "assigned_to_me": 6,
+  "complete": true,
+  "pages_read": 1,
+  "project": "KAN",
+  "query": "project = KAN ORDER BY key ASC",
+  "retrieved_at": "2026-12-08T17:59:20.000Z",
+  "site_fingerprint": "5b11b92558a8",
+  "stories_received": 17,
+  "tool": "kan-snapshot 1.0.0"
+}

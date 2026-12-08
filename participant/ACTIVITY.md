@@ -276,3 +276,8 @@ Every change this application made to your files, newest last.
 - `2026-12-08T16:11:41Z` jira-idempotent-create: locally_validated → submitted (Ask a reviewer to decide.)
 - `2026-12-08T16:11:41Z` Submitted jira-idempotent-create for review as submission-20261208161141-689723.
 - `2026-12-08T16:22:35Z` Review of jira-idempotent-create: approved by Claude (automated reviewer).
+- `2026-12-08T16:25:13Z` Started scrum-standup-digest as attempt scrum-attempt-001.
+- `2026-12-08T18:02:07Z` scrum-standup-digest: in_progress → evidence_ready (Assert that the required proof is assembled.)
+- `2026-12-08T18:02:26Z` scrum-standup-digest: evidence_ready → locally_validated (Record that every required validator returned a qualifying result.)
+- `2026-12-08T18:02:48Z` scrum-standup-digest: locally_validated → submitted (Ask a reviewer to decide.)
+- `2026-12-08T18:02:48Z` Submitted scrum-standup-digest for review as submission-20261208180248-7f3a0f.

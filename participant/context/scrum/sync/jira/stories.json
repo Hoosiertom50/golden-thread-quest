@@ -1,0 +1,467 @@
+{
+  "account_id": "account-c32ac4497b18fad9",
+  "removed": [
+    {
+      "key": "KAN-4",
+      "last_known_record": {
+        "acceptance_criteria": null,
+        "assignee": null,
+        "created": "2026-11-30T07:49:07.154-0500",
+        "description": null,
+        "jira_fields": {
+          "blocks": "none",
+          "is_blocked_by": "none"
+        },
+        "key": "KAN-4",
+        "labels": [],
+        "parent": null,
+        "priority": "Medium",
+        "retrieved_at": "2026-12-08T17:59:20.000Z",
+        "source_url": "https://site.invalid/browse/KAN-4",
+        "status": "To Do",
+        "summary": "Add a print view for recipes",
+        "type": "Story",
+        "updated": "2026-11-30T07:49:07.671-0500"
+      },
+      "last_known_status": "To Do",
+      "last_known_summary": "Add a print view for recipes",
+      "reason": "assigned to someone else",
+      "removed_at": "2026-12-08T17:59:20.000Z",
+      "source_url": "https://site.invalid/browse/KAN-4"
+    },
+    {
+      "key": "KAN-5",
+      "last_known_record": {
+        "acceptance_criteria": null,
+        "assignee": null,
+        "created": "2026-11-30T07:49:37.594-0500",
+        "description": null,
+        "jira_fields": {
+          "blocks": "none",
+          "is_blocked_by": "none"
+        },
+        "key": "KAN-5",
+        "labels": [],
+        "parent": null,
+        "priority": "Medium",
+        "retrieved_at": "2026-12-08T17:59:20.000Z",
+        "source_url": "https://site.invalid/browse/KAN-5",
+        "status": "To Do",
+        "summary": "Recipe search ignores accents",
+        "type": "Story",
+        "updated": "2026-11-30T07:49:38.052-0500"
+      },
+      "last_known_status": "To Do",
+      "last_known_summary": "Recipe search ignores accents",
+      "reason": "assigned to someone else",
+      "removed_at": "2026-12-08T17:59:20.000Z",
+      "source_url": "https://site.invalid/browse/KAN-5"
+    },
+    {
+      "key": "KAN-6",
+      "last_known_record": {
+        "acceptance_criteria": null,
+        "assignee": null,
+        "created": "2026-11-30T07:49:54.312-0500",
+        "description": null,
+        "jira_fields": {
+          "blocks": "none",
+          "is_blocked_by": "none"
+        },
+        "key": "KAN-6",
+        "labels": [],
+        "parent": null,
+        "priority": "Medium",
+        "retrieved_at": "2026-12-08T17:59:20.000Z",
+        "source_url": "https://site.invalid/browse/KAN-6",
+        "status": "To Do",
+        "summary": "Show cooking time on the recipe card",
+        "type": "Story",
+        "updated": "2026-11-30T07:49:54.826-0500"
+      },
+      "last_known_status": "To Do",
+      "last_known_summary": "Show cooking time on the recipe card",
+      "reason": "assigned to someone else",
+      "removed_at": "2026-12-08T17:59:20.000Z",
+      "source_url": "https://site.invalid/browse/KAN-6"
+    },
+    {
+      "key": "KAN-7",
+      "last_known_record": {
+        "acceptance_criteria": null,
+        "assignee": null,
+        "created": "2026-12-01T08:52:01.474-0500",
+        "description": null,
+        "jira_fields": {
+          "blocks": "none",
+          "is_blocked_by": "none"
+        },
+        "key": "KAN-7",
+        "labels": [
+          "formatting-test"
+        ],
+        "parent": null,
+        "priority": "High",
+        "retrieved_at": "2026-12-08T17:59:20.000Z",
+        "source_url": "https://site.invalid/browse/KAN-7",
+        "status": "To Do",
+        "summary": "Café menu ✨ handle résumé uploads",
+        "type": "Story",
+        "updated": "2026-12-01T09:14:14.779-0500"
+      },
+      "last_known_status": "To Do",
+      "last_known_summary": "Café menu ✨ handle résumé uploads",
+      "reason": "assigned to someone else",
+      "removed_at": "2026-12-08T17:59:20.000Z",
+      "source_url": "https://site.invalid/browse/KAN-7"
+    },
+    {
+      "key": "KAN-11",
+      "last_known_record": {
+        "acceptance_criteria": null,
+        "assignee": null,
+        "created": "2026-12-02T09:54:21.581-0500",
+        "description": null,
+        "jira_fields": {
+          "blocks": "none",
+          "is_blocked_by": "none"
+        },
+        "key": "KAN-11",
+        "labels": [],
+        "parent": null,
+        "priority": "Medium",
+        "retrieved_at": "2026-12-08T17:59:20.000Z",
+        "source_url": "https://site.invalid/browse/KAN-11",
+        "status": "To Do",
+        "summary": "Online ordering",
+        "type": "Epic",
+        "updated": "2026-12-02T09:54:22.177-0500"
+      },
+      "last_known_status": "To Do",
+      "last_known_summary": "Online ordering",
+      "reason": "assigned to someone else",
+      "removed_at": "2026-12-08T17:59:20.000Z",
+      "source_url": "https://site.invalid/browse/KAN-11"
+    },
+    {
+      "key": "KAN-12",
+      "last_known_record": {
+        "acceptance_criteria": null,
+        "assignee": null,
+        "created": "2026-12-02T09:55:09.271-0500",
+        "description": null,
+        "jira_fields": {
+          "blocks": "KAN-10",
+          "is_blocked_by": "none"
+        },
+        "key": "KAN-12",
+        "labels": [
+          "favourites",
+          "ordering"
+        ],
+        "parent": "KAN-11",
+        "priority": "Medium",
+        "retrieved_at": "2026-12-08T17:59:20.000Z",
+        "source_url": "https://site.invalid/browse/KAN-12",
+        "status": "To Do",
+        "summary": "Save a favourite order",
+        "type": "Story",
+        "updated": "2026-12-08T11:55:36.749-0500"
+      },
+      "last_known_status": "To Do",
+      "last_known_summary": "Save a favourite order",
+      "reason": "assigned to someone else",
+      "removed_at": "2026-12-08T17:59:20.000Z",
+      "source_url": "https://site.invalid/browse/KAN-12"
+    },
+    {
+      "key": "KAN-13",
+      "last_known_record": {
+        "acceptance_criteria": null,
+        "assignee": null,
+        "created": "2026-12-02T09:57:32.815-0500",
+        "description": null,
+        "jira_fields": {
+          "blocks": "none",
+          "is_blocked_by": "none"
+        },
+        "key": "KAN-13",
+        "labels": [
+          "ordering"
+        ],
+        "parent": "KAN-11",
+        "priority": "Medium",
+        "retrieved_at": "2026-12-08T17:59:20.000Z",
+        "source_url": "https://site.invalid/browse/KAN-13",
+        "status": "Done",
+        "summary": "Reorder my last order",
+        "type": "Story",
+        "updated": "2026-12-02T09:58:09.977-0500"
+      },
+      "last_known_status": "Done",
+      "last_known_summary": "Reorder my last order",
+      "reason": "assigned to someone else",
+      "removed_at": "2026-12-08T17:59:20.000Z",
+      "source_url": "https://site.invalid/browse/KAN-13"
+    },
+    {
+      "key": "KAN-14",
+      "last_known_record": {
+        "acceptance_criteria": null,
+        "assignee": null,
+        "created": "2026-12-02T09:59:16.559-0500",
+        "description": null,
+        "jira_fields": {
+          "blocks": "none",
+          "is_blocked_by": "none"
+        },
+        "key": "KAN-14",
+        "labels": [
+          "kitchen"
+        ],
+        "parent": null,
+        "priority": "Medium",
+        "retrieved_at": "2026-12-08T17:59:20.000Z",
+        "source_url": "https://site.invalid/browse/KAN-14",
+        "status": "To Do",
+        "summary": "Favourites list",
+        "type": "Story",
+        "updated": "2026-12-02T09:59:28.946-0500"
+      },
+      "last_known_status": "To Do",
+      "last_known_summary": "Favourites list",
+      "reason": "assigned to someone else",
+      "removed_at": "2026-12-08T17:59:20.000Z",
+      "source_url": "https://site.invalid/browse/KAN-14"
+    },
+    {
+      "key": "KAN-15",
+      "last_known_record": {
+        "acceptance_criteria": null,
+        "assignee": null,
+        "created": "2026-12-07T10:32:02.453-0500",
+        "description": null,
+        "jira_fields": {
+          "blocks": "none",
+          "is_blocked_by": "none"
+        },
+        "key": "KAN-15",
+        "labels": [
+          "gtq-81fa121f",
+          "menu"
+        ],
+        "parent": null,
+        "priority": "Medium",
+        "retrieved_at": "2026-12-08T17:59:20.000Z",
+        "source_url": "https://site.invalid/browse/KAN-15",
+        "status": "To Do",
+        "summary": "Allergen labels on the menu",
+        "type": "Story",
+        "updated": "2026-12-07T10:32:02.653-0500"
+      },
+      "last_known_status": "To Do",
+      "last_known_summary": "Allergen labels on the menu",
+      "reason": "assigned to someone else",
+      "removed_at": "2026-12-08T17:59:20.000Z",
+      "source_url": "https://site.invalid/browse/KAN-15"
+    },
+    {
+      "key": "KAN-16",
+      "last_known_record": {
+        "acceptance_criteria": null,
+        "assignee": null,
+        "created": "2026-12-08T10:55:34.001-0500",
+        "description": null,
+        "jira_fields": {
+          "blocks": "none",
+          "is_blocked_by": "none"
+        },
+        "key": "KAN-16",
+        "labels": [
+          "gtq-key-DR-001",
+          "menu"
+        ],
+        "parent": null,
+        "priority": "Medium",
+        "retrieved_at": "2026-12-08T17:59:20.000Z",
+        "source_url": "https://site.invalid/browse/KAN-16",
+        "status": "To Do",
+        "summary": "Show the opening hours on the menu page",
+        "type": "Story",
+        "updated": "2026-12-08T10:55:34.200-0500"
+      },
+      "last_known_status": "To Do",
+      "last_known_summary": "Show the opening hours on the menu page",
+      "reason": "assigned to someone else",
+      "removed_at": "2026-12-08T17:59:20.000Z",
+      "source_url": "https://site.invalid/browse/KAN-16"
+    },
+    {
+      "key": "KAN-17",
+      "last_known_record": {
+        "acceptance_criteria": null,
+        "assignee": null,
+        "created": "2026-12-08T10:59:55.488-0500",
+        "description": null,
+        "jira_fields": {
+          "blocks": "none",
+          "is_blocked_by": "none"
+        },
+        "key": "KAN-17",
+        "labels": [
+          "favourites",
+          "gtq-key-DR-002",
+          "menu"
+        ],
+        "parent": null,
+        "priority": "Medium",
+        "retrieved_at": "2026-12-08T17:59:20.000Z",
+        "source_url": "https://site.invalid/browse/KAN-17",
+        "status": "To Do",
+        "summary": "Let customers save a favourite dish (edited)",
+        "type": "Story",
+        "updated": "2026-12-08T11:01:59.236-0500"
+      },
+      "last_known_status": "To Do",
+      "last_known_summary": "Let customers save a favourite dish (edited)",
+      "reason": "assigned to someone else",
+      "removed_at": "2026-12-08T17:59:20.000Z",
+      "source_url": "https://site.invalid/browse/KAN-17"
+    }
+  ],
+  "stories": [
+    {
+      "acceptance_criteria": null,
+      "assignee": {
+        "account_id": "account-c32ac4497b18fad9"
+      },
+      "created": "2026-11-30T07:46:21.337-0500",
+      "description": null,
+      "jira_fields": {
+        "blocks": "none",
+        "is_blocked_by": "none"
+      },
+      "key": "KAN-1",
+      "labels": [],
+      "parent": null,
+      "priority": "High",
+      "retrieved_at": "2026-12-08T17:59:20.000Z",
+      "source_url": "https://site.invalid/browse/KAN-1",
+      "status": "To Do",
+      "summary": "Create your first tasks",
+      "type": "Task",
+      "updated": "2026-11-30T07:46:21.967-0500"
+    },
+    {
+      "acceptance_criteria": null,
+      "assignee": {
+        "account_id": "account-c32ac4497b18fad9"
+      },
+      "created": "2026-11-30T07:46:22.269-0500",
+      "description": null,
+      "jira_fields": {
+        "blocks": "none",
+        "is_blocked_by": "none"
+      },
+      "key": "KAN-2",
+      "labels": [],
+      "parent": null,
+      "priority": "Medium",
+      "retrieved_at": "2026-12-08T17:59:20.000Z",
+      "source_url": "https://site.invalid/browse/KAN-2",
+      "status": "To Do",
+      "summary": "Connect your coding tools",
+      "type": "Task",
+      "updated": "2026-11-30T07:46:23.117-0500"
+    },
+    {
+      "acceptance_criteria": null,
+      "assignee": {
+        "account_id": "account-c32ac4497b18fad9"
+      },
+      "created": "2026-11-30T07:46:23.396-0500",
+      "description": null,
+      "jira_fields": {
+        "blocks": "none",
+        "is_blocked_by": "none"
+      },
+      "key": "KAN-3",
+      "labels": [],
+      "parent": null,
+      "priority": "Low",
+      "retrieved_at": "2026-12-08T17:59:20.000Z",
+      "source_url": "https://site.invalid/browse/KAN-3",
+      "status": "To Do",
+      "summary": "Get ready for your team",
+      "type": "Task",
+      "updated": "2026-11-30T07:46:23.908-0500"
+    },
+    {
+      "acceptance_criteria": null,
+      "assignee": {
+        "account_id": "account-c32ac4497b18fad9"
+      },
+      "created": "2026-12-02T09:17:17.948-0500",
+      "description": null,
+      "jira_fields": {
+        "blocks": "none",
+        "is_blocked_by": "none"
+      },
+      "key": "KAN-8",
+      "labels": [],
+      "parent": null,
+      "priority": "Medium",
+      "retrieved_at": "2026-12-08T17:59:20.000Z",
+      "source_url": "https://site.invalid/browse/KAN-8",
+      "status": "In Progress",
+      "summary": "Catalog test: menu prices in euros",
+      "type": "Story",
+      "updated": "2026-12-02T09:17:59.092-0500"
+    },
+    {
+      "acceptance_criteria": null,
+      "assignee": {
+        "account_id": "account-c32ac4497b18fad9"
+      },
+      "created": "2026-12-02T09:18:23.464-0500",
+      "description": null,
+      "jira_fields": {
+        "blocks": "none",
+        "is_blocked_by": "none"
+      },
+      "key": "KAN-9",
+      "labels": [],
+      "parent": null,
+      "priority": "Medium",
+      "retrieved_at": "2026-12-08T17:59:20.000Z",
+      "source_url": "https://site.invalid/browse/KAN-9",
+      "status": "Done",
+      "summary": "Catalog test: upload size limit",
+      "type": "Story",
+      "updated": "2026-12-02T09:18:54.874-0500"
+    },
+    {
+      "acceptance_criteria": null,
+      "assignee": {
+        "account_id": "account-c32ac4497b18fad9"
+      },
+      "created": "2026-12-02T09:53:14.993-0500",
+      "description": null,
+      "jira_fields": {
+        "blocks": "none",
+        "is_blocked_by": "KAN-12"
+      },
+      "key": "KAN-10",
+      "labels": [],
+      "parent": null,
+      "priority": "Medium",
+      "retrieved_at": "2026-12-08T17:59:20.000Z",
+      "source_url": "https://site.invalid/browse/KAN-10",
+      "status": "To Do",
+      "summary": "Catalog test: table booking reminder",
+      "type": "Story",
+      "updated": "2026-12-08T11:55:36.788-0500"
+    }
+  ],
+  "synchronized_at": "2026-12-08T17:59:20.000Z"
+}

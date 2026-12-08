@@ -1,0 +1,53 @@
+Recorded by participant/tools/standup-record.sh (first part) in Tom Carter's terminal, 12-08-2026 12:56:37 PM (UTC-05:00).
+Synchronization 1: the KAN snapshot and the GitHub sync read their sources (GET only); the canonical
+model is then built from the local copies alone.
+
+$ .venv/bin/python participant/tools/kan-snapshot.py
+kan-snapshot 1.0.0, run 12-08-2026 12:56:37 PM (UTC-05:00)
+Sandbox allowlist: site 5b11b92558a8 with project KAN is on participant/context/jira/sandbox-allowlist.md (1 row(s)); checked before any request to Jira.
+Jira site: <site>.atlassian.net (site fingerprint 5b11b92558a8); project KAN; read-only
+Stories in KAN: 17 (6 assigned to the signed-in account, 11 not), 1 page(s), Jira marked the last page.
+Recorded 'Blocks' links: KAN-10 is blocked by KAN-12
+Written: participant/context/scrum/sync/jira/stories.json and sync-summary.json (retrieved 12-08-2026 12:56:38 PM (UTC-05:00)).
+Requests made (3): GET https://<site>.atlassian.net/_edge/tenant_info (not signed in); GET https://api.atlassian.com/ex/jira/<cloud id>/rest/api/3/myself; GET https://api.atlassian.com/ex/jira/<cloud id>/rest/api/3/search/jql?jql=project%20%3D%20KAN%20ORDER%20BY%20key%20ASC&fields=summary,status,issuetype,priority,assignee,labels,parent,created,updated,issuelinks&maxResults=100
+Every request was a GET: nothing was written to Jira.
+RESULT: snapshot of 17 KAN stories written; nothing written to Jira
+(exit status 0)
+
+$ node participant/tools/github-sync.mjs --scope participant/context/scrum/github-scope.json --out participant/context/scrum/sync/github
+Synchronized 12-08-2026 12:56 PM as Hoosiertom50 (a fine-grained token, no scopes listed).
+Scope: 2 repositories; unreadable: none.
+  Hoosiertom50/gtq-practice-kettlebook-web: issues: 1 page(s) of 100, GitHub declared 1, received 1, kept 1; assigned pull requests, searched separately and left out: #4; pull requests the issue search returned: none.
+  Hoosiertom50/gtq-practice-kettlebook-api: issues: 1 page(s) of 100, GitHub declared 0, received 0, kept 0; assigned pull requests, searched separately and left out: none; pull requests the issue search returned: none.
+Total issues: declared 1, received 1 over 2 pages (complete); 1 issues assigned.
+This run: new Hoosiertom50/gtq-practice-kettlebook-web#7; changed none; moved none; no longer assigned none; returned none; search behind none.
+Kept as no longer assigned: 0. Notes sections kept exactly (read back): 1 of 1.
+Requests to GitHub: 17, all GET.
+(exit status 0)
+
+Checked: 2 of 2 repositories in scope were readable.
+
+$ node participant/tools/normalize-work-items.mjs --jira participant/context/scrum/sync/jira/stories.json --github participant/context/scrum/sync/github/sync-state.json --model participant/context/scrum/model
+Normalized 12-08-2026 12:56 PM EST (2026-12-08T17:56:45.745Z), model version 1. Sources: jira-sync, run of 12-08-2026 12:56 PM EST (2026-12-08T17:56:38.000Z); github-sync, run of 12-08-2026 12:56 PM EST (2026-12-08T17:56:38.851Z).
+Records written: 18 (Jira 17, GitHub 1).
+  jira:KAN-1  todo, open, blocked unknown, assigned to me yes; "Create your first tasks"; analysis sha256 01ba4719c80b6fe9
+  jira:KAN-2  todo, open, blocked unknown, assigned to me yes; "Connect your coding tools"; analysis sha256 01ba4719c80b6fe9
+  jira:KAN-3  todo, open, blocked unknown, assigned to me yes; "Get ready for your team"; analysis sha256 01ba4719c80b6fe9
+  jira:KAN-8  in_progress, open, blocked unknown, assigned to me yes; "Catalog test: menu prices in euros"; analysis sha256 01ba4719c80b6fe9
+  jira:KAN-9  done, blocked unknown, assigned to me yes; "Catalog test: upload size limit"; analysis sha256 01ba4719c80b6fe9
+  jira:KAN-10  todo, open, blocked unknown, assigned to me yes; "Catalog test: table booking reminder"; analysis sha256 01ba4719c80b6fe9
+  jira:KAN-4  todo, open, blocked unknown, assigned to me no; "Add a print view for recipes"; analysis sha256 01ba4719c80b6fe9
+  jira:KAN-5  todo, open, blocked unknown, assigned to me no; "Recipe search ignores accents"; analysis sha256 01ba4719c80b6fe9
+  jira:KAN-6  todo, open, blocked unknown, assigned to me no; "Show cooking time on the recipe card"; analysis sha256 01ba4719c80b6fe9
+  jira:KAN-7  todo, open, blocked unknown, assigned to me no; "Café menu ✨ handle résumé uploads"; analysis sha256 01ba4719c80b6fe9
+  jira:KAN-11  todo, open, blocked unknown, assigned to me no; "Online ordering"; analysis sha256 01ba4719c80b6fe9
+  jira:KAN-12  todo, open, blocked unknown, assigned to me no; "Save a favourite order"; analysis sha256 01ba4719c80b6fe9
+  jira:KAN-13  done, blocked unknown, assigned to me no; "Reorder my last order"; analysis sha256 01ba4719c80b6fe9
+  jira:KAN-14  todo, open, blocked unknown, assigned to me no; "Favourites list"; analysis sha256 01ba4719c80b6fe9
+  jira:KAN-15  todo, open, blocked unknown, assigned to me no; "Allergen labels on the menu"; analysis sha256 01ba4719c80b6fe9
+  jira:KAN-16  todo, open, blocked unknown, assigned to me no; "Show the opening hours on the menu page"; analysis sha256 01ba4719c80b6fe9
+  jira:KAN-17  todo, open, blocked unknown, assigned to me no; "Let customers save a favourite dish (edited)"; analysis sha256 01ba4719c80b6fe9
+  github:I_kwDOV40wwM8AAAABiMSvpw  todo, open, blocked unknown, assigned to me yes; "Print view for recipes and shopping lists (renamed for the identity check)"; analysis sha256 01ba4719c80b6fe9
+Not represented: none.
+Not refreshed (earlier records kept, marked): none.
+(exit status 0)

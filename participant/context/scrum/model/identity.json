@@ -1,0 +1,82 @@
+{
+  "about": "Canonical identities and every alias seen for each; written by normalize-work-items.mjs. An alias is never given to two items.",
+  "model_version": 1,
+  "items": {
+    "jira:KAN-1": {
+      "aliases": [],
+      "file": "items/jira__KAN-1.md"
+    },
+    "jira:KAN-2": {
+      "aliases": [],
+      "file": "items/jira__KAN-2.md"
+    },
+    "jira:KAN-3": {
+      "aliases": [],
+      "file": "items/jira__KAN-3.md"
+    },
+    "jira:KAN-8": {
+      "aliases": [],
+      "file": "items/jira__KAN-8.md"
+    },
+    "jira:KAN-9": {
+      "aliases": [],
+      "file": "items/jira__KAN-9.md"
+    },
+    "jira:KAN-10": {
+      "aliases": [],
+      "file": "items/jira__KAN-10.md"
+    },
+    "jira:KAN-4": {
+      "aliases": [],
+      "file": "items/jira__KAN-4.md"
+    },
+    "jira:KAN-5": {
+      "aliases": [],
+      "file": "items/jira__KAN-5.md"
+    },
+    "jira:KAN-6": {
+      "aliases": [],
+      "file": "items/jira__KAN-6.md"
+    },
+    "jira:KAN-7": {
+      "aliases": [],
+      "file": "items/jira__KAN-7.md"
+    },
+    "jira:KAN-11": {
+      "aliases": [],
+      "file": "items/jira__KAN-11.md"
+    },
+    "jira:KAN-12": {
+      "aliases": [],
+      "file": "items/jira__KAN-12.md"
+    },
+    "jira:KAN-13": {
+      "aliases": [],
+      "file": "items/jira__KAN-13.md"
+    },
+    "jira:KAN-14": {
+      "aliases": [],
+      "file": "items/jira__KAN-14.md"
+    },
+    "jira:KAN-15": {
+      "aliases": [],
+      "file": "items/jira__KAN-15.md"
+    },
+    "jira:KAN-16": {
+      "aliases": [],
+      "file": "items/jira__KAN-16.md"
+    },
+    "jira:KAN-17": {
+      "aliases": [],
+      "file": "items/jira__KAN-17.md"
+    },
+    "github:I_kwDOV40wwM8AAAABiMSvpw": {
+      "aliases": [],
+      "file": "items/github__I_kwDOV40wwM8AAAABiMSvpw.md"
+    },
+    "github:I_kwDOV40wwM8AAAABme-U9g": {
+      "aliases": [],
+      "file": "items/github__I_kwDOV40wwM8AAAABme-U9g.md"
+    }
+  }
+}

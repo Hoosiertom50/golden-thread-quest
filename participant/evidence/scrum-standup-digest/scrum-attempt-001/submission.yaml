@@ -1,0 +1,17 @@
+schema_version: 1
+submission_id: submission-20261208180248-7f3a0f
+quest_id: scrum-standup-digest
+quest_version: 1
+attempt_id: scrum-attempt-001
+content_hash: sha256:f2a28c60b7bdd71a3aefba70b766a9f77bcd0f4a083a701406d06cdc88627c1a
+evidence_hash: sha256:a2488597899cd06b5d17289bfc8dcd10d5f9c1d80c3eb0dcd8ac015a2d560841
+submitted_at: '2026-12-08T18:02:48Z'
+submitted_by: thomascarter
+secret_scan_clean: true
+proof_files:
+- path: participant/context/scrum/standup-digest.md
+  digest: sha256:bb9aa2a34acdd5471df7c6d7d88fbf165b7d451d726f9bf08297fff912d31aa4
+- path: participant/context/scrum/standup-gaps.md
+  digest: sha256:bf6dae132758270d459b4936ef86c582d5f9633a9bb43aad7f71cd4a1920ab3a
+- path: participant/skills/scrum-standup-digest/SKILL.md
+  digest: sha256:a6e0f4ffe97498ebf386d61ad0ec1bd784c9ac57b0c88729b7a1ca55bb4b7924

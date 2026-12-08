@@ -1,0 +1,74 @@
+Recorded by participant/tools/standup-record.sh in Tom Carter's terminal, 12-08-2026 12:59:28 PM (UTC-05:00).
+The digest of 2026-12-08T12:59:28-05:00 (digest 2, above) generated twice more from the same, unchanged local context,
+each run into its own empty folder (with the same earlier digests to compare with), with networking
+and other programs switched off inside Python. The three runs' files are then compared byte for byte.
+The offline runs use this Python wrapper (shown once; each run below is logged as "python (offline)"):
+    import os, runpy, sys
+    token = os.environ.pop("STANDUP_RUN_TOKEN", "")
+    LOW = ("_socket", "_posixsubprocess", "_ctypes")
+    blocked = [m for m in LOW if m in sys.modules]
+    def guard(event, args):
+        if event.startswith(("socket.", "subprocess.", "os.system", "os.exec", "os.posix_spawn", "os.spawn", "os.fork", "ctypes.")) \
+                or (event == "import" and args and args[0] in LOW):
+            blocked.append(event if event != "import" else "import " + args[0])
+            raise RuntimeError("switched off for this run: " + blocked[-1])
+    sys.addaudithook(guard)
+    sys.argv = ["participant/tools/standup-digest.py"] + sys.argv[1:]
+    code = 0
+    try:
+        runpy.run_path(sys.argv[0], run_name="__main__")
+    except SystemExit as e:
+        code = e.code if isinstance(e.code, int) else (0 if e.code is None else 1)
+    except Exception:
+        import traceback; traceback.print_exc(); code = 1
+    sys.stdout.flush(); sys.stderr.flush()
+    if blocked:
+        print("BLOCKED: the run tried " + ", ".join(sorted(set(blocked))), flush=True)
+        os._exit(3)
+    print("offline check passed: no network, no other program, no native code (run " + token + ")", flush=True)
+    os._exit(code)
+
+== Run 1 (into an empty folder, kept only until the comparison)
+
+$ python (offline) participant/tools/standup-digest.py --as-of 2026-12-08T12:59:28-05:00 --out <run 1 folder> --sync participant/context/scrum/sync
+wrote <run 1 folder>/standup-gaps.md  sha256 b9c871c96741b481cb5b73fdf3f7e62b7f0cbd47b765c26ab580020f60e0d5da
+wrote <run 1 folder>/standup-digest.md  sha256 4ac59319817c71402c1e2a952fd40621c83f48932ac4a4ce35463f7f77097f63
+wrote <run 1 folder>/standup-digest.html  sha256 32e6964aaae048ef2d6af9d126506958394b576cb4b9f1341a16923c80b1ebcf
+wrote <run 1 folder>/history/digest-20261208T175928Z.json  sha256 5f2b6e3006d1ed17178d76969efb0771ecf670448d01bc7f7c4e32c9d42c897f
+RESULT: digest for 12-08-2026 12:59 PM EST written from the local model only
+offline check passed: no network, no other program, no native code (run 47750a8b32ee08d4)
+(exit status 0; this run's value: 47750a8b32ee08d4)
+
+== Run 2 (into an empty folder, kept only until the comparison)
+
+$ python (offline) participant/tools/standup-digest.py --as-of 2026-12-08T12:59:28-05:00 --out <run 2 folder> --sync participant/context/scrum/sync
+wrote <run 2 folder>/standup-gaps.md  sha256 b9c871c96741b481cb5b73fdf3f7e62b7f0cbd47b765c26ab580020f60e0d5da
+wrote <run 2 folder>/standup-digest.md  sha256 4ac59319817c71402c1e2a952fd40621c83f48932ac4a4ce35463f7f77097f63
+wrote <run 2 folder>/standup-digest.html  sha256 32e6964aaae048ef2d6af9d126506958394b576cb4b9f1341a16923c80b1ebcf
+wrote <run 2 folder>/history/digest-20261208T175928Z.json  sha256 5f2b6e3006d1ed17178d76969efb0771ecf670448d01bc7f7c4e32c9d42c897f
+RESULT: digest for 12-08-2026 12:59 PM EST written from the local model only
+offline check passed: no network, no other program, no native code (run 9d414d58dfc1509a)
+(exit status 0; this run's value: 9d414d58dfc1509a)
+
+Local context (every file of the model and the synchronization records), combined sha256:
+  before the runs 40864292738931b16719230ccc9808420aa14c1f70777d1285465be908cb5e11
+  after the runs  40864292738931b16719230ccc9808420aa14c1f70777d1285465be908cb5e11
+
+$ shasum -a 256: digest 2, run 1, run 2
+standup-digest.md
+  digest 2 4ac59319817c71402c1e2a952fd40621c83f48932ac4a4ce35463f7f77097f63
+  run 1    4ac59319817c71402c1e2a952fd40621c83f48932ac4a4ce35463f7f77097f63
+  run 2    4ac59319817c71402c1e2a952fd40621c83f48932ac4a4ce35463f7f77097f63
+  byte-identical (cmp)
+standup-digest.html
+  digest 2 32e6964aaae048ef2d6af9d126506958394b576cb4b9f1341a16923c80b1ebcf
+  run 1    32e6964aaae048ef2d6af9d126506958394b576cb4b9f1341a16923c80b1ebcf
+  run 2    32e6964aaae048ef2d6af9d126506958394b576cb4b9f1341a16923c80b1ebcf
+  byte-identical (cmp)
+standup-gaps.md
+  digest 2 b9c871c96741b481cb5b73fdf3f7e62b7f0cbd47b765c26ab580020f60e0d5da
+  run 1    b9c871c96741b481cb5b73fdf3f7e62b7f0cbd47b765c26ab580020f60e0d5da
+  run 2    b9c871c96741b481cb5b73fdf3f7e62b7f0cbd47b765c26ab580020f60e0d5da
+  byte-identical (cmp)
+
+RESULT: generated three times from unchanged context: byte-identical, no network used
