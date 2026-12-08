@@ -1,0 +1,32 @@
+schema_version: 1
+review_id: review-20261208200123-615778
+quest_id: scrum-review-agenda
+quest_version: 1
+attempt_id: scrum-attempt-002
+evidence_hash: sha256:629b274a1ec50d13f7a1fe235c3041c8479c9f32ffbba38b966df25aa1b5f13f
+reviewer:
+  display_name: Claude (automated reviewer)
+reviewed_at: '2026-12-08T20:01:23Z'
+decision: approved
+findings: []
+proof_files:
+- path: participant/context/scrum/review/agenda.md
+  digest: sha256:4a511cdfd53a329fc1602e746dfb2fda7623cb32b38be2eb8de7991905249e6d
+- path: participant/context/scrum/review/completed.md
+  digest: sha256:a9812ae29356371e30dd45097389d65470d9d3b7022e9fe63a78b7cc22530f63
+verification_statement: 'Automated review. I checked agenda.md against completed.md
+  by hand. The five agenda items (KB-201, KB-202, KB-211, KB-204, KB-205) are all
+  Done with every criterion met and an evidence link. The order follows the stated
+  rule: goal items first, then priority, then ID. Their demonstrations take 5+6+3+5+3
+  = 22 minutes. Adding 2 for the opening and 5 for feedback gives 29 of 30. KB-212
+  needs 2 minutes and only 1 of the 23 demonstration minutes is left, so it is rightly
+  left out for time. KB-206 comes after it. The gap section lists KB-203 (no evidence
+  linked) and KB-207 (missing file). KB-208, KB-209 and KB-210 appear only under Left
+  out. The check record shows all 8 checks passing on the real agenda, and each of
+  the six planted faults is caught. I can''t open the evidence files, so I relied
+  on the check''s AC2 PASS line, which says it opened every link. The files are in
+  scrum-attempt-002 rather than attempt-001; PROOF.md explains that the quest app
+  created that folder. PROOF.md cites the criteria by number and explains how KB-209,
+  the partly finished item, was handled. No text in the evidence addresses the reviewer.
+  Each of the 7 acceptance criteria was matched to text quoted word for word from
+  the evidence.'
