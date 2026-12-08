@@ -1,0 +1,15 @@
+schema_version: 1
+submission_id: submission-20261208195849-59e7ec
+quest_id: scrum-review-agenda
+quest_version: 1
+attempt_id: scrum-attempt-002
+content_hash: sha256:e307e721615a1efb202b21b073cee33bfc0cd0832ffa6654fcd5a91df5afaa9e
+evidence_hash: sha256:629b274a1ec50d13f7a1fe235c3041c8479c9f32ffbba38b966df25aa1b5f13f
+submitted_at: '2026-12-08T19:58:49Z'
+submitted_by: thomascarter
+secret_scan_clean: true
+proof_files:
+- path: participant/context/scrum/review/agenda.md
+  digest: sha256:4a511cdfd53a329fc1602e746dfb2fda7623cb32b38be2eb8de7991905249e6d
+- path: participant/context/scrum/review/completed.md
+  digest: sha256:a9812ae29356371e30dd45097389d65470d9d3b7022e9fe63a78b7cc22530f63

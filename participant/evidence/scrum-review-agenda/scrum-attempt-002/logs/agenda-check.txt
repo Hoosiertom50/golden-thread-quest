@@ -1,0 +1,121 @@
+scrum-review-agenda check record
+recorded: 12-08-2026 02:11:24 PM EST
+commit: e3b8866. The quest files are not committed yet, so these hashes (first 16 hex of sha256) identify them:
+  participant/tools/review-agenda.py cf0734da217c21f5
+  participant/tools/agenda-check.py ad4ddc9dbd82b393
+  participant/tools/agenda-check-record.sh e226df639b32312e
+  evidence folder listing 22cd8438d63a5daa
+inputs: participant/context/scrum/review/completed.md sha256 a7fc3e7f99b0ec46; evidence files: 9
+
+--- 1. build the agenda
+written: agenda.md (47 lines) and agenda.html
+
+--- 2. check the real agenda (must PASS)
+agenda check: participant/context/scrum/review
+PASS  AC1 every agenda item is a completed work item: 5 items: KB-201, KB-202, KB-211, KB-204, KB-205
+PASS  AC2 every agenda item links evidence that exists: all links open a file that names its item
+PASS  AC3 done-without-evidence items are in a separate gap section: expected KB-203, KB-207; gap section lists KB-203, KB-207
+PASS  AC4 no unfinished or partly finished item is on the agenda: unfinished/partly finished: KB-208, KB-209, KB-210; on the agenda: none
+PASS  AC5 fits the stated time box and says what was left out: 29 of 30 minutes planned; 12 of 12 work items accounted for exactly once; 5 items under Left out; sprint goal status: 3 of 6 goal items shown
+PASS  AC6 items follow a stated ordering rule: rule stated; the agenda is exactly what the rule gives (goal first, then priority, then ID, stop at the first that does not fit); over the time box, in order: KB-212, KB-206
+PASS  AC7 opens with a one-line summary of the outcomes: first line after the title is the summary; its count, time box and titles match the agenda exactly
+PASS  REGEN agenda.md and agenda.html come from the generator: agenda.md and agenda.html are byte-identical when regenerated
+RESULT: all 8 checks pass
+
+--- 3. planted faults, each on a throwaway copy
+
+--- planted fault: evidence file for agenda item KB-201 deleted (the check must FAIL)
+agenda check: copy with planted fault
+PASS  AC1 every agenda item is a completed work item: 5 items: KB-201, KB-202, KB-211, KB-204, KB-205
+FAIL  AC2 every agenda item links evidence that exists: KB-201: evidence/kb-201-save-recipe.md does not exist as a regular file
+FAIL  AC3 done-without-evidence items are in a separate gap section: expected KB-201, KB-203, KB-207; gap section lists KB-203, KB-207; also on agenda: KB-201
+PASS  AC4 no unfinished or partly finished item is on the agenda: unfinished/partly finished: KB-208, KB-209, KB-210; on the agenda: none
+PASS  AC5 fits the stated time box and says what was left out: 29 of 30 minutes planned; 12 of 12 work items accounted for exactly once; 5 items under Left out; sprint goal status: 3 of 6 goal items shown
+FAIL  AC6 items follow a stated ordering rule: rule stated; the rule gives KB-202, KB-211, KB-204, KB-205, KB-212, KB-206, the agenda has KB-201, KB-202, KB-211, KB-204, KB-205; over-the-time-box list should be none, is KB-212, KB-206
+PASS  AC7 opens with a one-line summary of the outcomes: first line after the title is the summary; its count, time box and titles match the agenda exactly
+RESULT: 3 of 7 checks FAIL
+OK: the check failed as it should (exit 1)
+
+--- planted fault: unfinished item KB-208 added to the agenda table (the check must FAIL)
+agenda check: copy with planted fault
+FAIL  AC1 every agenda item is a completed work item: 6 items: KB-201, KB-202, KB-211, KB-204, KB-208, KB-205; NOT completed: KB-208
+PASS  AC2 every agenda item links evidence that exists: all links open a file that names its item
+PASS  AC3 done-without-evidence items are in a separate gap section: expected KB-203, KB-207; gap section lists KB-203, KB-207
+FAIL  AC4 no unfinished or partly finished item is on the agenda: unfinished/partly finished: KB-208, KB-209, KB-210; on the agenda: KB-208
+FAIL  AC5 fits the stated time box and says what was left out: 35 of 30 minutes planned; 11 of 12 work items accounted for exactly once; 5 items under Left out; listed twice: KB-208; sprint goal status line does not say 4 of 6
+FAIL  AC6 items follow a stated ordering rule: rule stated; the rule gives KB-201, KB-202, KB-211, KB-204, KB-205, the agenda has KB-201, KB-202, KB-211, KB-204, KB-208, KB-205; over the time box, in order: KB-212, KB-206
+FAIL  AC7 opens with a one-line summary of the outcomes: first line after the title is not a summary whose count, time box and titles match the agenda
+RESULT: 5 of 7 checks FAIL
+OK: the check failed as it should (exit 1)
+
+--- planted fault: done-without-evidence item KB-203 removed from the gap section (the check must FAIL)
+agenda check: copy with planted fault
+PASS  AC1 every agenda item is a completed work item: 5 items: KB-201, KB-202, KB-211, KB-204, KB-205
+PASS  AC2 every agenda item links evidence that exists: all links open a file that names its item
+FAIL  AC3 done-without-evidence items are in a separate gap section: expected KB-203, KB-207; gap section lists KB-207
+PASS  AC4 no unfinished or partly finished item is on the agenda: unfinished/partly finished: KB-208, KB-209, KB-210; on the agenda: none
+FAIL  AC5 fits the stated time box and says what was left out: 29 of 30 minutes planned; 11 of 12 work items accounted for exactly once; 5 items under Left out; not accounted for: KB-203; sprint goal status: 3 of 6 goal items shown
+PASS  AC6 items follow a stated ordering rule: rule stated; the agenda is exactly what the rule gives (goal first, then priority, then ID, stop at the first that does not fit); over the time box, in order: KB-212, KB-206
+PASS  AC7 opens with a one-line summary of the outcomes: first line after the title is the summary; its count, time box and titles match the agenda exactly
+RESULT: 2 of 7 checks FAIL
+OK: the check failed as it should (exit 1)
+
+--- planted fault: agenda rows 1 and 4 swapped (breaks the ordering rule) (the check must FAIL)
+agenda check: copy with planted fault
+PASS  AC1 every agenda item is a completed work item: 5 items: KB-204, KB-202, KB-211, KB-201, KB-205
+PASS  AC2 every agenda item links evidence that exists: all links open a file that names its item
+PASS  AC3 done-without-evidence items are in a separate gap section: expected KB-203, KB-207; gap section lists KB-203, KB-207
+PASS  AC4 no unfinished or partly finished item is on the agenda: unfinished/partly finished: KB-208, KB-209, KB-210; on the agenda: none
+PASS  AC5 fits the stated time box and says what was left out: 29 of 30 minutes planned; 12 of 12 work items accounted for exactly once; 5 items under Left out; sprint goal status: 3 of 6 goal items shown
+FAIL  AC6 items follow a stated ordering rule: rule stated; the rule gives KB-201, KB-202, KB-211, KB-204, KB-205, the agenda has KB-204, KB-202, KB-211, KB-201, KB-205; over the time box, in order: KB-212, KB-206
+FAIL  AC7 opens with a one-line summary of the outcomes: first line after the title is not a summary whose count, time box and titles match the agenda
+RESULT: 2 of 7 checks FAIL
+OK: the check failed as it should (exit 1)
+
+--- planted fault: time box changed to 20 minutes (29 planned no longer fits) (the check must FAIL)
+agenda check: copy with planted fault
+PASS  AC1 every agenda item is a completed work item: 5 items: KB-201, KB-202, KB-211, KB-204, KB-205
+PASS  AC2 every agenda item links evidence that exists: all links open a file that names its item
+PASS  AC3 done-without-evidence items are in a separate gap section: expected KB-203, KB-207; gap section lists KB-203, KB-207
+PASS  AC4 no unfinished or partly finished item is on the agenda: unfinished/partly finished: KB-208, KB-209, KB-210; on the agenda: none
+FAIL  AC5 fits the stated time box and says what was left out: 29 of 20 minutes planned; 12 of 12 work items accounted for exactly once; 5 items under Left out; sprint goal status: 3 of 6 goal items shown
+FAIL  AC6 items follow a stated ordering rule: rule stated; the rule gives KB-201, KB-202, the agenda has KB-201, KB-202, KB-211, KB-204, KB-205; over-the-time-box list should be KB-211, KB-204, KB-205, KB-212, KB-206, is KB-212, KB-206
+FAIL  AC7 opens with a one-line summary of the outcomes: first line after the title is not a summary whose count, time box and titles match the agenda
+RESULT: 3 of 7 checks FAIL
+OK: the check failed as it should (exit 1)
+
+--- planted fault: agenda.html hand-edited after generation (the check must FAIL)
+agenda check: copy with planted fault
+PASS  AC1 every agenda item is a completed work item: 5 items: KB-201, KB-202, KB-211, KB-204, KB-205
+PASS  AC2 every agenda item links evidence that exists: all links open a file that names its item
+PASS  AC3 done-without-evidence items are in a separate gap section: expected KB-203, KB-207; gap section lists KB-203, KB-207
+PASS  AC4 no unfinished or partly finished item is on the agenda: unfinished/partly finished: KB-208, KB-209, KB-210; on the agenda: none
+PASS  AC5 fits the stated time box and says what was left out: 29 of 30 minutes planned; 12 of 12 work items accounted for exactly once; 5 items under Left out; sprint goal status: 3 of 6 goal items shown
+PASS  AC6 items follow a stated ordering rule: rule stated; the agenda is exactly what the rule gives (goal first, then priority, then ID, stop at the first that does not fit); over the time box, in order: KB-212, KB-206
+PASS  AC7 opens with a one-line summary of the outcomes: first line after the title is the summary; its count, time box and titles match the agenda exactly
+FAIL  REGEN agenda.md and agenda.html come from the generator: regenerating changes agenda.html
+RESULT: 1 of 8 checks FAIL
+OK: the check failed as it should (exit 1)
+
+--- 4. the generator refuses a duplicate ID or a split table (nothing written) and does not treat an unknown status as finished
+REFUSED: work item KB-201 appears twice. Nothing written.
+OK: duplicate ID KB-201 refused (exit 2), no agenda written
+REFUSED: a table row after the table's end (a blank line splits the table): '| KB-213 | Delete a saved recipe | Done | yes | 1 | 2/2 | no'. Nothing written.
+OK: a row after a blank line (KB-213) refused (exit 2), no agenda written
+OK: unknown status 'Shipped' is not assumed finished; KB-201 is listed under Left out, Record needs fixing, not on the agenda
+
+--- 5. the real folder is unchanged by the planted-fault runs (file hashes before and after) and still passes
+OK: every file in participant/context/scrum/review has the same hash as before the planted-fault runs
+agenda check: participant/context/scrum/review
+PASS  AC1 every agenda item is a completed work item: 5 items: KB-201, KB-202, KB-211, KB-204, KB-205
+PASS  AC2 every agenda item links evidence that exists: all links open a file that names its item
+PASS  AC3 done-without-evidence items are in a separate gap section: expected KB-203, KB-207; gap section lists KB-203, KB-207
+PASS  AC4 no unfinished or partly finished item is on the agenda: unfinished/partly finished: KB-208, KB-209, KB-210; on the agenda: none
+PASS  AC5 fits the stated time box and says what was left out: 29 of 30 minutes planned; 12 of 12 work items accounted for exactly once; 5 items under Left out; sprint goal status: 3 of 6 goal items shown
+PASS  AC6 items follow a stated ordering rule: rule stated; the agenda is exactly what the rule gives (goal first, then priority, then ID, stop at the first that does not fit); over the time box, in order: KB-212, KB-206
+PASS  AC7 opens with a one-line summary of the outcomes: first line after the title is the summary; its count, time box and titles match the agenda exactly
+PASS  REGEN agenda.md and agenda.html come from the generator: agenda.md and agenda.html are byte-identical when regenerated
+RESULT: all 8 checks pass
+
+redaction: no home, temp or user path in this log
+OVERALL: PASS (real agenda passes all checks; every planted fault was caught; duplicate ID and split table refused; unknown status not treated as finished)

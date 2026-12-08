@@ -282,3 +282,8 @@ Every change this application made to your files, newest last.
 - `2026-12-08T18:02:48Z` scrum-standup-digest: locally_validated → submitted (Ask a reviewer to decide.)
 - `2026-12-08T18:02:48Z` Submitted scrum-standup-digest for review as submission-20261208180248-7f3a0f.
 - `2026-12-08T18:05:29Z` Review of scrum-standup-digest: approved by Claude (automated reviewer).
+- `2026-12-08T18:06:32Z` Started scrum-review-agenda as attempt scrum-attempt-002.
+- `2026-12-08T19:58:06Z` scrum-review-agenda: in_progress → evidence_ready (Assert that the required proof is assembled.)
+- `2026-12-08T19:58:26Z` scrum-review-agenda: evidence_ready → locally_validated (Record that every required validator returned a qualifying result.)
+- `2026-12-08T19:58:49Z` scrum-review-agenda: locally_validated → submitted (Ask a reviewer to decide.)
+- `2026-12-08T19:58:49Z` Submitted scrum-review-agenda for review as submission-20261208195849-59e7ec.
