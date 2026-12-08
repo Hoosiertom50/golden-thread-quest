@@ -323,8 +323,9 @@ def key_search(base: str, project: str, label: str) -> list[tuple[str, str]]:
     found = []
     for issue in issues:
         key, iid = q36.obj(issue).get("key"), str(q36.obj(issue).get("id"))
-        if isinstance(key, str) and cat.KEY.fullmatch(key) and re.fullmatch(r"[1-9][0-9]{0,17}", iid):
-            found.append((key, iid))
+        if not (isinstance(key, str) and cat.KEY.fullmatch(key) and re.fullmatch(r"[1-9][0-9]{0,17}", iid)):
+            raise CannotRun("Jira's search answer listed an item with no usable key or identifier")
+        found.append((key, iid))
     return found
 
 
@@ -337,9 +338,13 @@ def same_title(base: str, project: str, summary: str) -> list[str]:
         if token:
             path += f"&nextPageToken={quote(token)}"
         page = q36.jira(base, path)
-        for issue in page.get("issues") if isinstance(page.get("issues"), list) else []:
+        if not isinstance(page.get("issues"), list):
+            raise CannotRun("Jira's search answer had no list of issues")
+        for issue in page["issues"]:
             title = q36.obj(q36.obj(issue).get("fields")).get("summary")
-            if isinstance(title, str) and " ".join(title.casefold().split()) == want:
+            if not isinstance(title, str):
+                raise CannotRun("Jira's search answer listed an item with no title")
+            if " ".join(title.casefold().split()) == want:
                 keys.append(str(q36.obj(issue).get("key")))
         token = page.get("nextPageToken")
         if page.get("isLast", True) is True or not isinstance(token, str) or not token:

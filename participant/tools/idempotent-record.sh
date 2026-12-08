@@ -48,6 +48,7 @@ trap 'exit 130' INT TERM
 
 tell() { printf '\n>>> %s\n' "$*" > /dev/tty; }                     # instructions: on screen only
 head_() { printf '%s\n' "$*" >> "$LOGS/$LOG.txt.part"; }            # a line in the log
+failed() { echo "$1 didn't finish cleanly (see the exit status above); stopping. The log is kept as incomplete."; exit 2; }
 run() {                                                              # one run of the tool, shown and logged
   head_ ""; head_ "\$ .venv/bin/python $TOOL $*"
   "$PY" "$TOOL" "$@" 2>&1 | tee -a "$LOGS/$LOG.txt.part"
@@ -115,7 +116,7 @@ for n in 1 2 3; do
   tell "Not found yet (Jira's search can lag); waiting 60 s before rerun $((n + 1))."; sleep 60
 done
 head_ ""; head_ "== One more run: DR-001 is recorded now, so it is read back and its key checked; nothing is sent"
-run create "$D/DR-001.md"
+run create "$D/DR-001.md" || failed "that run"
 finish interrupted-run
 
 # ---------------------------------------------------------------- confirmation.txt, part 2
@@ -137,19 +138,19 @@ finish confirmation
 # ---------------------------------------------------------------- rerun.txt
 LOG=rerun; started
 head_ "The approved workflow run again for DR-002 (and DR-001): no duplicate, nothing sent."
-run create "$D/DR-002.md"
-run create "$D/DR-001.md"
+run create "$D/DR-002.md" || failed "that run"
+run create "$D/DR-001.md" || failed "that run"
 KEY=$(grep -o '| DR-002 | gtq-key-DR-002 | [A-Z0-9_]*-[0-9]* ' "$RESULT" | awk '{print $6}')
 head_ ""; head_ "== Stretch: the title of $KEY changed by hand in Jira, then the workflow run again"
 tell "In your browser, open $KEY in Jira and change its title (add ' (edited)' to the end). Leave the labels alone. Press Enter here when saved."
 read -r _ < /dev/tty
 head_ "(Tom pressed Enter after changing $KEY's title in the Jira browser, at $(date '+%I:%M:%S %p' | sed 's/^0//').)"
-run create "$D/DR-002.md"
+run create "$D/DR-002.md" || failed "that run"
 if ! tail -n 4 "$LOGS/$LOG.txt.part" | grep -q 'differs: summary'; then
   tell "That run still shows the old title (the edit wasn't saved yet?). Check $KEY in Jira, then press Enter to run once more."
   read -r _ < /dev/tty
   head_ ""; head_ "(The run above still saw the old title; run once more after Tom checked the edit was saved.)"
-  run create "$D/DR-002.md"
+  run create "$D/DR-002.md" || failed "that run"
   tail -n 4 "$LOGS/$LOG.txt.part" | grep -q 'differs: summary' || head_ "(The title change still isn't seen: the stretch goal is not shown by this log.)"
 fi
 finish rerun; DONE=1
