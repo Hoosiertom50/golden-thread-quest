@@ -332,8 +332,8 @@ def key_search(base: str, project: str, label: str) -> list[tuple[str, str]]:
     issues = page.get("issues")
     if not isinstance(issues, list):
         raise CannotRun("Jira's search answer had no list of issues")
-    if page.get("isLast") is False or page.get("nextPageToken"):
-        raise CannotRun("Jira's search answer wasn't complete (it has more pages), so it can't show the key is unused")
+    if page.get("isLast") is not True or page.get("nextPageToken"):
+        raise CannotRun("Jira's search answer wasn't marked complete (isLast), so it can't show the key is unused")
     found = []
     for issue in issues:
         key, iid = q36.obj(issue).get("key"), str(q36.obj(issue).get("id"))
