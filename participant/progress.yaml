@@ -428,9 +428,10 @@ attempts:
   quest_id: scrum-standup-digest
   quest_version: 1
   content_hash: sha256:f2a28c60b7bdd71a3aefba70b766a9f77bcd0f4a083a701406d06cdc88627c1a
-  state: submitted
+  state: verified
   started_at: '2026-12-08T16:25:13Z'
-  updated_at: '2026-12-08T18:02:48Z'
+  updated_at: '2026-12-08T18:05:29Z'
   evidence_path: participant/evidence/scrum-standup-digest/scrum-attempt-001
   submission_id: submission-20261208180248-7f3a0f
-updated_at: '2026-12-08T18:02:48Z'
+  review_id: review-20261208180529-3b6041
+updated_at: '2026-12-08T18:05:29Z'

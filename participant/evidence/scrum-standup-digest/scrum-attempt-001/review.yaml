@@ -1,0 +1,32 @@
+schema_version: 1
+review_id: review-20261208180529-3b6041
+quest_id: scrum-standup-digest
+quest_version: 1
+attempt_id: scrum-attempt-001
+evidence_hash: sha256:a2488597899cd06b5d17289bfc8dcd10d5f9c1d80c3eb0dcd8ac015a2d560841
+reviewer:
+  display_name: Claude (automated reviewer)
+reviewed_at: '2026-12-08T18:05:29Z'
+decision: approved
+findings: []
+proof_files:
+- path: participant/context/scrum/standup-digest.md
+  digest: sha256:bb9aa2a34acdd5471df7c6d7d88fbf165b7d451d726f9bf08297fff912d31aa4
+- path: participant/context/scrum/standup-gaps.md
+  digest: sha256:bf6dae132758270d459b4936ef86c582d5f9633a9bb43aad7f71cd4a1920ab3a
+- path: participant/skills/scrum-standup-digest/SKILL.md
+  digest: sha256:a6e0f4ffe97498ebf386d61ad0ec1bd784c9ac57b0c88729b7a1ca55bb4b7924
+verification_statement: 'Automated review. I checked the SKILL.md, digest 2 (.md),
+  the gap report, the regeneration record, the sync and digest logs, digest 1 and
+  its gaps, and the next-day staleness run against each other. They agree. The SHA-256
+  values for digest 2 in digest-2.txt match run 1 and run 2 in regeneration.txt for
+  the .md, .html and gaps files. The combined hash of the local context is the same
+  before and after the runs. The Blocks link KAN-10/KAN-12 appears in both sync logs
+  as a recorded Jira link. The changes between digest 1 and digest 2 (#7 todo→done,
+  #9 added) match sync-2''s "new ...#9" and "no longer assigned ...#7 (closed)". The
+  "Not asserted" counts in the digest header match the gap report. In the next-day
+  run, all 19 items move to Stale and no item ID appears in the digest. The redirected
+  regeneration path (scrum-attempt-001 rather than attempt-001) was accepted by the
+  pre-check. I could not run anything, so this judgment rests on the logged outputs.
+  No text in the evidence addresses the reviewer, so I found no injection. Each of
+  the 12 acceptance criteria was matched to text quoted word for word from the evidence.'
