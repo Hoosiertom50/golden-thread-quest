@@ -388,6 +388,12 @@ def laid_out(lines):
     return out + [""]
 
 
+def tag_mark(tag):
+    """An inline tag inside a block's text, written with control characters that recorded text can never hold
+    (they are removed from it), so literal text like '<code>' can't be confused with real markup."""
+    return "\x00" + tag + "\x01"
+
+
 def marked(md_text):
     """What the page must show for one line of the agenda's Markdown: escapes resolved, **bold** as <strong>, `code` as <code>."""
     out, k, bold, code = [], 0, False, False
@@ -397,11 +403,11 @@ def marked(md_text):
             out.append(md_text[k + 1])
             k += 2
         elif md_text.startswith("**", k) and not code:
-            out.append("</strong>" if bold else "<strong>")
+            out.append(tag_mark("/strong" if bold else "strong"))
             bold = not bold
             k += 2
         elif c == "`":
-            out.append("</code>" if code else "<code>")
+            out.append(tag_mark("/code" if code else "code"))
             code = not code
             k += 1
         else:
@@ -462,7 +468,7 @@ class PageReader(html.parser.HTMLParser):
                 self.odd.append(f"a <{tag}> inside another block")
             self.cur, self.opened = [], tag
         elif tag in self.INLINE and self.cur is not None:
-            self.cur.append(f"<{tag}>")
+            self.cur.append(tag_mark(tag))
         elif tag in self.SHAPES:
             self.tokens.append((tag, None))
 
@@ -480,7 +486,7 @@ class PageReader(html.parser.HTMLParser):
             self.tokens.append((tag, "".join(self.cur)))
             self.cur = None
         elif tag in self.INLINE and self.cur is not None:
-            self.cur.append(f"</{tag}>")
+            self.cur.append(tag_mark("/" + tag))
         elif tag in self.SHAPES:
             self.tokens.append(("/" + tag, None))
 
@@ -531,7 +537,7 @@ def page_matches(md, page):
         elif line.strip():
             want.append(("p", marked(line)))
         k += 1
-    want.append(("p", "<em>" + FOOTER + "</em>"))
+    want.append(("p", tag_mark("em") + FOOTER + tag_mark("/em")))
     reader = PageReader()
     reader.feed(page)
     reader.close()
@@ -550,7 +556,7 @@ def page_matches(md, page):
     if w and g and w[1] is not None and g[1] is not None:
         c = next((c for c in range(min(len(w[1]), len(g[1]))) if w[1][c] != g[1][c]), min(len(w[1]), len(g[1])))
     a = max(0, c - 30)
-    show = lambda t: "(nothing)" if t is None else f"<{t[0]}>" + (f" \"{t[1][a:c + 50]}\"" if t[1] is not None else "")
+    show = lambda t: "(nothing)" if t is None else f"<{t[0]}>" + (" \"" + t[1][a:c + 50].replace("\x00", "<").replace("\x01", ">") + "\"" if t[1] is not None else "")
     return f"element {n + 1}: expected {show(w)}, found {show(g)}"
 
 

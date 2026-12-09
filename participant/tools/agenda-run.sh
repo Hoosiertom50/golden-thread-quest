@@ -199,6 +199,6 @@ if grep -qE '/Users/|/home/|/private/|/var/folders' "$OUT.red"; then say_red "re
 else say_red "redaction: no home, temp or user path in this log"; fi
 [ $BAD -eq 0 ] && say_red "OVERALL: PASS (two runs identical; ready items listed; real agenda passes all checks; all 12 planted faults caught at their intended checks; unreadable values listed, not guessed; duplicate ID, unknown pinned item and pin on a ready item refused)" \
                || say_red "OVERALL: FAIL (see PROBLEM lines)"
-cp "$OUT.red" "$LOG"
+if ! cp "$OUT.red" "$LOG"; then echo "PROBLEM: could not save $LOG"; exit 1; fi
 tail -1 "$LOG"
 exit $BAD
