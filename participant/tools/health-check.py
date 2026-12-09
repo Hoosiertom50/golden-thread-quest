@@ -26,7 +26,7 @@ STATUSES = ["To Do", "In Progress", "In Review", "Done"]
 STARTED = ("In Progress", "In Review")
 FIELDS = ["ID", "Title", "Status", "Assignee", "Points", "Created", "Updated", "Blocked by", "Depends on"]
 GOOD_ID = re.compile(r"KB-[1-9][0-9]{0,5}")
-ANY_ID = re.compile(r"(?i)kb\s*-?\s*[0-9]+")
+ANY_ID = re.compile(r"(?i)kb\s*-?\s*\d+")
 NOT_A_VALUE = {"tbd", "tba", "n/a", "na", "none", "unknown", "?", "-", "--", "nobody", "yes", "no", "null"}
 SAYS_NO_BLOCKER = {"no blocker", "no blockers", "not blocked", "nothing", "nil", "n.a"}
 DATE = r"[0-9]{2}-[0-9]{2}-[0-9]{4}"
@@ -234,7 +234,7 @@ def work_out(s):
             x["upd"] = to_date(u)
         b = r["Blocked by"]
         low = b.lower().rstrip(".").strip()
-        if not b:
+        if not esc(b):
             gaps.append((i, "Blocked by", "missing", blk_unknown))
         elif low == "none":
             x["blk"] = ""
@@ -560,8 +560,9 @@ def expected_report(s, o, prev, po, snap_name):
             return (f"- {name}: {len(before)} → {len(after)}; new: {joined(sorted(set(after) - set(before), key=key))}; "
                     f"no longer: {joined(sorted(stopped, key=key))}"
                     + (f"; now not judged (see Gaps): {joined(sorted(unknown_now, key=key))}" if unknown_now else "") + ".")
-        c7.append(moved("Aging", po["aging"], o["aging"], o["unjudged"]))
-        c7.append(moved("Blocked", po["blocked"], o["blocked"], o["blk_unknown"]))
+        status_unknown = {i for i in o["it"] if o["it"][i]["status"] is None}
+        c7.append(moved("Aging", po["aging"], o["aging"], set(o["unjudged"]) | status_unknown))
+        c7.append(moved("Blocked", po["blocked"], o["blocked"], set(o["blk_unknown"]) | status_unknown))
         pk = {(x, y) for x, _, y, _ in po["risks"]}
         ck = {(x, y) for x, _, y, _ in o["risks"]}
 

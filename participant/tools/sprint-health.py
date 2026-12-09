@@ -51,7 +51,7 @@ def says_not_blocked(text):
     return core in ("unblocked", "no longer blocked", "resolved", "cleared", "nothing")
 
 
-ID_LIKE = re.compile(r"(?i)kb\s*-?\s*[0-9]+")
+ID_LIKE = re.compile(r"(?i)kb\s*-?\s*\d+")  # any digits, so 'KB-３１２' is caught as an ID written wrongly
 
 
 class Refused(Exception):
@@ -320,7 +320,7 @@ def read_items(snap):
             it["updated"] = parse_date(u)
         b = r["Blocked by"]
         bl = b.lower().rstrip(".").strip()
-        if not b:
+        if not clean(b):  # empty, or only invisible characters
             gap(i, "Blocked by", "missing", no_block)
         elif bl == "none":
             it["blocked"] = ""
@@ -747,8 +747,9 @@ def changes(prev, snap, a):
         out.append(f"- Note: the work-in-progress limit changed from {lim(prev['wip_limit'])} to {lim(snap['wip_limit'])}.")
     out.append(f"- Done: {len(pa['by_status']['Done'])} of {len(pa['known'])} → {len(a['by_status']['Done'])} of {len(a['known'])}; "
                f"newly Done: {ids(sorted(set(a['by_status']['Done']) - set(pa['by_status']['Done']), key=num))}.")
-    out.append(delta("Aging", pa["aging"], a["aging"], a["aging_unjudged"]))
-    out.append(delta("Blocked", pa["blocked"], a["blocked"], a["blocked_unknown"]))
+    no_status = [i for i, it in a["items"].items() if it["status"] is None]
+    out.append(delta("Aging", pa["aging"], a["aging"], a["aging_unjudged"] + no_status))
+    out.append(delta("Blocked", pa["blocked"], a["blocked"], a["blocked_unknown"] + no_status))
     pr = {f"{r['from']}→{r['to']}" for r in pa["risks"]}
     cr = {f"{r['from']}→{r['to']}" for r in a["risks"]}
     key = lambda s: (num(s.split("→")[0]), num(s.split("→")[1]))
