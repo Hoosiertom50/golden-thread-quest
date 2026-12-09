@@ -1,0 +1,32 @@
+schema_version: 1
+review_id: review-20261209201200-81cdd5
+quest_id: scrum-scope-change
+quest_version: 1
+attempt_id: scrum-attempt-005
+evidence_hash: sha256:83957e35e19cf12b5b0f10e61ff296b8aa9612e236341973f4b9b9de3448b544
+reviewer:
+  display_name: Claude (automated reviewer)
+reviewed_at: '2026-12-09T20:12:00Z'
+decision: approved
+findings: []
+proof_files:
+- path: participant/context/scrum/scope/scope-change.md
+  digest: sha256:231c0bf5a2a76b2611ad6427e4a3c86f2fa248d33d3fe7c9c7051fadf38512aa
+- path: participant/context/scrum/scope/snapshots.md
+  digest: sha256:2a99552e6555c39a4acc3205e5c10c76a9692eab9aa75dd6cbfc7b3af0aaf027
+verification_statement: 'Automated review. I read all four evidence files and checked
+  them against each other. Summing the snapshots by hand: the start has 14 items for
+  30 points, the later snapshot has 13 items for 30 points, the 3 added items total
+  12 points, the 4 removed items total 12 points, and the re-estimates are +3 (KB-411)
+  and -3 (KB-414). These figures match the report and the run record. The evidence
+  sits in scrum-attempt-005 rather than attempt-001, and PROOF.md explains why. The
+  run record includes two byte-identical runs, a run on identical snapshots that reports
+  "No change", the noise section copied into the log, and planted faults that fail
+  at the intended checks. Some descriptions were reworded without changing the estimate.
+  The participant counts KB-409''s rewording as material because the product owner
+  recorded it as a scope change, and treats KB-404''s as noise because she recorded
+  it as a clarification. KB-401 has no decision yet, so it is shown, not counted,
+  and flagged for fixing. That is a sensible and openly stated reading of AC 4 and
+  AC 5. No text in the evidence addresses the reviewer, so I found no prompt injection.
+  Each of the 7 acceptance criteria was matched to text quoted word for word from
+  the evidence.'

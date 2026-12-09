@@ -468,9 +468,10 @@ attempts:
   quest_id: scrum-scope-change
   quest_version: 1
   content_hash: sha256:d6be56dfa18fa0ac48f4f63e1fa0abfd6d05bf6df8fec839e3a2e48da809ae6c
-  state: submitted
+  state: verified
   started_at: '2026-12-09T18:14:37Z'
-  updated_at: '2026-12-09T20:07:48Z'
+  updated_at: '2026-12-09T20:12:00Z'
   evidence_path: participant/evidence/scrum-scope-change/scrum-attempt-005
   submission_id: submission-20261209200748-c9b648
-updated_at: '2026-12-09T20:07:48Z'
+  review_id: review-20261209201200-81cdd5
+updated_at: '2026-12-09T20:12:00Z'
