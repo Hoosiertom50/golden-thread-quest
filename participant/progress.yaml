@@ -454,4 +454,13 @@ attempts:
   evidence_path: participant/evidence/scrum-sprint-health/scrum-attempt-003
   submission_id: submission-20261209144901-c4be6e
   review_id: review-20261209145125-f90f23
-updated_at: '2026-12-09T14:51:25Z'
+- attempt_id: scrum-attempt-004
+  quest_id: scrum-refinement-agenda
+  quest_version: 1
+  content_hash: sha256:9438572ef86031ca7c51e67da88573449b9813f71253859e56a7cdd0131b86fc
+  state: submitted
+  started_at: '2026-12-09T14:53:48Z'
+  updated_at: '2026-12-09T18:02:07Z'
+  evidence_path: participant/evidence/scrum-refinement-agenda/scrum-attempt-004
+  submission_id: submission-20261209180207-7cffb0
+updated_at: '2026-12-09T18:02:07Z'

@@ -1,0 +1,15 @@
+schema_version: 1
+submission_id: submission-20261209180207-7cffb0
+quest_id: scrum-refinement-agenda
+quest_version: 1
+attempt_id: scrum-attempt-004
+content_hash: sha256:9438572ef86031ca7c51e67da88573449b9813f71253859e56a7cdd0131b86fc
+evidence_hash: sha256:fc6a22f2150671e683e0ab9a9cb0d301f8db695d08ffea8c4201f6f88d79e25e
+submitted_at: '2026-12-09T18:02:07Z'
+submitted_by: thomascarter
+secret_scan_clean: true
+proof_files:
+- path: participant/context/scrum/refinement/agenda.md
+  digest: sha256:2913069107ee565a949b0848a5dd0fce9e1a0dacab60cf3662c05b6fd3097242
+- path: participant/context/scrum/refinement/backlog.md
+  digest: sha256:4ad063fadd569944d59fc8486d9f4fecdd930c165d437d8043d7a6caab20a522

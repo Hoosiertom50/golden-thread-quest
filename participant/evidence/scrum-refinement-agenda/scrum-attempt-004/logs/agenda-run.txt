@@ -1,0 +1,255 @@
+scrum-refinement-agenda run record
+recorded: 12-09-2026 12:48:12 PM EST
+commit: bda1842. Some quest files differ from that commit (not committed yet), so these hashes (first 16 hex of sha256) identify them:
+  participant/tools/refinement-agenda.py b7f640cdbf0c2a1b
+  participant/tools/refinement-check.py 8dcc35bc012949dc
+  participant/tools/agenda-run.sh 4e403530ea49f171
+  participant/context/scrum/refinement/backlog.md 238a6d45cbad4e94
+
+--- 0. check the agenda as found, before regenerating it (a stale or hand-edited agenda must not be hidden)
+$ python3 participant/tools/refinement-check.py
+OK: the agenda on disk already matches the backlog (OVERALL: PASS)
+
+--- 1. generate the agenda: run 1
+$ python3 participant/tools/refinement-agenda.py
+written: agenda.md (86 lines) and agenda.html
+run 1: agenda.md sha256 eff9520ffa670850e6d9fa4853050075ae9f40e76218a14adeaf268ecb1fa095
+run 1: agenda.html sha256 a2c41a3b4155383843152f4aa7896a2e140daf67bee60e20a21dec43066f11f8
+run 1 order (agenda, then left out for time): KB-405 KB-411 KB-415 KB-402 KB-414 KB-403 KB-408 KB-407 KB-416 KB-418 KB-410
+
+--- 2. generate the agenda again from the same backlog: run 2
+$ python3 participant/tools/refinement-agenda.py
+written: agenda.md (86 lines) and agenda.html
+run 2: agenda.md sha256 eff9520ffa670850e6d9fa4853050075ae9f40e76218a14adeaf268ecb1fa095
+run 2: agenda.html sha256 a2c41a3b4155383843152f4aa7896a2e140daf67bee60e20a21dec43066f11f8
+run 2 order (agenda, then left out for time): KB-405 KB-411 KB-415 KB-402 KB-414 KB-403 KB-408 KB-407 KB-416 KB-418 KB-410
+OK: run 1 and run 2 are byte-identical (cmp finds no difference), so the order is the same
+
+--- 3. the items excluded as ready (copied from agenda.md)
+## 4. Excluded as ready
+
+Each of these meets all five parts of the readiness standard; the values are shown.
+
+| Item | Criteria | Points | Open questions | Depends on | Risk |
+|---|---|---|---|---|---|
+| KB-401 Household members list | 3 | 5 | 0 | none | Low |
+| KB-404 Dark mode | 2 | 3 | 0 | none | Low |
+| KB-406 Weekly plan PDF export | 3 | 5 | 0 | none | Low |
+| KB-409 Accessible colour palette | 2 | 2 | 0 | none | Low |
+| KB-412 Recipe import from a web page | 2 | 5 | 0 | none | Medium |
+| KB-413 Meal plan templates | 1 | 3 | 0 | none | Low |
+| KB-417 Notification preferences | 2 | 3 | 0 | none | Low |
+
+
+--- 4. check the real agenda (must PASS)
+$ python3 participant/tools/refinement-check.py
+PASS Header and summary (AC3 order stated, AC5 time box stated): summary, time box 60 minutes, readiness standard, order rule and source hash match the backlog
+PASS AC3 the weighting is stated: every weight and minute value matches
+PASS AC1, AC2, AC5, AC7 agenda items, reasons, signal values and fit: 6 items in order (KB-405, KB-411, KB-415, KB-402, KB-414, KB-403), 59 of 60 minutes; every reason names its signal and value
+PASS AC5 what was left out is listed: 5 left out for time (KB-408, KB-407, KB-416, KB-418, KB-410)
+PASS AC4 ready items are excluded: 7 ready items excluded (KB-401, KB-404, KB-406, KB-409, KB-412, KB-413, KB-417), none of them on the agenda
+PASS Records that need fixing are not guessed: none, and none needed
+PASS Stretch: the effect of the pin: the order without the pin and every move match
+PASS AC6 agenda.html shows what agenda.md says: the same headings, paragraphs, lists and tables, cell by cell, the agenda's title, the fixed style sheet, and no other tag, attribute or text (read independently)
+PASS AC6 generating twice gives the same order: two fresh runs are byte-identical to each other and to agenda.md; agenda.html matches byte for byte
+OVERALL: PASS
+
+--- 5. planted faults, each on a throwaway copy of the agenda
+
+--- planted fault: KB-411's reasons removed from its agenda row (the check must FAIL, at: AC1, AC2, AC5, AC7)
+$ python3 participant/tools/refinement-check.py --dir <copy> --no-regen
+PASS Header and summary (AC3 order stated, AC5 time box stated): summary, time box 60 minutes, readiness standard, order rule and source hash match the backlog
+PASS AC3 the weighting is stated: every weight and minute value matches
+FAIL AC1, AC2, AC5, AC7 agenda items, reasons, signal values and fit: line 6 of this section differs from character 54. Expected: "Shared shopping list sync | High | 11 | needed for the next sprint goal: Sprint goal = yes (+5); unresolved dependency: ". Found: "Shared shopping list sync | High | 11 |  | 8 | 8-16 |"
+PASS AC5 what was left out is listed: 5 left out for time (KB-408, KB-407, KB-416, KB-418, KB-410)
+PASS AC4 ready items are excluded: 7 ready items excluded (KB-401, KB-404, KB-406, KB-409, KB-412, KB-413, KB-417), none of them on the agenda
+PASS Records that need fixing are not guessed: none, and none needed
+PASS Stretch: the effect of the pin: the order without the pin and every move match
+FAIL AC6 agenda.html shows what agenda.md says: element 93: expected <td> "", found <td> "needed for the next sprint goal: Sprint goal = yes"
+SKIP AC6 regeneration (--no-regen)
+OVERALL: FAIL
+OK: the check failed as it should (exit 1, FAIL AC1, AC2, AC5, AC7)
+
+--- planted fault: KB-414's signal value changed from 2 open questions to 1 (the check must FAIL, at: AC1, AC2, AC5, AC7)
+$ python3 participant/tools/refinement-check.py --dir <copy> --no-regen
+PASS Header and summary (AC3 order stated, AC5 time box stated): summary, time box 60 minutes, readiness standard, order rule and source hash match the backlog
+PASS AC3 the weighting is stated: every weight and minute value matches
+FAIL AC1, AC2, AC5, AC7 agenda items, reasons, signal values and fit: line 9 of this section differs from character 75. Expected: " | 8 | open questions: Open questions = 2 (+4); high risk: Risk = High (+2); estimate missing or above the limit: Points". Found: " | 8 | open questions: Open questions = 1 (+4); high risk: Risk = High (+2); estimate missing or above the limit: Points"
+PASS AC5 what was left out is listed: 5 left out for time (KB-408, KB-407, KB-416, KB-418, KB-410)
+PASS AC4 ready items are excluded: 7 ready items excluded (KB-401, KB-404, KB-406, KB-409, KB-412, KB-413, KB-417), none of them on the agenda
+PASS Records that need fixing are not guessed: none, and none needed
+PASS Stretch: the effect of the pin: the order without the pin and every move match
+FAIL AC6 agenda.html shows what agenda.md says: element 120: expected <td> "n questions: Open questions = 1 (+4); high risk: Risk = High (+2); estimate miss", found <td> "n questions: Open questions = 2 (+4); high risk: Risk = High (+2); estimate miss"
+SKIP AC6 regeneration (--no-regen)
+OVERALL: FAIL
+OK: the check failed as it should (exit 1, FAIL AC1, AC2, AC5, AC7)
+
+--- planted fault: KB-415 and KB-402 swapped on the agenda (the check must FAIL, at: AC1, AC2, AC5, AC7)
+$ python3 participant/tools/refinement-check.py --dir <copy> --no-regen
+PASS Header and summary (AC3 order stated, AC5 time box stated): summary, time box 60 minutes, readiness standard, order rule and source hash match the backlog
+PASS AC3 the weighting is stated: every weight and minute value matches
+FAIL AC1, AC2, AC5, AC7 agenda items, reasons, signal values and fit: line 7 of this section differs from character 11. Expected: "| 3 | KB-415 Household roles: who can edit the plan | High | 10 | needed for the next spri". Found: "| 3 | KB-402 Share a plan by invite link | High | 9 | needed for the next sprint goal: Spr"
+PASS AC5 what was left out is listed: 5 left out for time (KB-408, KB-407, KB-416, KB-418, KB-410)
+PASS AC4 ready items are excluded: 7 ready items excluded (KB-401, KB-404, KB-406, KB-409, KB-412, KB-413, KB-417), none of them on the agenda
+PASS Records that need fixing are not guessed: none, and none needed
+PASS Stretch: the effect of the pin: the order without the pin and every move match
+FAIL AC6 agenda.html shows what agenda.md says: element 99: expected <td> "KB-402 Share a plan by invite link", found <td> "KB-415 Household roles: who can edit the plan"
+SKIP AC6 regeneration (--no-regen)
+OVERALL: FAIL
+OK: the check failed as it should (exit 1, FAIL AC1, AC2, AC5, AC7)
+
+--- planted fault: stated weight for an unresolved dependency changed from 4 to 3 (the check must FAIL, at: AC3 the weighting)
+$ python3 participant/tools/refinement-check.py --dir <copy> --no-regen
+PASS Header and summary (AC3 order stated, AC5 time box stated): summary, time box 60 minutes, readiness standard, order rule and source hash match the backlog
+FAIL AC3 the weighting is stated: line 8 of this section differs from character 61. Expected: "ncy | Depends on ends in (unresolved) | 4 | 3 |". Found: "ncy | Depends on ends in (unresolved) | 3 | 3 |"
+PASS AC1, AC2, AC5, AC7 agenda items, reasons, signal values and fit: 6 items in order (KB-405, KB-411, KB-415, KB-402, KB-414, KB-403), 59 of 60 minutes; every reason names its signal and value
+PASS AC5 what was left out is listed: 5 left out for time (KB-408, KB-407, KB-416, KB-418, KB-410)
+PASS AC4 ready items are excluded: 7 ready items excluded (KB-401, KB-404, KB-406, KB-409, KB-412, KB-413, KB-417), none of them on the agenda
+PASS Records that need fixing are not guessed: none, and none needed
+PASS Stretch: the effect of the pin: the order without the pin and every move match
+FAIL AC6 agenda.html shows what agenda.md says: element 35: expected <td> "3", found <td> "4"
+SKIP AC6 regeneration (--no-regen)
+OVERALL: FAIL
+OK: the check failed as it should (exit 1, FAIL AC3 the weighting)
+
+--- planted fault: ready item KB-401 dropped from Excluded as ready (the check must FAIL, at: AC4)
+$ python3 participant/tools/refinement-check.py --dir <copy> --no-regen
+PASS Header and summary (AC3 order stated, AC5 time box stated): summary, time box 60 minutes, readiness standard, order rule and source hash match the backlog
+PASS AC3 the weighting is stated: every weight and minute value matches
+PASS AC1, AC2, AC5, AC7 agenda items, reasons, signal values and fit: 6 items in order (KB-405, KB-411, KB-415, KB-402, KB-414, KB-403), 59 of 60 minutes; every reason names its signal and value
+PASS AC5 what was left out is listed: 5 left out for time (KB-408, KB-407, KB-416, KB-418, KB-410)
+FAIL AC4 ready items are excluded: line 7 of this section differs from character 8. Expected: "| KB-401 Household members list | 3 | 5 | 0 | none | Low |". Found: "| KB-404 Dark mode | 2 | 3 | 0 | none | Low |"
+PASS Records that need fixing are not guessed: none, and none needed
+PASS Stretch: the effect of the pin: the order without the pin and every move match
+FAIL AC6 agenda.html shows what agenda.md says: element 206: expected <td> "KB-404 Dark mode", found <td> "KB-401 Household members list"
+SKIP AC6 regeneration (--no-regen)
+OVERALL: FAIL
+OK: the check failed as it should (exit 1, FAIL AC4)
+
+--- planted fault: KB-408 dropped from Left out for time (the check must FAIL, at: AC5 what was left out)
+$ python3 participant/tools/refinement-check.py --dir <copy> --no-regen
+PASS Header and summary (AC3 order stated, AC5 time box stated): summary, time box 60 minutes, readiness standard, order rule and source hash match the backlog
+PASS AC3 the weighting is stated: every weight and minute value matches
+PASS AC1, AC2, AC5, AC7 agenda items, reasons, signal values and fit: 6 items in order (KB-405, KB-411, KB-415, KB-402, KB-414, KB-403), 59 of 60 minutes; every reason names its signal and value
+FAIL AC5 what was left out is listed: line 5 of this section differs from character 3. Expected: "| 7 | KB-408 Pantry tracking | Medium | 7 | no acceptance criteria: Criteria = 0 (". Found: "| 8 | KB-407 Ingredient substitution hints | Low | 7 | no acceptance criteria: Cri"
+PASS AC4 ready items are excluded: 7 ready items excluded (KB-401, KB-404, KB-406, KB-409, KB-412, KB-413, KB-417), none of them on the agenda
+PASS Records that need fixing are not guessed: none, and none needed
+PASS Stretch: the effect of the pin: the order without the pin and every move match
+FAIL AC6 agenda.html shows what agenda.md says: element 150: expected <td> "8", found <td> "7"
+SKIP AC6 regeneration (--no-regen)
+OVERALL: FAIL
+OK: the check failed as it should (exit 1, FAIL AC5 what was left out)
+
+--- planted fault: summary says 57 of 60 minutes instead of 59 (the check must FAIL, at: Header)
+$ python3 participant/tools/refinement-check.py --dir <copy> --no-regen
+FAIL Header and summary (AC3 order stated, AC5 time box stated): line 3 of this section differs from character 68. Expected: "nement session: 6 items on the agenda (59 of 60 minutes), starting with the pinned KB-405; 11 items need refinement, 5 l". Found: "nement session: 6 items on the agenda (57 of 60 minutes), starting with the pinned KB-405; 11 items need refinement, 5 l"
+PASS AC3 the weighting is stated: every weight and minute value matches
+PASS AC1, AC2, AC5, AC7 agenda items, reasons, signal values and fit: 6 items in order (KB-405, KB-411, KB-415, KB-402, KB-414, KB-403), 59 of 60 minutes; every reason names its signal and value
+PASS AC5 what was left out is listed: 5 left out for time (KB-408, KB-407, KB-416, KB-418, KB-410)
+PASS AC4 ready items are excluded: 7 ready items excluded (KB-401, KB-404, KB-406, KB-409, KB-412, KB-413, KB-417), none of them on the agenda
+PASS Records that need fixing are not guessed: none, and none needed
+PASS Stretch: the effect of the pin: the order without the pin and every move match
+FAIL AC6 agenda.html shows what agenda.md says: element 2: expected <p> "sion: 6 items on the agenda (57 of 60 minutes), starting with the pinned KB-405;", found <p> "sion: 6 items on the agenda (59 of 60 minutes), starting with the pinned KB-405;"
+SKIP AC6 regeneration (--no-regen)
+OVERALL: FAIL
+OK: the check failed as it should (exit 1, FAIL Header)
+
+--- planted fault: pin effect wrongly says KB-403 no longer fits (the check must FAIL, at: Stretch)
+$ python3 participant/tools/refinement-check.py --dir <copy> --no-regen
+PASS Header and summary (AC3 order stated, AC5 time box stated): summary, time box 60 minutes, readiness standard, order rule and source hash match the backlog
+PASS AC3 the weighting is stated: every weight and minute value matches
+PASS AC1, AC2, AC5, AC7 agenda items, reasons, signal values and fit: 6 items in order (KB-405, KB-411, KB-415, KB-402, KB-414, KB-403), 59 of 60 minutes; every reason names its signal and value
+PASS AC5 what was left out is listed: 5 left out for time (KB-408, KB-407, KB-416, KB-418, KB-410)
+PASS AC4 ready items are excluded: 7 ready items excluded (KB-401, KB-404, KB-406, KB-409, KB-412, KB-413, KB-417), none of them on the agenda
+PASS Records that need fixing are not guessed: none, and none needed
+FAIL Stretch: the effect of the pin: line 14 of this section differs from character 11. Expected: "Time box: nothing drops out; KB-405 now fits.". Found: "Time box: KB-403 no longer fits; KB-405 now fits."
+FAIL AC6 agenda.html shows what agenda.md says: element 280: expected <p> "Time box: KB-403 no longer fits; KB-405 now fits.", found <p> "Time box: nothing drops out; KB-405 now fits."
+SKIP AC6 regeneration (--no-regen)
+OVERALL: FAIL
+OK: the check failed as it should (exit 1, FAIL Stretch)
+
+--- planted fault: backlog changed (KB-404 loses its criteria) but the agenda was not regenerated (the check must FAIL, at: Header)
+$ python3 participant/tools/refinement-check.py --dir <copy> --no-regen
+FAIL Header and summary (AC3 order stated, AC5 time box stated): line 3 of this section differs from character 120. Expected: "tes), starting with the pinned KB-405; 12 items need refinement, 6 left out for time; 6 ready items excluded; 0 records ". Found: "tes), starting with the pinned KB-405; 11 items need refinement, 5 left out for time; 7 ready items excluded; 0 records "
+PASS AC3 the weighting is stated: every weight and minute value matches
+PASS AC1, AC2, AC5, AC7 agenda items, reasons, signal values and fit: 6 items in order (KB-405, KB-411, KB-415, KB-402, KB-414, KB-403), 59 of 60 minutes; every reason names its signal and value
+FAIL AC5 what was left out is listed: line 9 of this section differs from character 12. Expected: "| 11 | KB-404 Dark mode | Low | 3 | no acceptance criteria: Criteria = 0 (+3) | 7 |". Found: "| 11 | KB-410 Payments for premium plans | Medium | 2 | high risk: Risk = High (+2) | 5 |"
+FAIL AC4 ready items are excluded: line 8 of this section differs from character 8. Expected: "| KB-406 Weekly plan PDF export | 3 | 5 | 0 | none | Low |". Found: "| KB-404 Dark mode | 2 | 3 | 0 | none | Low |"
+PASS Records that need fixing are not guessed: none, and none needed
+PASS Stretch: the effect of the pin: the order without the pin and every move match
+PASS AC6 agenda.html shows what agenda.md says: the same headings, paragraphs, lists and tables, cell by cell, the agenda's title, the fixed style sheet, and no other tag, attribute or text (read independently)
+SKIP AC6 regeneration (--no-regen)
+OVERALL: FAIL
+OK: the check failed as it should (exit 1, FAIL Header)
+
+--- planted fault: KB-411 struck through in agenda.html only (independent HTML reading, no regeneration) (the check must FAIL, at: AC6 agenda.html)
+$ python3 participant/tools/refinement-check.py --dir <copy> --no-regen
+PASS Header and summary (AC3 order stated, AC5 time box stated): summary, time box 60 minutes, readiness standard, order rule and source hash match the backlog
+PASS AC3 the weighting is stated: every weight and minute value matches
+PASS AC1, AC2, AC5, AC7 agenda items, reasons, signal values and fit: 6 items in order (KB-405, KB-411, KB-415, KB-402, KB-414, KB-403), 59 of 60 minutes; every reason names its signal and value
+PASS AC5 what was left out is listed: 5 left out for time (KB-408, KB-407, KB-416, KB-418, KB-410)
+PASS AC4 ready items are excluded: 7 ready items excluded (KB-401, KB-404, KB-406, KB-409, KB-412, KB-413, KB-417), none of them on the agenda
+PASS Records that need fixing are not guessed: none, and none needed
+PASS Stretch: the effect of the pin: the order without the pin and every move match
+FAIL AC6 agenda.html shows what agenda.md says: the page has a <s> tag, which the agenda never has
+SKIP AC6 regeneration (--no-regen)
+OVERALL: FAIL
+OK: the check failed as it should (exit 1, FAIL AC6 agenda.html)
+
+--- planted fault: backlog with a duplicate ID (the generator refuses it) next to a ready-made agenda (the check must FAIL, at: Backlog is usable)
+$ python3 participant/tools/refinement-check.py --dir <copy> --no-regen
+FAIL Backlog is usable input: ID used twice: KB-401. The generator must refuse it, so no agenda is right for it.
+OVERALL: FAIL
+OK: the check failed as it should (exit 1, FAIL Backlog is usable)
+
+--- planted fault: agenda.html hand-edited after generation (the check must FAIL, at: AC6)
+$ python3 participant/tools/refinement-check.py --dir <copy>
+PASS Header and summary (AC3 order stated, AC5 time box stated): summary, time box 60 minutes, readiness standard, order rule and source hash match the backlog
+PASS AC3 the weighting is stated: every weight and minute value matches
+PASS AC1, AC2, AC5, AC7 agenda items, reasons, signal values and fit: 6 items in order (KB-405, KB-411, KB-415, KB-402, KB-414, KB-403), 59 of 60 minutes; every reason names its signal and value
+PASS AC5 what was left out is listed: 5 left out for time (KB-408, KB-407, KB-416, KB-418, KB-410)
+PASS AC4 ready items are excluded: 7 ready items excluded (KB-401, KB-404, KB-406, KB-409, KB-412, KB-413, KB-417), none of them on the agenda
+PASS Records that need fixing are not guessed: none, and none needed
+PASS Stretch: the effect of the pin: the order without the pin and every move match
+FAIL AC6 agenda.html shows what agenda.md says: element 282: expected (nothing), found <p> "Hand-edited"
+FAIL AC6 generating twice gives the same order: two fresh runs identical to agenda.md: yes; agenda.html matches: no
+OVERALL: FAIL
+OK: the check failed as it should (exit 1, FAIL AC6)
+
+--- 6. a value that can't be read is listed for fixing, never guessed (on a copy)
+copy: KB-417 Priority set to 'Urgent' and Criteria to 'a few'
+## 5. Records that need fixing
+
+A value that can't be read is not guessed: these items are neither ranked nor called ready until the record is fixed.
+
+| Item | Field | Value | Problem |
+|---|---|---|---|
+| KB-417 Notification preferences | Priority | 'Urgent' | is not High, Medium or Low |
+| KB-417 Notification preferences | Criteria | 'a few' | is not a whole number from 0 to 99 |
+
+checker on the copy: OVERALL: PASS
+OK: KB-417 is listed under Records that need fixing, is neither ranked nor called ready, and the checker agrees
+
+--- 7. the generator refuses a duplicate ID, a pinned item that isn't in the backlog, or a pin on a ready item (nothing written)
+REFUSED: backlog item KB-401 appears twice in backlog.md. Nothing written.
+OK: duplicate ID KB-401 refused (exit 2), no agenda written
+REFUSED: backlog.md: the pinned item KB-499 is not in the backlog. Nothing written.
+OK: pinned item KB-499 (not in the backlog) refused (exit 2), no agenda written
+REFUSED: the pinned item KB-401 meets the readiness standard, and a ready item stays off the agenda; unpin it or record what it still needs. Nothing written.
+OK: a pin on ready item KB-401 refused (exit 2), no agenda written
+
+--- 8. the real files are unchanged by the planted-fault runs (sha256 before and after) and still pass
+OK: the backlog and the agenda have the same hashes as before the planted-fault runs
+PASS Header and summary (AC3 order stated, AC5 time box stated): summary, time box 60 minutes, readiness standard, order rule and source hash match the backlog
+PASS AC3 the weighting is stated: every weight and minute value matches
+PASS AC1, AC2, AC5, AC7 agenda items, reasons, signal values and fit: 6 items in order (KB-405, KB-411, KB-415, KB-402, KB-414, KB-403), 59 of 60 minutes; every reason names its signal and value
+PASS AC5 what was left out is listed: 5 left out for time (KB-408, KB-407, KB-416, KB-418, KB-410)
+PASS AC4 ready items are excluded: 7 ready items excluded (KB-401, KB-404, KB-406, KB-409, KB-412, KB-413, KB-417), none of them on the agenda
+PASS Records that need fixing are not guessed: none, and none needed
+PASS Stretch: the effect of the pin: the order without the pin and every move match
+PASS AC6 agenda.html shows what agenda.md says: the same headings, paragraphs, lists and tables, cell by cell, the agenda's title, the fixed style sheet, and no other tag, attribute or text (read independently)
+PASS AC6 generating twice gives the same order: two fresh runs are byte-identical to each other and to agenda.md; agenda.html matches byte for byte
+OVERALL: PASS
+
+redaction: no home, temp or user path in this log
+OVERALL: PASS (two runs identical; ready items listed; real agenda passes all checks; all 12 planted faults caught at their intended checks; unreadable values listed, not guessed; duplicate ID, unknown pinned item and pin on a ready item refused)
