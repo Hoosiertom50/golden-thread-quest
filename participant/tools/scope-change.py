@@ -45,8 +45,10 @@ ESCAPABLE = set("!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~")
 # A token is a run of letters or digits (any script), or one symbol that can change meaning (- + < > = % $ / ~ ...).
 # A number keeps its decimal point or separators (5 and .5 differ; 1,000 and 1.000 differ); a point joins the front of a
 # number only when no letter or digit is before it, so "No. 2" and "No.2" are the same. En and em dashes read as hyphens.
+# "!=" is one token (not equal), so "!= 0" and "= 0" differ. Emphasis inside a word (Recipe**s**) joins it back up.
 # Case, spacing, sentence punctuation (. , ; : ! ? ( ) straight and curly quotes, ellipsis) and emphasis marks (* _ `) are formatting.
-WORD = re.compile(r"(?:(?<![^\W_])\.)?[0-9]+(?:[.,][0-9]+)*|[^\W_]+(?:'[^\W_]+)*|[^\w\s.,;:!?()\"'*`\u201c\u201d\u201e\u201f\u00ab\u00bb\u2039\u203a\u2026]")
+WORD = re.compile(r"!=|(?:(?<![^\W_])\.)?[0-9]+(?:[.,][0-9]+)*|[^\W_]+(?:'[^\W_]+)*|[^\w\s.,;:!?()\"'*`\u201c\u201d\u201e\u201f\u00ab\u00bb\u2039\u203a\u2026]")
+IN_WORD_MARKS = re.compile(r"[*`]+")
 ENTITY = re.compile(r"&(?:#[0-9]+|#[xX][0-9a-fA-F]+|[A-Za-z][A-Za-z0-9]*);")
 APOSTROPHES = str.maketrans({"\u2019": "'", "\u2018": "'", "\u02bc": "'", "\u2013": "-", "\u2014": "-", "\u2212": "-"})
 TAG = re.compile(r"<!--|</?[A-Za-z][A-Za-z0-9-]*(?:\s[^<>]*)?/?>")
@@ -58,12 +60,14 @@ class Refused(Exception):
 
 def visible(text):
     """A value as a reader sees it: invisible characters dropped, one normal form for accented letters, spaces collapsed."""
+    text = "".join(" " if ch.isspace() else ch for ch in text)  # a tab or line break still separates words
     text = "".join(ch for ch in text if unicodedata.category(ch) not in ("Cc", "Cf", "Co", "Cs"))
     return " ".join(unicodedata.normalize("NFC", text).split())
 
 
 def clean(text):
     """Make free text safe to place in a Markdown table cell or a line of prose (it shows as typed)."""
+    text = "".join(" " if ch.isspace() else ch for ch in text)  # a tab or line break still separates words
     text = "".join(ch for ch in text if unicodedata.category(ch) not in ("Cc", "Cf", "Co", "Cs"))
     text = " ".join(text.split())
     for ch in "\\`*_[]<>|#!~@&$":
@@ -76,8 +80,12 @@ def clean(text):
 def words(text):
     """The words and meaningful symbols of a text, ignoring case, spacing, sentence punctuation and emphasis:
     what formatting can't change."""
-    seen = "".join(ch for ch in text if unicodedata.category(ch) not in ("Cc", "Cf", "Co", "Cs"))
-    return WORD.findall(unicodedata.normalize("NFC", seen).casefold().translate(APOSTROPHES))
+    seen = "".join(" " if ch.isspace() else ch for ch in text)
+    seen = "".join(ch for ch in seen if unicodedata.category(ch) not in ("Cc", "Cf", "Co", "Cs"))
+    seen = unicodedata.normalize("NFC", seen).casefold().translate(APOSTROPHES)
+    seen = IN_WORD_MARKS.sub(lambda m: "" if m.start() and m.end() < len(m.string) and m.string[m.start() - 1].isalpha()
+                             and m.string[m.end()].isalpha() else m.group(), seen)
+    return WORD.findall(seen)
 
 
 def person(name):

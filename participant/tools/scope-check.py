@@ -41,6 +41,7 @@ HTML_SPACE = " \t\n\r\f"  # the only characters a browser treats as blank betwee
 
 def esc(value):
     """How the report writes free text: invisible characters dropped, spaces collapsed, Markdown marks escaped."""
+    value = "".join(" " if c.isspace() else c for c in value)  # whitespace still separates words
     kept = "".join(c for c in value if unicodedata.category(c) not in ("Cc", "Cf", "Co", "Cs"))
     kept = " ".join(kept.split())
     out = re.sub(r"([\\`*_\[\]<>|#!~@&$])", r"\\\1", kept)
@@ -51,12 +52,29 @@ def esc(value):
 def word_list(value):
     """Tokens that carry meaning: runs of letters or digits (any script, apostrophes inside kept) and single
     symbols that aren't formatting marks."""
+    value = "".join(" " if c.isspace() else c for c in value)  # whitespace still separates words
     v = "".join(c for c in value if unicodedata.category(c) not in ("Cc", "Cf", "Co", "Cs"))
     v = unicodedata.normalize("NFC", v).casefold()
     for q in "’‘ʼ":
         v = v.replace(q, "'")
     for q in "–—−":
         v = v.replace(q, "-")
+    # an emphasis mark between two letters (Recipe**s**) is formatting inside one word: drop it
+    out, k = [], 0
+    while k < len(v):
+        if v[k] in "*`":
+            j = k
+            while j < len(v) and v[j] in "*`":
+                j += 1
+            if k > 0 and j < len(v) and v[k - 1].isalpha() and v[j].isalpha():
+                k = j
+                continue
+            out.append(v[k:j])
+            k = j
+        else:
+            out.append(v[k])
+            k += 1
+    v = "".join(out)
     toks, k = [], 0
     while k < len(v):
         c = v[k]
@@ -73,6 +91,9 @@ def word_list(value):
                 j += 1
             toks.append(v[k:j])
             k = j
+        elif c == "!" and k + 1 < len(v) and v[k + 1] == "=":
+            toks.append("!=")  # not equal: "!= 0" and "= 0" mean opposite things
+            k += 2
         elif c.isspace() or c in FORMAT_MARKS:
             k += 1
         else:
@@ -110,6 +131,7 @@ def idn(i):
 
 def seen(value):
     """What a reader sees of a value: no invisible characters, composed accents, single spaces."""
+    value = "".join(" " if c.isspace() else c for c in value)  # whitespace still separates words
     kept = "".join(c for c in value if unicodedata.category(c) not in ("Cc", "Cf", "Co", "Cs"))
     return " ".join(unicodedata.normalize("NFC", kept).split())
 
