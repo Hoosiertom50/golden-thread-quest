@@ -546,6 +546,8 @@ def page_matches(md, page):
     reader = PageReader()
     reader.feed(page)
     reader.close()
+    if reader.cur is not None:
+        reader.odd.append(f"a <{reader.opened}> that is never closed")
     if reader.odd:
         return "the page has " + reader.odd[0] + ", which the agenda never has"
     if reader.title != title:
