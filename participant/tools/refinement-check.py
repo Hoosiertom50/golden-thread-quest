@@ -28,6 +28,11 @@ WEIGHTS = [("goal", 5, 0), ("dependency", 4, 3), ("criteria", 3, 5), ("questions
 MEANING = {"goal": "needed for the next sprint goal", "dependency": "unresolved dependency", "criteria": "no acceptance criteria",
            "questions": "open questions", "risk": "high risk", "size": "estimate missing or above the limit"}
 INTRO_MINUTES = 2
+Q_CAP = 2  # at most this many open questions count toward the score (each still adds minutes)
+
+
+def counted(name, k):
+    return min(k, Q_CAP) if name == "questions" else k
 
 
 def cells_of(line):
@@ -226,7 +231,7 @@ def assess(bl):
                     found.append((name, f"Points = {'(not estimated)' if pts is None else pts}, limit {lim}", 1))
         w = {n: (p, m) for n, p, m in WEIGHTS}
         scored[r["ID"]] = {"row": r, "ready": is_ready, "found": found, "pts": pts, "crit": crit, "qs": qs, "what": what,
-                           "score": sum(w[n][0] * k for n, _, k in found),
+                           "score": sum(w[n][0] * counted(n, k) for n, _, k in found),
                            "mins": INTRO_MINUTES + sum(w[n][1] * k for n, _, k in found)}
     return scored, broken
 
@@ -250,7 +255,7 @@ def pinned_by(bl):
 
 def why_line(s):
     w = {n: p for n, p, _ in WEIGHTS}
-    return "; ".join(f"{MEANING[n]}: {v} (+{w[n] * k})" for n, v, k in s["found"])
+    return "; ".join(f"{MEANING[n]}: {v} (+{w[n] * counted(n, k)})" for n, v, k in s["found"])
 
 
 def repr_value(v):
@@ -297,12 +302,12 @@ def expected(bl, scored, broken, name):
                 f"| needed for the next sprint goal | Sprint goal = yes | {wt['goal'][0]} | {wt['goal'][1]} |",
                 f"| unresolved dependency | Depends on ends in (unresolved) | {wt['dependency'][0]} | {wt['dependency'][1]} |",
                 f"| no acceptance criteria | Criteria = 0 | {wt['criteria'][0]} | {wt['criteria'][1]} |",
-                f"| open questions | Open questions above 0 | {wt['questions'][0]} each | {wt['questions'][1]} each |",
+                f"| open questions | Open questions above 0 | {wt['questions'][0]} each, at most {Q_CAP} counted | {wt['questions'][1]} each |",
                 f"| high risk | Risk = High | {wt['risk'][0]} | {wt['risk'][1]} |",
                 f"| estimate missing or above the limit | Points empty or above {lim} | {wt['size'][0]} | {wt['size'][1]} |",
                 "Why this weighting: work the next sprint goal needs and an unresolved dependency carry the largest weights, because both can stop the sprint. "
                 "An item with no acceptance criteria outranks a risky but clear one (3 points against 2): the team can't plan what it can't describe, while a known risk "
-                "can be planned around. One open question weighs the same as high risk; each further question adds more."]
+                "can be planned around. One open question weighs the same as high risk. At most two questions count toward the score, so a long list of questions on a low-priority item can't push it past work the sprint needs; each question still adds discussion minutes."]
 
     a = [f"## 2. Agenda ({box}-minute time box)"]
     if taken:
@@ -321,7 +326,7 @@ def expected(bl, scored, broken, name):
                  else "- None: every item is ready.")
     if rest:
         a.append(f"Total: {spent} of {box} minutes. The next item, {rest[0]} ({scored[rest[0]]['mins']} minutes), does not fit, "
-                 f"so the session stops there with {box - spent} minutes unused.")
+                 f"so the session stops there with {box - spent} minute{'' if box - spent == 1 else 's'} unused.")
     else:
         a.append(f"Total: {spent} of {box} minutes. " + ("Every item that needs refinement fits." if ranked else "No item can be ranked." if broken else "Nothing needs refinement."))
     sec["2"] = a

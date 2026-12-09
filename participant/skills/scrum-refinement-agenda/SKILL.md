@@ -45,14 +45,14 @@ Rules:
    | Needed for the next sprint goal | 5 | 0 |
    | Unresolved dependency | 4 | 3 |
    | No acceptance criteria | 3 | 5 |
-   | Each open question | 2 | 2 |
+   | Each open question (at most 2 count toward the score) | 2 | 2 |
    | High risk | 2 | 3 |
    | Estimate missing or over the limit | 2 | 5 |
 
    Every item also gets 2 minutes to introduce it.
 
-   The goal signal counts only on an item that isn't ready, so a ready goal item stays off the agenda. An item with no acceptance criteria outranks a risky-but-clear one (3 against 2): the team can't plan what it can't describe, while a known risk can be planned around. One open question weighs the same as high risk.
-3. **Every reason names its signal, the field and its value**, for example `Open questions = 3 (+6)`. Titles never decide anything.
+   The goal signal counts only on an item that isn't ready, so a ready goal item stays off the agenda. An item with no acceptance criteria outranks a risky-but-clear one (3 against 2): the team can't plan what it can't describe, while a known risk can be planned around. One open question weighs the same as high risk. Only two questions count toward the score, so a long list of questions on a low-priority item can't push it past work the sprint needs; every question still adds its 2 minutes.
+3. **Every reason names its signal, the field and its value**, for example `Open questions = 3 (+4)`. Titles never decide anything.
 4. **Order.** The pinned item comes first (a pin on a ready item, or on one with a value that can't be read, is refused), then the highest score. Ties go to higher priority, then the lower ID number (KB-99 before KB-100). The order rule and the weights are printed in the agenda.
 5. **Time box.** Each item gets 2 minutes plus the minutes for each of its signals. Items are added in order until the next one doesn't fit. Nothing lower in the order jumps ahead to fill the gap, and everything left out is listed with its place in the order.
 6. **Unreadable values are never guessed.** Values are case-sensitive: Priority High, Medium or Low; Sprint goal yes or no; Risk Low, Medium or High; counts are whole numbers 0 to 99; the Title can't be empty. An unknown priority, a count that isn't a number, or a dependency that is neither `none` nor a description ending once in `(resolved)` or `(unresolved)` puts the item under "Records that need fixing". Such an item is neither ranked nor called ready.

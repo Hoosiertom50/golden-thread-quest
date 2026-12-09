@@ -46,6 +46,13 @@ SIGNALS = {
     "size": ("estimate missing or above the limit", 2, 5),
 }
 BASE_MINUTES = 2
+QUESTION_CAP = 2  # open questions beyond this many add discussion minutes but no more score
+
+
+def scored_count(key, n):
+    """How many of a signal count toward the score: open questions are capped, so one item's long list
+    of questions can't push it past work the sprint needs."""
+    return min(n, QUESTION_CAP) if key == "questions" else n
 
 
 class Refused(Exception):
@@ -254,7 +261,7 @@ def read_items(backlog):
             if points is None or points > limit:
                 signals.append(("size", f"Points = {'(not estimated)' if points is None else points}, limit {limit}", 1))
         it["signals"] = signals
-        it["score"] = sum(SIGNALS[k][1] * n for k, _, n in signals)
+        it["score"] = sum(SIGNALS[k][1] * scored_count(k, n) for k, _, n in signals)
         it["minutes"] = BASE_MINUTES + sum(SIGNALS[k][2] * n for k, _, n in signals)
         items[i] = it
     return items, problems
@@ -280,7 +287,7 @@ def reasons(it):
     out = []
     for k, value, n in it["signals"]:
         meaning, pts, _ = SIGNALS[k]
-        out.append(f"{meaning}: {value} (+{pts * n})")
+        out.append(f"{meaning}: {value} (+{pts * scored_count(k, n)})")
     return "; ".join(out)
 
 
@@ -340,13 +347,13 @@ def build(backlog_path):
             f"| needed for the next sprint goal | Sprint goal = yes | {SIGNALS['goal'][1]} | {SIGNALS['goal'][2]} |",
             f"| unresolved dependency | Depends on ends in (unresolved) | {SIGNALS['dependency'][1]} | {SIGNALS['dependency'][2]} |",
             f"| no acceptance criteria | Criteria = 0 | {SIGNALS['criteria'][1]} | {SIGNALS['criteria'][2]} |",
-            f"| open questions | Open questions above 0 | {SIGNALS['questions'][1]} each | {SIGNALS['questions'][2]} each |",
+            f"| open questions | Open questions above 0 | {SIGNALS['questions'][1]} each, at most {QUESTION_CAP} counted | {SIGNALS['questions'][2]} each |",
             f"| high risk | Risk = High | {SIGNALS['risk'][1]} | {SIGNALS['risk'][2]} |",
             f"| estimate missing or above the limit | Points empty or above {b['limit']} | {SIGNALS['size'][1]} | {SIGNALS['size'][2]} |",
             "",
             "Why this weighting: work the next sprint goal needs and an unresolved dependency carry the largest weights, because both can stop "
 "the sprint. An item with no acceptance criteria outranks a risky but clear one (3 points against 2): the team can't plan what it can't describe, while a known risk "
-            "can be planned around. One open question weighs the same as high risk; each further question adds more.", ""]
+            "can be planned around. One open question weighs the same as high risk. At most two questions count toward the score, so a long list of questions on a low-priority item can't push it past work the sprint needs; each question still adds discussion minutes.", ""]
 
     out += [f"## 2. Agenda ({box}-minute time box)", "",
             "| # | Item | Priority | Score | Why it is here (signal: recorded value, score points) | Minutes | Minutes from start |", "|---|---|---|---|---|---|---|"]
@@ -366,7 +373,7 @@ def build(backlog_path):
     if left:
         nxt = items[left[0]]
         out.append(f"Total: {used} of {box} minutes. The next item, {nxt['id']} ({nxt['minutes']} minutes), does not fit, "
-                   f"so the session stops there with {box - used} minutes unused.")
+                   f"so the session stops there with {plural(box - used, 'minute', 'minutes')} unused.")
     else:
         out.append(f"Total: {used} of {box} minutes. " + ("Every item that needs refinement fits." if order else "No item can be ranked." if problems else "Nothing needs refinement."))
     out.append("")

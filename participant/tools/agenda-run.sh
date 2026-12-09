@@ -21,7 +21,8 @@ OUT="$WORK/log.txt"
 say() { printf '%s\n' "$*" >> "$OUT"; }
 hashes() { for f in $FILES; do printf '%s %s\n' "$f" "$(shasum -a 256 "$SCRUM/$f" | cut -c1-64)"; done; }
 copy() { rm -rf "$WORK/copy"; mkdir "$WORK/copy"; for f in $FILES; do cp "$SCRUM/$f" "$WORK/copy/$f"; done; }
-edit() { "$PY" - "$WORK/copy/agenda.md" "$@"; }
+unplanted() { say "PROBLEM: the planted fault could not be made (its target text is missing)"; BAD=1; }
+edit() { "$PY" - "$WORK/copy/agenda.md" "$@" || unplanted; }
 expect_fail() {  # $1 = label, $2 = the check that must fail, $3 = extra flag; the check must exit 1 on the copy
   say ""
   say "--- planted fault: $1 (the check must FAIL, at: $2)"
@@ -87,9 +88,9 @@ EOF
 expect_fail "KB-411's reasons removed from its agenda row" "AC1, AC2, AC5, AC7" --no-regen
 copy; edit <<'EOF'
 import sys,re; p=sys.argv[1]; s=open(p,encoding="utf-8").read()
-s=s.replace("Open questions = 3 (+6) | 13 |","Open questions = 1 (+6) | 13 |",1); open(p,"w",encoding="utf-8").write(s)
+a="open questions: Open questions = 2 (+4); high risk"; assert s.count(a)==1; s=s.replace(a,"open questions: Open questions = 1 (+4); high risk",1); open(p,"w",encoding="utf-8").write(s)
 EOF
-expect_fail "KB-407's signal value changed from 3 open questions to 1" "AC1, AC2, AC5, AC7" --no-regen
+expect_fail "KB-414's signal value changed from 2 open questions to 1" "AC1, AC2, AC5, AC7" --no-regen
 copy; edit <<'EOF'
 import sys; p=sys.argv[1]; L=open(p,encoding="utf-8").read().split("\n")
 a=next(k for k,l in enumerate(L) if l.startswith("| 3 | KB-415 ")); b=next(k for k,l in enumerate(L) if l.startswith("| 4 | KB-402 "))
@@ -98,7 +99,7 @@ EOF
 expect_fail "KB-415 and KB-402 swapped on the agenda" "AC1, AC2, AC5, AC7" --no-regen
 copy; edit <<'EOF'
 import sys; p=sys.argv[1]; s=open(p,encoding="utf-8").read()
-s=s.replace("| unresolved dependency | Depends on ends in (unresolved) | 4 | 3 |","| unresolved dependency | Depends on ends in (unresolved) | 3 | 3 |",1); open(p,"w",encoding="utf-8").write(s)
+a="| unresolved dependency | Depends on ends in (unresolved) | 4 | 3 |"; assert a in s; s=s.replace(a,"| unresolved dependency | Depends on ends in (unresolved) | 3 | 3 |",1); open(p,"w",encoding="utf-8").write(s)
 EOF
 expect_fail "stated weight for an unresolved dependency changed from 4 to 3" "AC3 the weighting" --no-regen
 copy; edit <<'EOF'
@@ -108,34 +109,34 @@ EOF
 expect_fail "ready item KB-401 dropped from Excluded as ready" "AC4" --no-regen
 copy; edit <<'EOF'
 import sys; p=sys.argv[1]; s=open(p,encoding="utf-8").read()
-s="\n".join(l for l in s.split("\n") if not l.startswith("| 6 | KB-414 ")); open(p,"w",encoding="utf-8").write(s)
+L=s.split("\n"); assert sum(l.startswith("| 7 | KB-408 ") for l in L)==1; s="\n".join(l for l in L if not l.startswith("| 7 | KB-408 ")); open(p,"w",encoding="utf-8").write(s)
 EOF
-expect_fail "KB-414 dropped from Left out for time" "AC5 what was left out" --no-regen
+expect_fail "KB-408 dropped from Left out for time" "AC5 what was left out" --no-regen
 copy; edit <<'EOF'
 import sys; p=sys.argv[1]; s=open(p,encoding="utf-8").read()
-s=s.replace("(47 of 60 minutes)","(45 of 60 minutes)",1); open(p,"w",encoding="utf-8").write(s)
+a="(59 of 60 minutes)"; assert a in s; s=s.replace(a,"(57 of 60 minutes)",1); open(p,"w",encoding="utf-8").write(s)
 EOF
-expect_fail "summary says 45 of 60 minutes instead of 47" "Header" --no-regen
+expect_fail "summary says 57 of 60 minutes instead of 59" "Header" --no-regen
 copy; edit <<'EOF'
 import sys; p=sys.argv[1]; s=open(p,encoding="utf-8").read()
-s=s.replace("Time box: KB-414 no longer fits; KB-405 now fits.","Time box: nothing drops out; KB-405 now fits.",1); open(p,"w",encoding="utf-8").write(s)
+a="Time box: nothing drops out; KB-405 now fits."; assert a in s; s=s.replace(a,"Time box: KB-403 no longer fits; KB-405 now fits.",1); open(p,"w",encoding="utf-8").write(s)
 EOF
-expect_fail "pin effect hides that KB-414 no longer fits" "Stretch" --no-regen
-copy; "$PY" - "$WORK/copy/backlog.md" <<'EOF'
+expect_fail "pin effect wrongly says KB-403 no longer fits" "Stretch" --no-regen
+copy; "$PY" - "$WORK/copy/backlog.md" <<'EOF' || unplanted
 import sys; p=sys.argv[1]; s=open(p,encoding="utf-8").read()
 a="| KB-404 | Dark mode | Low | no | 3 | 2 | 0 | none | Low |"; assert a in s
 s=s.replace(a,"| KB-404 | Dark mode | Low | no | 3 | 0 | 0 | none | Low |",1); open(p,"w",encoding="utf-8").write(s)
 EOF
 expect_fail "backlog changed (KB-404 loses its criteria) but the agenda was not regenerated" "Header" --no-regen
-copy; "$PY" - "$WORK/copy/agenda.html" <<'EOF'
+copy; "$PY" - "$WORK/copy/agenda.html" <<'EOF' || unplanted
 import sys; p=sys.argv[1]; s=open(p,encoding="utf-8").read()
 a="<td>KB-411 Shared shopping list sync</td>"; assert a in s
 s=s.replace(a,"<td><s>KB-411 Shared shopping list sync</s></td>",1); open(p,"w",encoding="utf-8").write(s)
 EOF
 expect_fail "KB-411 struck through in agenda.html only (independent HTML reading, no regeneration)" "AC6 agenda.html" --no-regen
-copy; "$PY" - "$WORK/copy/backlog.md" <<'EOF'
+copy; "$PY" - "$WORK/copy/backlog.md" <<'EOF' || unplanted
 import sys; p=sys.argv[1]; s=open(p,encoding="utf-8").read()
-s=s.replace("| KB-418 |","| KB-401 |",1); open(p,"w",encoding="utf-8").write(s)
+assert "| KB-418 |" in s; s=s.replace("| KB-418 |","| KB-401 |",1); open(p,"w",encoding="utf-8").write(s)
 EOF
 expect_fail "backlog with a duplicate ID (the generator refuses it) next to a ready-made agenda" "Backlog is usable" --no-regen
 copy; printf '\n<p>Hand-edited</p>\n' >> "$WORK/copy/agenda.html"
@@ -144,7 +145,7 @@ expect_fail "agenda.html hand-edited after generation" AC6 ""
 say ""
 say "--- 6. a value that can't be read is listed for fixing, never guessed (on a copy)"
 copy
-"$PY" - "$WORK/copy/backlog.md" <<'EOF'
+"$PY" - "$WORK/copy/backlog.md" <<'EOF' || unplanted
 import sys; p=sys.argv[1]; s=open(p,encoding="utf-8").read()
 a="| KB-417 | Notification preferences | Medium | no | 3 | 2 | 0 | none | Low |"; assert a in s
 s=s.replace(a,"| KB-417 | Notification preferences | Urgent | no | 3 | a few | 0 | none | Low |",1); open(p,"w",encoding="utf-8").write(s)
@@ -162,23 +163,23 @@ else say "PROBLEM: KB-417 was guessed, or the checker disagrees"; cat "$WORK/run
 say ""
 say "--- 7. the generator refuses a duplicate ID, a pinned item that isn't in the backlog, or a pin on a ready item (nothing written)"
 copy; rm "$WORK/copy/agenda.md" "$WORK/copy/agenda.html"
-"$PY" - "$WORK/copy/backlog.md" <<'EOF'
+"$PY" - "$WORK/copy/backlog.md" <<'EOF' || unplanted
 import sys; p=sys.argv[1]; s=open(p,encoding="utf-8").read()
-s=s.replace("| KB-418 |","| KB-401 |",1); open(p,"w",encoding="utf-8").write(s)
+assert "| KB-418 |" in s; s=s.replace("| KB-418 |","| KB-401 |",1); open(p,"w",encoding="utf-8").write(s)
 EOF
 "$PY" participant/tools/refinement-agenda.py --dir "$WORK/copy" >> "$OUT" 2>&1; rc=$?
 if [ $rc -eq 2 ] && [ ! -e "$WORK/copy/agenda.md" ] && [ ! -e "$WORK/copy/agenda.html" ]; then
   say "OK: duplicate ID KB-401 refused (exit 2), no agenda written"; else say "PROBLEM: exit $rc or a file was written"; BAD=1; fi
 copy; rm "$WORK/copy/agenda.md" "$WORK/copy/agenda.html"
-"$PY" - "$WORK/copy/backlog.md" <<'EOF'
+"$PY" - "$WORK/copy/backlog.md" <<'EOF' || unplanted
 import sys; p=sys.argv[1]; s=open(p,encoding="utf-8").read()
-s=s.replace("- Pinned: KB-405 ","- Pinned: KB-499 ",1); open(p,"w",encoding="utf-8").write(s)
+assert "- Pinned: KB-405 " in s; s=s.replace("- Pinned: KB-405 ","- Pinned: KB-499 ",1); open(p,"w",encoding="utf-8").write(s)
 EOF
 "$PY" participant/tools/refinement-agenda.py --dir "$WORK/copy" >> "$OUT" 2>&1; rc=$?
 if [ $rc -eq 2 ] && [ ! -e "$WORK/copy/agenda.md" ]; then
   say "OK: pinned item KB-499 (not in the backlog) refused (exit 2), no agenda written"; else say "PROBLEM: exit $rc or a file was written"; BAD=1; fi
 copy; rm "$WORK/copy/agenda.md" "$WORK/copy/agenda.html"
-"$PY" - "$WORK/copy/backlog.md" <<'EOF'
+"$PY" - "$WORK/copy/backlog.md" <<'EOF' || unplanted
 import sys; p=sys.argv[1]; s=open(p,encoding="utf-8").read()
 a="- Pinned: KB-405 "; assert a in s; s=s.replace(a,"- Pinned: KB-401 ",1); open(p,"w",encoding="utf-8").write(s)
 EOF
