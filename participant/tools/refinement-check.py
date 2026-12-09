@@ -446,7 +446,7 @@ class PageReader(html.parser.HTMLParser):
 
     def __init__(self):
         super().__init__(convert_charrefs=True)
-        self.tokens, self.odd, self.cur, self.title, self.style, self.where = [], [], None, "", "", None
+        self.tokens, self.odd, self.cur, self.title, self.style, self.where, self.opened = [], [], None, "", "", None, None
 
     def handle_starttag(self, tag, attrs):
         if tag not in self.BLOCKS + self.FRAME + self.SHAPES + self.INLINE:
@@ -460,13 +460,20 @@ class PageReader(html.parser.HTMLParser):
         elif tag in self.BLOCKS:
             if self.cur is not None:
                 self.odd.append(f"a <{tag}> inside another block")
-            self.cur = []
+            self.cur, self.opened = [], tag
         elif tag in self.INLINE and self.cur is not None:
             self.cur.append(f"<{tag}>")
         elif tag in self.SHAPES:
             self.tokens.append((tag, None))
 
+    def handle_startendtag(self, tag, attrs):
+        if tag != "meta":
+            self.odd.append(f"a self-closing <{tag}/> (a browser reads it as an opening tag)")
+        self.handle_starttag(tag, attrs)
+
     def handle_endtag(self, tag):
+        if self.cur is not None and tag in self.BLOCKS and tag != self.opened:
+            self.odd.append(f"a <{self.opened}> closed by </{tag}>")
         if tag in ("title", "style"):
             self.where = None
         elif tag in self.BLOCKS and self.cur is not None:

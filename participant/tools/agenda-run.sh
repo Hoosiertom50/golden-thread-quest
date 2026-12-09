@@ -178,7 +178,10 @@ EOF
 if [ $rc -eq 2 ] && [ ! -e "$WORK/copy/agenda.md" ]; then
   say "OK: pinned item KB-499 (not in the backlog) refused (exit 2), no agenda written"; else say "PROBLEM: exit $rc or a file was written"; BAD=1; fi
 copy; rm "$WORK/copy/agenda.md" "$WORK/copy/agenda.html"
-sed -i '' 's/^- Pinned: KB-405 /- Pinned: KB-401 /' "$WORK/copy/backlog.md"
+"$PY" - "$WORK/copy/backlog.md" <<'EOF'
+import sys; p=sys.argv[1]; s=open(p,encoding="utf-8").read()
+a="- Pinned: KB-405 "; assert a in s; s=s.replace(a,"- Pinned: KB-401 ",1); open(p,"w",encoding="utf-8").write(s)
+EOF
 "$PY" participant/tools/refinement-agenda.py --dir "$WORK/copy" >> "$OUT" 2>&1; rc=$?
 if [ $rc -eq 2 ] && [ ! -e "$WORK/copy/agenda.md" ]; then
   say "OK: a pin on ready item KB-401 refused (exit 2), no agenda written"; else say "PROBLEM: exit $rc or a file was written"; BAD=1; fi

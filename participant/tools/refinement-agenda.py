@@ -506,9 +506,10 @@ def to_html(md):
 
 
 def write_both(folder, files):
-    """Write every file to a temporary name first; only when all are written are they moved into place,
-    so a failed write leaves the old agenda untouched and no temporary file behind."""
-    tmps = {}
+    """Write every file to a temporary name first; only when all are written are they moved into place.
+    If moving one fails, the files already moved are put back as they were, so a refused run never leaves
+    a new agenda.md beside an old agenda.html, and no temporary file is left behind."""
+    tmps, old, moved = {}, {}, []
     try:
         for name, text in files.items():
             if (folder / name).is_dir():
@@ -519,8 +520,19 @@ def write_both(folder, files):
                 f.write(text)
                 f.flush()
                 os.fsync(f.fileno())
-        for name, tmp in tmps.items():
-            os.replace(tmp, folder / name)
+        for name in tmps:
+            old[name] = (folder / name).read_bytes() if (folder / name).exists() else None
+        try:
+            for name, tmp in tmps.items():
+                os.replace(tmp, folder / name)
+                moved.append(name)
+        except OSError:
+            for name in moved:
+                if old[name] is None:
+                    (folder / name).unlink()
+                else:
+                    (folder / name).write_bytes(old[name])
+            raise
     finally:
         for tmp in tmps.values():
             if tmp.exists():
