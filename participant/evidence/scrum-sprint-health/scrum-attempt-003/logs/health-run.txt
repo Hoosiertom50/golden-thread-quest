@@ -1,0 +1,211 @@
+scrum-sprint-health run record
+recorded: 12-09-2026 09:39:44 AM EST
+commit: 73cfac4. Some quest files differ from that commit (not committed yet), so these hashes (first 16 hex of sha256) identify them:
+  participant/tools/sprint-health.py b73a0470b8f5ba3b
+  participant/tools/health-check.py c423ca2c53c2abb0
+  participant/tools/health-run.sh efb2ae610af058a1
+  participant/context/scrum/sprint-snapshot.md f50c752dd27bcdf9
+  participant/context/scrum/sprint-snapshot-day-6.md 90adcb0c045035b8
+
+--- 1. generate the report: run 1
+$ python3 participant/tools/sprint-health.py
+written: sprint-health.md (100 lines) and sprint-health.html
+run 1: sprint-health.md sha256 ef2c2acd4b89bfd27cabbf2f52ee6be79fe5a6edc13c821766f558a5070f53c8
+run 1: sprint-health.html sha256 5bef90cc9e601098ad095c013862b1ac18dad32b93c7eec4d0ae9d24739204f9
+
+--- 2. generate the report again from the same snapshot: run 2
+$ python3 participant/tools/sprint-health.py
+written: sprint-health.md (100 lines) and sprint-health.html
+run 2: sprint-health.md sha256 ef2c2acd4b89bfd27cabbf2f52ee6be79fe5a6edc13c821766f558a5070f53c8
+run 2: sprint-health.html sha256 5bef90cc9e601098ad095c013862b1ac18dad32b93c7eec4d0ae9d24739204f9
+OK: run 1 and run 2 are byte-identical (cmp finds no difference)
+
+--- 3. the gaps the report lists for items with missing or unusable fields (copied from sprint-health.md)
+## 6. Gaps (missing or unusable fields; nothing here is estimated)
+
+| Item | Field | Problem | What the report does instead |
+|---|---|---|---|
+| KB-315 Dietary filters in the planner | Assignee | missing (an empty cell, not 'unassigned') | who owns it is unknown; it is not attributed to anyone |
+| KB-317 Accessible labels on the plan page | Points | missing | left out of the story-point totals only; its item count still counts |
+| KB-318 Undo the last change in the planner | Updated | missing | aging cannot be judged, so it is neither called aging nor called fine |
+| KB-319 Loading placeholder for the planner | Assignee | missing (an empty cell, not 'unassigned') | who owns it is unknown; it is not attributed to anyone |
+| KB-320 Who can edit a shared plan | Blocked by | missing | whether it is blocked is unknown; it is not called blocked or unblocked |
+| KB-323 Tidy up recipe tags | Status | 'Parked' is not a status this report knows (To Do, In Progress, In Review, Done) | not counted in progress, aging, blocked work or work in progress, and no dependency risk is reported from it; items that wait on it are reported as at risk |
+
+
+--- 4. check the real report (must PASS)
+$ python3 participant/tools/health-check.py
+PASS Header and summary line: the title, summary counts, sprint goal, snapshot date, threshold, limit, data note and source hashes match the snapshot
+PASS AC1 progress from recorded status: 3 of 22 items and 10 of 67 points done; every status row lists exactly the items counted
+PASS AC2 aging against a stated threshold: threshold 3 working days shown; aging KB-304, KB-305, KB-306, KB-308, each with its date and day count; not judged KB-318
+PASS AC3 blocked only from the Blocked by field: blocked KB-311, KB-312, each with its recorded blocker; title-only mentions not counted (KB-310); not judged KB-320
+PASS AC4 work in progress per person, limit stated: limit 2 stated; 5 people counted; over the limit: Chen L., Dev P., Ema S.
+PASS AC5 dependency risks name both items and why: 5 risks, each naming both items, the link and every recorded reason; chains: KB-322 → KB-305 → KB-309
+PASS AC6 missing fields listed as gaps, not estimated: 6 gaps listed, each with what the report does instead (KB-315 Assignee, KB-317 Points, KB-318 Updated, KB-319 Assignee, KB-320 Blocked by, KB-323 Status); none estimated
+PASS Stretch: what changed since the previous snapshot: every line matches comparing the two snapshots by ID (field changes, added items, and how each finding moved)
+PASS AC7 same snapshot gives identical output: two fresh runs are byte-identical to each other and to sprint-health.md; sprint-health.html matches
+OVERALL: PASS
+
+--- 5. planted faults, each on a throwaway copy of the report
+
+--- planted fault: aging item KB-304 removed from the aging list (the check must FAIL, at: AC2)
+$ python3 participant/tools/health-check.py --dir <copy> --no-regen
+PASS Header and summary line: the title, summary counts, sprint goal, snapshot date, threshold, limit, data note and source hashes match the snapshot
+PASS AC1 progress from recorded status: 3 of 22 items and 10 of 67 points done; every status row lists exactly the items counted
+FAIL AC2 aging against a stated threshold: line 3 of this section differs from character 8. Expected: '- KB-304 Daily calorie totals on the plan (In Progress, Ana R.): last updated 01-04-202'. Found: "- KB-305 Copy last week's plan (In Progress, Dev P.): last updated 01-04-2027, 6 workin"
+PASS AC3 blocked only from the Blocked by field: blocked KB-311, KB-312, each with its recorded blocker; title-only mentions not counted (KB-310); not judged KB-320
+PASS AC4 work in progress per person, limit stated: limit 2 stated; 5 people counted; over the limit: Chen L., Dev P., Ema S.
+PASS AC5 dependency risks name both items and why: 5 risks, each naming both items, the link and every recorded reason; chains: KB-322 → KB-305 → KB-309
+PASS AC6 missing fields listed as gaps, not estimated: 6 gaps listed, each with what the report does instead (KB-315 Assignee, KB-317 Points, KB-318 Updated, KB-319 Assignee, KB-320 Blocked by, KB-323 Status); none estimated
+PASS Stretch: what changed since the previous snapshot: every line matches comparing the two snapshots by ID (field changes, added items, and how each finding moved)
+SKIP AC7 regeneration (--no-regen)
+OVERALL: FAIL
+OK: the check failed as it should (exit 1, FAIL AC2)
+
+--- planted fault: KB-310 counted as blocked because its title says 'Blocked' (the check must FAIL, at: AC3)
+$ python3 participant/tools/health-check.py --dir <copy> --no-regen
+PASS Header and summary line: the title, summary counts, sprint goal, snapshot date, threshold, limit, data note and source hashes match the snapshot
+PASS AC1 progress from recorded status: 3 of 22 items and 10 of 67 points done; every status row lists exactly the items counted
+PASS AC2 aging against a stated threshold: threshold 3 working days shown; aging KB-304, KB-305, KB-306, KB-308, each with its date and day count; not judged KB-318
+FAIL AC3 blocked only from the Blocked by field: line 4 of this section differs from character 8. Expected: '- KB-312 Ingredient unit conversions (In Progress): Blocked by records Supplier unit li'. Found: '- KB-310 Blocked-ingredient warning on a plan (In Progress): Blocked by records its tit'
+PASS AC4 work in progress per person, limit stated: limit 2 stated; 5 people counted; over the limit: Chen L., Dev P., Ema S.
+PASS AC5 dependency risks name both items and why: 5 risks, each naming both items, the link and every recorded reason; chains: KB-322 → KB-305 → KB-309
+PASS AC6 missing fields listed as gaps, not estimated: 6 gaps listed, each with what the report does instead (KB-315 Assignee, KB-317 Points, KB-318 Updated, KB-319 Assignee, KB-320 Blocked by, KB-323 Status); none estimated
+PASS Stretch: what changed since the previous snapshot: every line matches comparing the two snapshots by ID (field changes, added items, and how each finding moved)
+SKIP AC7 regeneration (--no-regen)
+OVERALL: FAIL
+OK: the check failed as it should (exit 1, FAIL AC3)
+
+--- planted fault: KB-318's missing Updated date guessed (dropped from Gaps, listed as aging) (the check must FAIL, at: AC6)
+$ python3 participant/tools/health-check.py --dir <copy> --no-regen
+PASS Header and summary line: the title, summary counts, sprint goal, snapshot date, threshold, limit, data note and source hashes match the snapshot
+PASS AC1 progress from recorded status: 3 of 22 items and 10 of 67 points done; every status row lists exactly the items counted
+FAIL AC2 aging against a stated threshold: line 7 of this section differs from character 1. Expected: ''. Found: '- KB-318 Undo the last change in the planner (In Progress, Ema S.): last updated'
+PASS AC3 blocked only from the Blocked by field: blocked KB-311, KB-312, each with its recorded blocker; title-only mentions not counted (KB-310); not judged KB-320
+PASS AC4 work in progress per person, limit stated: limit 2 stated; 5 people counted; over the limit: Chen L., Dev P., Ema S.
+PASS AC5 dependency risks name both items and why: 5 risks, each naming both items, the link and every recorded reason; chains: KB-322 → KB-305 → KB-309
+FAIL AC6 missing fields listed as gaps, not estimated: line 7 of this section differs from character 8. Expected: '| KB-318 Undo the last change in the planner | Updated | missing | aging cannot be judg'. Found: "| KB-319 Loading placeholder for the planner | Assignee | missing (an empty cell, not '"
+PASS Stretch: what changed since the previous snapshot: every line matches comparing the two snapshots by ID (field changes, added items, and how each finding moved)
+SKIP AC7 regeneration (--no-regen)
+OVERALL: FAIL
+OK: the check failed as it should (exit 1, FAIL AC6)
+
+--- planted fault: Dev P.'s work in progress shown as 2 and not over the limit (the check must FAIL, at: AC4)
+$ python3 participant/tools/health-check.py --dir <copy> --no-regen
+PASS Header and summary line: the title, summary counts, sprint goal, snapshot date, threshold, limit, data note and source hashes match the snapshot
+PASS AC1 progress from recorded status: 3 of 22 items and 10 of 67 points done; every status row lists exactly the items counted
+PASS AC2 aging against a stated threshold: threshold 3 working days shown; aging KB-304, KB-305, KB-306, KB-308, each with its date and day count; not judged KB-318
+PASS AC3 blocked only from the Blocked by field: blocked KB-311, KB-312, each with its recorded blocker; title-only mentions not counted (KB-310); not judged KB-320
+FAIL AC4 work in progress per person, limit stated: line 10 of this section differs from character 12. Expected: '| Dev P. | 3 | KB-305, KB-311, KB-313 | yes |'. Found: '| Dev P. | 2 | KB-305, KB-311 | no |'
+PASS AC5 dependency risks name both items and why: 5 risks, each naming both items, the link and every recorded reason; chains: KB-322 → KB-305 → KB-309
+PASS AC6 missing fields listed as gaps, not estimated: 6 gaps listed, each with what the report does instead (KB-315 Assignee, KB-317 Points, KB-318 Updated, KB-319 Assignee, KB-320 Blocked by, KB-323 Status); none estimated
+PASS Stretch: what changed since the previous snapshot: every line matches comparing the two snapshots by ID (field changes, added items, and how each finding moved)
+SKIP AC7 regeneration (--no-regen)
+OVERALL: FAIL
+OK: the check failed as it should (exit 1, FAIL AC4)
+
+--- planted fault: dependency risk KB-305 depends on KB-309 removed (the check must FAIL, at: AC5)
+$ python3 participant/tools/health-check.py --dir <copy> --no-regen
+PASS Header and summary line: the title, summary counts, sprint goal, snapshot date, threshold, limit, data note and source hashes match the snapshot
+PASS AC1 progress from recorded status: 3 of 22 items and 10 of 67 points done; every status row lists exactly the items counted
+PASS AC2 aging against a stated threshold: threshold 3 working days shown; aging KB-304, KB-305, KB-306, KB-308, each with its date and day count; not judged KB-318
+PASS AC3 blocked only from the Blocked by field: blocked KB-311, KB-312, each with its recorded blocker; title-only mentions not counted (KB-310); not judged KB-320
+PASS AC4 work in progress per person, limit stated: limit 2 stated; 5 people counted; over the limit: Chen L., Dev P., Ema S.
+FAIL AC5 dependency risks name both items and why: line 5 of this section differs from character 8. Expected: "- KB-305 depends on KB-309: KB-305 Copy last week's plan (In Progress) waits on KB-309 ". Found: '- KB-306 depends on KB-309: KB-306 Suggest recipes for empty days (In Progress) waits o'
+PASS AC6 missing fields listed as gaps, not estimated: 6 gaps listed, each with what the report does instead (KB-315 Assignee, KB-317 Points, KB-318 Updated, KB-319 Assignee, KB-320 Blocked by, KB-323 Status); none estimated
+PASS Stretch: what changed since the previous snapshot: every line matches comparing the two snapshots by ID (field changes, added items, and how each finding moved)
+SKIP AC7 regeneration (--no-regen)
+OVERALL: FAIL
+OK: the check failed as it should (exit 1, FAIL AC5)
+
+--- planted fault: stated aging threshold changed to 5 working days (the check must FAIL, at: AC2)
+$ python3 participant/tools/health-check.py --dir <copy> --no-regen
+FAIL Header and summary line: line 7 of this section differs from character 112. Expected: 'aging when its last update is more than 3 working days before the snapshot date.'. Found: 'aging when its last update is more than 5 working days before the snapshot date.'
+PASS AC1 progress from recorded status: 3 of 22 items and 10 of 67 points done; every status row lists exactly the items counted
+FAIL AC2 aging against a stated threshold: line 1 of this section differs from character 54. Expected: 'ork (from Status and Updated; threshold 3 working days)'. Found: 'ork (from Status and Updated; threshold 5 working days)'
+PASS AC3 blocked only from the Blocked by field: blocked KB-311, KB-312, each with its recorded blocker; title-only mentions not counted (KB-310); not judged KB-320
+PASS AC4 work in progress per person, limit stated: limit 2 stated; 5 people counted; over the limit: Chen L., Dev P., Ema S.
+PASS AC5 dependency risks name both items and why: 5 risks, each naming both items, the link and every recorded reason; chains: KB-322 → KB-305 → KB-309
+PASS AC6 missing fields listed as gaps, not estimated: 6 gaps listed, each with what the report does instead (KB-315 Assignee, KB-317 Points, KB-318 Updated, KB-319 Assignee, KB-320 Blocked by, KB-323 Status); none estimated
+PASS Stretch: what changed since the previous snapshot: every line matches comparing the two snapshots by ID (field changes, added items, and how each finding moved)
+SKIP AC7 regeneration (--no-regen)
+OVERALL: FAIL
+OK: the check failed as it should (exit 1, FAIL AC2)
+
+--- planted fault: summary line says 1 item aging instead of 4 (the check must FAIL, at: Header)
+$ python3 participant/tools/health-check.py --dir <copy> --no-regen
+FAIL Header and summary line: line 3 of this section differs from character 173. Expected: 'cognized status not counted, see Gaps); 4 items aging; 2 items blocked; 3 people over the work-in-progress limit of 2; 5'. Found: 'cognized status not counted, see Gaps); 1 item aging; 2 items blocked; 3 people over the work-in-progress limit of 2; 5 '
+PASS AC1 progress from recorded status: 3 of 22 items and 10 of 67 points done; every status row lists exactly the items counted
+PASS AC2 aging against a stated threshold: threshold 3 working days shown; aging KB-304, KB-305, KB-306, KB-308, each with its date and day count; not judged KB-318
+PASS AC3 blocked only from the Blocked by field: blocked KB-311, KB-312, each with its recorded blocker; title-only mentions not counted (KB-310); not judged KB-320
+PASS AC4 work in progress per person, limit stated: limit 2 stated; 5 people counted; over the limit: Chen L., Dev P., Ema S.
+PASS AC5 dependency risks name both items and why: 5 risks, each naming both items, the link and every recorded reason; chains: KB-322 → KB-305 → KB-309
+PASS AC6 missing fields listed as gaps, not estimated: 6 gaps listed, each with what the report does instead (KB-315 Assignee, KB-317 Points, KB-318 Updated, KB-319 Assignee, KB-320 Blocked by, KB-323 Status); none estimated
+PASS Stretch: what changed since the previous snapshot: every line matches comparing the two snapshots by ID (field changes, added items, and how each finding moved)
+SKIP AC7 regeneration (--no-regen)
+OVERALL: FAIL
+OK: the check failed as it should (exit 1, FAIL Header)
+
+--- planted fault: In Review item KB-303 counted as Done in the progress table (the check must FAIL, at: AC1)
+$ python3 participant/tools/health-check.py --dir <copy> --no-regen
+PASS Header and summary line: the title, summary counts, sprint goal, snapshot date, threshold, limit, data note and source hashes match the snapshot
+FAIL AC1 progress from recorded status: line 10 of this section differs from character 10. Expected: '| Done | 3 | 10 | KB-301, KB-302, KB-316 |'. Found: '| Done | 4 | 13 | KB-301, KB-302, KB-303, KB-316 |'
+PASS AC2 aging against a stated threshold: threshold 3 working days shown; aging KB-304, KB-305, KB-306, KB-308, each with its date and day count; not judged KB-318
+PASS AC3 blocked only from the Blocked by field: blocked KB-311, KB-312, each with its recorded blocker; title-only mentions not counted (KB-310); not judged KB-320
+PASS AC4 work in progress per person, limit stated: limit 2 stated; 5 people counted; over the limit: Chen L., Dev P., Ema S.
+PASS AC5 dependency risks name both items and why: 5 risks, each naming both items, the link and every recorded reason; chains: KB-322 → KB-305 → KB-309
+PASS AC6 missing fields listed as gaps, not estimated: 6 gaps listed, each with what the report does instead (KB-315 Assignee, KB-317 Points, KB-318 Updated, KB-319 Assignee, KB-320 Blocked by, KB-323 Status); none estimated
+PASS Stretch: what changed since the previous snapshot: every line matches comparing the two snapshots by ID (field changes, added items, and how each finding moved)
+SKIP AC7 regeneration (--no-regen)
+OVERALL: FAIL
+OK: the check failed as it should (exit 1, FAIL AC1)
+
+--- planted fault: added item KB-321 dropped from What changed (section 7 only) (the check must FAIL, at: Stretch)
+$ python3 participant/tools/health-check.py --dir <copy> --no-regen
+PASS Header and summary line: the title, summary counts, sprint goal, snapshot date, threshold, limit, data note and source hashes match the snapshot
+PASS AC1 progress from recorded status: 3 of 22 items and 10 of 67 points done; every status row lists exactly the items counted
+PASS AC2 aging against a stated threshold: threshold 3 working days shown; aging KB-304, KB-305, KB-306, KB-308, each with its date and day count; not judged KB-318
+PASS AC3 blocked only from the Blocked by field: blocked KB-311, KB-312, each with its recorded blocker; title-only mentions not counted (KB-310); not judged KB-320
+PASS AC4 work in progress per person, limit stated: limit 2 stated; 5 people counted; over the limit: Chen L., Dev P., Ema S.
+PASS AC5 dependency risks name both items and why: 5 risks, each naming both items, the link and every recorded reason; chains: KB-322 → KB-305 → KB-309
+PASS AC6 missing fields listed as gaps, not estimated: 6 gaps listed, each with what the report does instead (KB-315 Assignee, KB-317 Points, KB-318 Updated, KB-319 Assignee, KB-320 Blocked by, KB-323 Status); none estimated
+FAIL Stretch: what changed since the previous snapshot: line 3 of this section differs from character 7. Expected: '- KB-321 Guest view of a shared plan: added (not in the previous snapshot).'. Found: '- KB-302 Drag a recipe onto a day: Status In Review → Done.'
+SKIP AC7 regeneration (--no-regen)
+OVERALL: FAIL
+OK: the check failed as it should (exit 1, FAIL Stretch)
+
+--- planted fault: sprint-health.html hand-edited after generation (the check must FAIL, at: AC7)
+$ python3 participant/tools/health-check.py --dir <copy> 
+PASS Header and summary line: the title, summary counts, sprint goal, snapshot date, threshold, limit, data note and source hashes match the snapshot
+PASS AC1 progress from recorded status: 3 of 22 items and 10 of 67 points done; every status row lists exactly the items counted
+PASS AC2 aging against a stated threshold: threshold 3 working days shown; aging KB-304, KB-305, KB-306, KB-308, each with its date and day count; not judged KB-318
+PASS AC3 blocked only from the Blocked by field: blocked KB-311, KB-312, each with its recorded blocker; title-only mentions not counted (KB-310); not judged KB-320
+PASS AC4 work in progress per person, limit stated: limit 2 stated; 5 people counted; over the limit: Chen L., Dev P., Ema S.
+PASS AC5 dependency risks name both items and why: 5 risks, each naming both items, the link and every recorded reason; chains: KB-322 → KB-305 → KB-309
+PASS AC6 missing fields listed as gaps, not estimated: 6 gaps listed, each with what the report does instead (KB-315 Assignee, KB-317 Points, KB-318 Updated, KB-319 Assignee, KB-320 Blocked by, KB-323 Status); none estimated
+PASS Stretch: what changed since the previous snapshot: every line matches comparing the two snapshots by ID (field changes, added items, and how each finding moved)
+FAIL AC7 same snapshot gives identical output: runs identical to the file: True; html matches: False
+OVERALL: FAIL
+OK: the check failed as it should (exit 1, FAIL AC7)
+
+--- 6. the generator refuses a duplicate ID or a split table (nothing written)
+REFUSED: work item KB-301 appears twice in sprint-snapshot.md. Nothing written.
+OK: duplicate ID KB-301 refused (exit 2), no report written
+REFUSED: a table row after the table's end in sprint-snapshot.md (a blank line splits the table): '| KB-324 | Rate a recipe | To Do | Ana R. | 1 | 01-12-2027 |'. Nothing written.
+OK: a row after a blank line (KB-324) refused (exit 2), no report written
+
+--- 7. the real files are unchanged by the planted-fault runs (sha256 before and after) and still pass
+OK: the snapshots and the report have the same hashes as before the planted-fault runs
+PASS Header and summary line: the title, summary counts, sprint goal, snapshot date, threshold, limit, data note and source hashes match the snapshot
+PASS AC1 progress from recorded status: 3 of 22 items and 10 of 67 points done; every status row lists exactly the items counted
+PASS AC2 aging against a stated threshold: threshold 3 working days shown; aging KB-304, KB-305, KB-306, KB-308, each with its date and day count; not judged KB-318
+PASS AC3 blocked only from the Blocked by field: blocked KB-311, KB-312, each with its recorded blocker; title-only mentions not counted (KB-310); not judged KB-320
+PASS AC4 work in progress per person, limit stated: limit 2 stated; 5 people counted; over the limit: Chen L., Dev P., Ema S.
+PASS AC5 dependency risks name both items and why: 5 risks, each naming both items, the link and every recorded reason; chains: KB-322 → KB-305 → KB-309
+PASS AC6 missing fields listed as gaps, not estimated: 6 gaps listed, each with what the report does instead (KB-315 Assignee, KB-317 Points, KB-318 Updated, KB-319 Assignee, KB-320 Blocked by, KB-323 Status); none estimated
+PASS Stretch: what changed since the previous snapshot: every line matches comparing the two snapshots by ID (field changes, added items, and how each finding moved)
+PASS AC7 same snapshot gives identical output: two fresh runs are byte-identical to each other and to sprint-health.md; sprint-health.html matches
+OVERALL: PASS
+
+redaction: no home, temp or user path in this log
+OVERALL: PASS (two runs identical; gaps listed; real report passes all checks; all 10 planted faults caught at their intended checks; duplicate ID and split table refused)

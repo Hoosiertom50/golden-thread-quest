@@ -1,0 +1,15 @@
+schema_version: 1
+submission_id: submission-20261209144901-c4be6e
+quest_id: scrum-sprint-health
+quest_version: 1
+attempt_id: scrum-attempt-003
+content_hash: sha256:b96de6f537f956c539b09a1f4ba62741956bd8c6d798dee68c037fe2da76d9cd
+evidence_hash: sha256:54166a3fac536819a986fd5a12825bb8aea20ac4a3892125413ec831b55d17e9
+submitted_at: '2026-12-09T14:49:01Z'
+submitted_by: thomascarter
+secret_scan_clean: true
+proof_files:
+- path: participant/context/scrum/sprint-health.md
+  digest: sha256:fb519ee0a79bb07809dea3375595495bbda18580c3cbd25b981673ee88e2dfd1
+- path: participant/context/scrum/sprint-snapshot.md
+  digest: sha256:efc52f263634afd15614b5f79792dc21274d636204ce83b0ee81976ff96fda86
