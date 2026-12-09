@@ -46,9 +46,12 @@ ESCAPABLE = set("!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~")
 # A number keeps its decimal point or separators (5 and .5 differ; 1,000 and 1.000 differ); a point joins the front of a
 # number only when no letter or digit is before it, so "No. 2" and "No.2" are the same. En and em dashes read as hyphens.
 # "!=" is one token (not equal), so "!= 0" and "= 0" differ. Emphasis inside a word (Recipe**s**) joins it back up.
-# Case, spacing, sentence punctuation (. , ; : ! ? ( ) straight and curly quotes, ellipsis) and emphasis marks (* _ `) are formatting.
-WORD = re.compile(r"!=|(?:(?<![^\W_])\.)?[0-9]+(?:[.,][0-9]+)*|[^\W_]+(?:'[^\W_]+)*|[^\w\s.,;:!?()\"'*`\u201c\u201d\u201e\u201f\u00ab\u00bb\u2039\u203a\u2026]")
-IN_WORD_MARKS = re.compile(r"[*`]+")
+# Case, spacing, sentence punctuation (. , ; : ! ? ( ) straight and curly quotes, ellipsis) and _ are formatting; * and ` are formatting only in pairs.
+WORD = re.compile(r"!=|(?:(?<![^\W_])\.)?[0-9]+(?:[.,][0-9]+)*|[^\W_]+(?:'[^\W_]+)*|[^\w\s.,;:!?()\"'\u201c\u201d\u201e\u201f\u00ab\u00bb\u2039\u203a\u2026]")
+# Paired emphasis or code marks around text (**PDF**, *a*, `code`) are formatting and are removed; any other * or `
+# is a literal symbol, so "2 * 3" and "2 ** 3", or "*" and "?", differ.
+PAIRED = [re.compile(r"(?<!`)(`+)(?![`\s])(.+?)(?<![`\s])\1(?!`)"),
+          re.compile(r"(?<!\*)(\*{1,3})(?![*\s])(.+?)(?<![*\s])\1(?!\*)")]
 ENTITY = re.compile(r"&(?:#[0-9]+|#[xX][0-9a-fA-F]+|[A-Za-z][A-Za-z0-9]*);")
 APOSTROPHES = str.maketrans({"\u2019": "'", "\u2018": "'", "\u02bc": "'", "\u2013": "-", "\u2014": "-", "\u2212": "-"})
 TAG = re.compile(r"<!--|</?[A-Za-z][A-Za-z0-9-]*(?:\s[^<>]*)?/?>")
@@ -83,8 +86,12 @@ def words(text):
     seen = "".join(" " if ch.isspace() else ch for ch in text)
     seen = "".join(ch for ch in seen if unicodedata.category(ch) not in ("Cc", "Cf", "Co", "Cs"))
     seen = unicodedata.normalize("NFC", seen).casefold().translate(APOSTROPHES)
-    seen = IN_WORD_MARKS.sub(lambda m: "" if m.start() and m.end() < len(m.string) and m.string[m.start() - 1].isalpha()
-                             and m.string[m.end()].isalpha() else m.group(), seen)
+    for pair in PAIRED:
+        while True:
+            unpaired = pair.sub(r"\2", seen)
+            if unpaired == seen:
+                break
+            seen = unpaired
     return WORD.findall(seen)
 
 

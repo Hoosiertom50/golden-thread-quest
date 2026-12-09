@@ -34,7 +34,7 @@ KNOWN_STATUS = {"To Do", "In Progress", "In Review", "Done"}
 PUNCT = "!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~"
 SETTING_NAMES = ("Sprint", "Sprint goal", "Product owner", "Team capacity", "Data note")
 # Formatting that never changes meaning: case, spacing, these marks. Everything else is compared.
-FORMAT_MARKS = set(".,;:!?()\"'*`_\u201c\u201d\u201e\u201f\u00ab\u00bb\u2039\u203a\u2026")
+FORMAT_MARKS = set(".,;:!?()\"'_\u201c\u201d\u201e\u201f\u00ab\u00bb\u2039\u203a\u2026")
 DIGITS = "0123456789"
 HTML_SPACE = " \t\n\r\f"  # the only characters a browser treats as blank between tags
 
@@ -49,6 +49,34 @@ def esc(value):
     return re.sub(r"(?i)(?<![A-Za-z0-9])(www)\.", r"\1\\.", out)
 
 
+def unpair(v, mark, longest):
+    """One pass: a run of the mark (at most `longest` long) right before text, closed later by a run of exactly the same
+    length right after text, is formatting; both runs go. Any other run of the mark stays as literal symbols."""
+    out, k = [], 0
+    while k < len(v):
+        if v[k] != mark or (k > 0 and v[k - 1] == mark):
+            out.append(v[k])
+            k += 1
+            continue
+        j = k
+        while j < len(v) and v[j] == mark:
+            j += 1
+        n = j - k
+        close = None
+        if (longest is None or n <= longest) and j < len(v) and not v[j].isspace():
+            for e in range(j + 1, len(v) - n + 1):
+                if v[e:e + n] == mark * n and v[e - 1] != mark and not v[e - 1].isspace() and (e + n == len(v) or v[e + n] != mark):
+                    close = e
+                    break
+        if close is None:
+            out.append(v[k:j])
+            k = j
+        else:
+            out.append(v[j:close])
+            k = close + n
+    return "".join(out)
+
+
 def word_list(value):
     """Tokens that carry meaning: runs of letters or digits (any script, apostrophes inside kept) and single
     symbols that aren't formatting marks."""
@@ -59,22 +87,13 @@ def word_list(value):
         v = v.replace(q, "'")
     for q in "–—−":
         v = v.replace(q, "-")
-    # an emphasis mark between two letters (Recipe**s**) is formatting inside one word: drop it
-    out, k = [], 0
-    while k < len(v):
-        if v[k] in "*`":
-            j = k
-            while j < len(v) and v[j] in "*`":
-                j += 1
-            if k > 0 and j < len(v) and v[k - 1].isalpha() and v[j].isalpha():
-                k = j
-                continue
-            out.append(v[k:j])
-            k = j
-        else:
-            out.append(v[k])
-            k += 1
-    v = "".join(out)
+    # paired emphasis or code marks are formatting: drop the pair, keep what is inside (backticks first, then stars)
+    for mark, longest in (("`", None), ("*", 3)):
+        while True:
+            stripped = unpair(v, mark, longest)
+            if stripped == v:
+                break
+            v = stripped
     toks, k = [], 0
     while k < len(v):
         c = v[k]
