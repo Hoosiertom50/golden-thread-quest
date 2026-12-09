@@ -1,0 +1,29 @@
+schema_version: 1
+review_id: review-20261209180856-bd4bfb
+quest_id: scrum-refinement-agenda
+quest_version: 1
+attempt_id: scrum-attempt-004
+evidence_hash: sha256:fc6a22f2150671e683e0ab9a9cb0d301f8db695d08ffea8c4201f6f88d79e25e
+reviewer:
+  display_name: Claude (automated reviewer)
+reviewed_at: '2026-12-09T18:08:56Z'
+decision: approved
+findings: []
+proof_files:
+- path: participant/context/scrum/refinement/agenda.md
+  digest: sha256:2913069107ee565a949b0848a5dd0fce9e1a0dacab60cf3662c05b6fd3097242
+- path: participant/context/scrum/refinement/backlog.md
+  digest: sha256:4ad063fadd569944d59fc8486d9f4fecdd930c165d437d8043d7a6caab20a522
+verification_statement: 'Automated review. I recomputed every score and minute count
+  from backlog.md using the weighting stated in agenda.md section 1, and they all
+  match. For example, KB-411 scores 5+4+2=11 and KB-414 scores 4+2+2=8 with 14 minutes.
+  The six agenda items add up to 59 of the 60 minutes. Tied items are ordered correctly:
+  KB-403, then KB-408, then KB-407. KB-405 would be in 8th place without the pin,
+  and without it the agenda would hold 5 items in 51 minutes. The 7 ready items meet
+  all five readiness conditions, and the 7 ready plus 11 needing refinement make 18
+  backlog items. The run log shows two generations with the same sha256 and the same
+  order, plus the list of items excluded as ready. The files sit in scrum-attempt-004
+  instead of attempt-001, and PROOF.md explains why. PROOF.md also states the readiness
+  standard and names the item that moved (KB-407), citing the criteria by number.
+  I found no text addressed to the reviewer. Each of the 7 acceptance criteria was
+  matched to text quoted word for word from the evidence.'
