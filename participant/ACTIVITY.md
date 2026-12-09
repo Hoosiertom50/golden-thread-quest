@@ -300,3 +300,8 @@ Every change this application made to your files, newest last.
 - `2026-12-09T18:02:07Z` scrum-refinement-agenda: locally_validated → submitted (Ask a reviewer to decide.)
 - `2026-12-09T18:02:07Z` Submitted scrum-refinement-agenda for review as submission-20261209180207-7cffb0.
 - `2026-12-09T18:08:56Z` Review of scrum-refinement-agenda: approved by Claude (automated reviewer).
+- `2026-12-09T18:14:37Z` Started scrum-scope-change as attempt scrum-attempt-005.
+- `2026-12-09T20:05:46Z` scrum-scope-change: in_progress → evidence_ready (Assert that the required proof is assembled.)
+- `2026-12-09T20:07:25Z` scrum-scope-change: evidence_ready → locally_validated (Record that every required validator returned a qualifying result.)
+- `2026-12-09T20:07:48Z` scrum-scope-change: locally_validated → submitted (Ask a reviewer to decide.)
+- `2026-12-09T20:07:48Z` Submitted scrum-scope-change for review as submission-20261209200748-c9b648.

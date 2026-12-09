@@ -1,0 +1,503 @@
+scrum-scope-change run record
+recorded: 12-09-2026 03:04:01 PM EST
+commit: e307808. Some quest files differ from that commit (not committed yet), so these hashes (first 16 hex of sha256) identify them:
+  participant/tools/scope-change.py 962ab31af55a9301
+  participant/tools/scope-check.py 6824c7531e9b3d3c
+  participant/tools/scope-run.sh dbbc128b733bf541
+  participant/context/scrum/scope/snapshots.md bf806248f7036339
+
+--- 0. check the report as found, before regenerating it (a stale or hand-edited report must not be hidden)
+$ python3 participant/tools/scope-check.py
+OK: the report on disk already matches the snapshots (OVERALL: PASS)
+
+--- 1. compare the snapshots: run 1
+$ python3 participant/tools/scope-change.py
+written: scope-change.md (112 lines) and scope-change.html
+run 1: scope-change.md sha256 5762754e8ff197b32fc3cf71e0d2412fed4f26b016ea1f8d8330bc673227e0bd
+run 1: scope-change.html sha256 88af5068acf3497bd7996b19cbe670a8c0de2efc95332565af5ce37b895b8fb8
+run 1 summary: **Summary:** The committed total went from 30 to 30 points (net 0), but the gross change was 30 points: 3 items added (+12); 4 removed (-12); 2 re-estimated (+3, -3). 2 more items changed their criteria or scope without a re-estimate; 1 description needs the product owner's decision; 4 items have noise differences (not counted).
+
+--- 2. compare the same snapshots again: run 2
+$ python3 participant/tools/scope-change.py
+written: scope-change.md (112 lines) and scope-change.html
+run 2: scope-change.md sha256 5762754e8ff197b32fc3cf71e0d2412fed4f26b016ea1f8d8330bc673227e0bd
+run 2: scope-change.html sha256 88af5068acf3497bd7996b19cbe670a8c0de2efc95332565af5ce37b895b8fb8
+OK: run 1 and run 2 are byte-identical (cmp finds no difference)
+
+--- 3. items that differed only in noise and were left out of the count, and descriptions left for a decision (copied from scope-change.md)
+## 6. Noise: differences left out of the count
+
+| Item | What differs | Why it is not counted |
+|---|---|---|
+| KB-402 Invite household members by link | Title: "Share a plan by invite link" → "Invite household members by link" | a renamed item is the same item |
+| KB-403 Recipe photo upload | Assignee: Ana R. → Chen L. | who does the work doesn't change what is committed |
+| KB-404 Dark mode | Description reworded, a clarification (product owner's decision, 01-21-2027): "Dark theme for all screens." → "A dark colour theme on every screen." | the product owner recorded it as a clarification, which doesn't change what is committed |
+| KB-406 Weekly plan PDF export | Description formatting only: "Export the week's plan as a PDF." → "Export the week's plan as a \*\*PDF\*\*." | the same words, only formatting changed |
+
+## 5. Needs a decision: description reworded, no usable decision from the product owner
+
+| Item | Description at the start | Description later | Latest change by | Latest change on |
+|---|---|---|---|---|
+| KB-401 Household members list | List the people in a household. | List the people in a household, with the date each one joined. | Chen L. | 01-20-2027 |
+
+Not counted in the net total. For each, the product owner records a decision: a clarification (then it is noise), or a scope change (then it is counted as a material change; re-estimate it if the work changed size).
+
+## 7. Progress only: status changes, not counted
+
+| Item | Status at the start | Status later |
+|---|---|---|
+| KB-401 Household members list | In Progress | Done |
+
+
+--- 4. identical snapshots report no change (a copy whose later snapshot is the start table, nothing removed)
+$ python3 participant/tools/scope-change.py --dir <copy>
+written: scope-change.md (84 lines) and scope-change.html
+**Summary:** No change: the two snapshots record the same commitment, 14 items and 30 points. Nothing was added, removed or materially changed.
+## 1. Net effect on the committed total
+| | Items | Points |
+|---|---|---|
+| Committed at the start (01-18-2027) | 14 | 30 |
+| Added | 0 | 0 |
+| Removed | 0 | 0 |
+| Re-estimated: 0 items, still in the sprint | no change | 0 |
+| Committed later (01-22-2027) | 14 | 30 |
+Net change: 0 points. Gross change: 0 points (added 0 + removed 0 + re-estimates 0). A total that stays the same can hide a swap: compare the items, not just the totals.
+## 2. Added
+- None.
+## 3. Removed
+- None.
+## 4. Materially changed
+- None.
+## 5. Needs a decision: description reworded, no usable decision from the product owner
+- None.
+## 6. Noise: differences left out of the count
+- None.
+## 7. Progress only: status changes, not counted
+- None.
+## 8. Unchanged
+- KB-401 Household members list
+- KB-402 Share a plan by invite link
+- KB-403 Recipe photo upload
+- KB-404 Dark mode
+- KB-405 Nutrition labels from the supplier feed
+- KB-406 Weekly plan PDF export
+- KB-408 Pantry tracking
+- KB-409 Recipe tags
+- KB-411 Shared shopping list sync
+- KB-412 Unit conversion
+- KB-413 Print shopping list
+- KB-414 Offline mode
+- KB-415 Household roles: who can edit the plan
+- KB-417 Notification preferences
+## 9. Effect on remaining capacity
+Team capacity is 32 points; 30 were committed at the start, 2 points spare. Each change is placed on the date of its item's latest change (the records keep no time and no earlier dates), so changes are grouped by that day and only the total at the end of each day is known.
+- No counted changes.
+## 10. Changes not made by the product owner
+Product owner: Priya N. Changes that are only noise or progress are not listed, because they don't change the commitment. Each item is judged by who changed it last; an earlier change by someone else isn't in the records.
+- None: there are no counted changes or undecided rewordings.
+## 11. Records that need fixing
+- None.
+$ python3 participant/tools/scope-check.py --dir <copy>
+checker on the copy: OVERALL: PASS
+OK: identical snapshots report no change: nothing added, removed, materially changed, reworded, noise or progress; net 0
+
+--- 5. check the real report (must PASS)
+$ python3 participant/tools/scope-check.py
+PASS Header: summary, rules and source hash (AC1 matched by ID, AC7 net change): net 0, gross 30 points; rules and source hash match
+PASS AC7 net effect on the committed total: 30 → 30 points
+PASS AC2 added items: 3 added (KB-419, KB-420, KB-421)
+PASS AC3 removed items: 4 removed (KB-405, KB-408, KB-413, KB-417)
+PASS AC4 material changes with the fields that differ: 4 materially changed (KB-409, KB-411, KB-414, KB-415)
+PASS AC4, AC5 reworded descriptions without a decision shown, not counted: 1 without a decision (KB-401)
+PASS AC5 noise listed and not counted: 4 noise only (KB-402, KB-403, KB-404, KB-406)
+PASS AC5 status changes listed as progress, not counted: 1 status change (KB-401)
+PASS AC1 unchanged items: 1 unchanged (KB-412)
+PASS Stretch: effect on remaining capacity: every step, total and capacity figure matches
+PASS Stretch: changes not made by the product owner: 5 listed (KB-401, KB-409, KB-411, KB-413, KB-420)
+PASS Records that need fixing are not guessed: 3 listed
+PASS scope-change.html shows what scope-change.md says: the same headings, paragraphs, lists and tables, cell by cell, the report's title, the fixed style sheet, and no other tag, attribute or text (read independently)
+PASS Same snapshots, same report: two fresh runs give scope-change.md and scope-change.html byte for byte
+PASS AC6 identical snapshots report no change: the start table copied as the later snapshot gives "No change", nothing added, removed, changed, reworded, noise or progress
+OVERALL: PASS
+
+--- 6. planted faults, each on a throwaway copy of the report
+
+--- planted fault: KB-402's rename reported as one removal and one addition, as matching by title would (its rename row dropped from noise) (the check must FAIL, at: AC3 removed)
+$ python3 participant/tools/scope-check.py --dir <copy> --no-regen
+PASS Header: summary, rules and source hash (AC1 matched by ID, AC7 net change): net 0, gross 30 points; rules and source hash match
+PASS AC7 net effect on the committed total: 30 → 30 points
+FAIL AC2 added items: line 5 of this section differs from character 7. Expected: "| KB-419 Meal plan templates | 5 | Priya N. | 01-19-2027 | not in the start snapshot: ". Found: "| KB-402 Invite household members by link | 3 | Ana R. | 01-19-2027 | not in the start"
+FAIL AC3 removed items: line 5 of this section differs from character 8. Expected: "| KB-405 Nutrition labels from the supplier feed | 3 | To Do | Priya N. | 01-19-2027 | ". Found: "| KB-402 Share a plan by invite link | 3 | In Progress | Ana R. | 01-19-2027 | not in t"
+PASS AC4 material changes with the fields that differ: 4 materially changed (KB-409, KB-411, KB-414, KB-415)
+PASS AC4, AC5 reworded descriptions without a decision shown, not counted: 1 without a decision (KB-401)
+FAIL AC5 noise listed and not counted: line 5 of this section differs from character 8. Expected: "| KB-402 Invite household members by link | Title: "Share a plan by invite link" → "Inv". Found: "| KB-403 Recipe photo upload | Assignee: Ana R. → Chen L. | who does the work doesn't c"
+PASS AC5 status changes listed as progress, not counted: 1 status change (KB-401)
+PASS AC1 unchanged items: 1 unchanged (KB-412)
+PASS Stretch: effect on remaining capacity: every step, total and capacity figure matches
+PASS Stretch: changes not made by the product owner: 5 listed (KB-401, KB-409, KB-411, KB-413, KB-420)
+PASS Records that need fixing are not guessed: 3 listed
+FAIL scope-change.html shows what scope-change.md says: element 67: scope-change.md has <td> "KB-402 Invite household members by link", the page has <td> "KB-419 Meal plan templates"
+SKIP regeneration and identical snapshots (--no-regen)
+OVERALL: FAIL
+OK: the check failed as it should (exit 1, FAIL AC3 removed)
+
+--- planted fault: added item KB-420 dropped from Added (the check must FAIL, at: AC2 added)
+$ python3 participant/tools/scope-check.py --dir <copy> --no-regen
+PASS Header: summary, rules and source hash (AC1 matched by ID, AC7 net change): net 0, gross 30 points; rules and source hash match
+PASS AC7 net effect on the committed total: 30 → 30 points
+FAIL AC2 added items: line 6 of this section differs from character 8. Expected: "| KB-420 Share a recipe to social media | 5 | Dev P. | 01-19-2027 | not in the start sn". Found: "| KB-421 Invite email shows the household name | 2 | Priya N. | 01-20-2027 | not in the"
+PASS AC3 removed items: 4 removed (KB-405, KB-408, KB-413, KB-417)
+PASS AC4 material changes with the fields that differ: 4 materially changed (KB-409, KB-411, KB-414, KB-415)
+PASS AC4, AC5 reworded descriptions without a decision shown, not counted: 1 without a decision (KB-401)
+PASS AC5 noise listed and not counted: 4 noise only (KB-402, KB-403, KB-404, KB-406)
+PASS AC5 status changes listed as progress, not counted: 1 status change (KB-401)
+PASS AC1 unchanged items: 1 unchanged (KB-412)
+PASS Stretch: effect on remaining capacity: every step, total and capacity figure matches
+PASS Stretch: changes not made by the product owner: 5 listed (KB-401, KB-409, KB-411, KB-413, KB-420)
+PASS Records that need fixing are not guessed: 3 listed
+FAIL scope-change.html shows what scope-change.md says: element 74: scope-change.md has <td> "KB-421 Invite email shows the household name", the page has <td> "KB-420 Share a recipe to social media"
+SKIP regeneration and identical snapshots (--no-regen)
+OVERALL: FAIL
+OK: the check failed as it should (exit 1, FAIL AC2 added)
+
+--- planted fault: removed item KB-413 shown with 2 points instead of 3 (the check must FAIL, at: AC3 removed)
+$ python3 participant/tools/scope-check.py --dir <copy> --no-regen
+PASS Header: summary, rules and source hash (AC1 matched by ID, AC7 net change): net 0, gross 30 points; rules and source hash match
+PASS AC7 net effect on the committed total: 30 → 30 points
+PASS AC2 added items: 3 added (KB-419, KB-420, KB-421)
+FAIL AC3 removed items: line 7 of this section differs from character 32. Expected: "| KB-413 Print shopping list | 3 | To Do | Ema S. | 01-20-2027 | not in the later snapshot: commitment dropped ". Found: "| KB-413 Print shopping list | 2 | To Do | Ema S. | 01-20-2027 | not in the later snapshot: commitment dropped "
+PASS AC4 material changes with the fields that differ: 4 materially changed (KB-409, KB-411, KB-414, KB-415)
+PASS AC4, AC5 reworded descriptions without a decision shown, not counted: 1 without a decision (KB-401)
+PASS AC5 noise listed and not counted: 4 noise only (KB-402, KB-403, KB-404, KB-406)
+PASS AC5 status changes listed as progress, not counted: 1 status change (KB-401)
+PASS AC1 unchanged items: 1 unchanged (KB-412)
+PASS Stretch: effect on remaining capacity: every step, total and capacity figure matches
+PASS Stretch: changes not made by the product owner: 5 listed (KB-401, KB-409, KB-411, KB-413, KB-420)
+PASS Records that need fixing are not guessed: 3 listed
+FAIL scope-change.html shows what scope-change.md says: element 120: scope-change.md has <td> "2", the page has <td> "3"
+SKIP regeneration and identical snapshots (--no-regen)
+OVERALL: FAIL
+OK: the check failed as it should (exit 1, FAIL AC3 removed)
+
+--- planted fault: KB-415's added criterion dropped from Materially changed (the check must FAIL, at: AC4 material)
+$ python3 participant/tools/scope-check.py --dir <copy> --no-regen
+PASS Header: summary, rules and source hash (AC1 matched by ID, AC7 net change): net 0, gross 30 points; rules and source hash match
+PASS AC7 net effect on the committed total: 30 → 30 points
+PASS AC2 added items: 3 added (KB-419, KB-420, KB-421)
+PASS AC3 removed items: 4 removed (KB-405, KB-408, KB-413, KB-417)
+FAIL AC4 material changes with the fields that differ: line 8 of this section differs from character 1. Expected: "| KB-415 Household roles: who can edit the plan | Criterion added: "Viewer canno". Found: ""
+PASS AC4, AC5 reworded descriptions without a decision shown, not counted: 1 without a decision (KB-401)
+PASS AC5 noise listed and not counted: 4 noise only (KB-402, KB-403, KB-404, KB-406)
+PASS AC5 status changes listed as progress, not counted: 1 status change (KB-401)
+PASS AC1 unchanged items: 1 unchanged (KB-412)
+PASS Stretch: effect on remaining capacity: every step, total and capacity figure matches
+PASS Stretch: changes not made by the product owner: 5 listed (KB-401, KB-409, KB-411, KB-413, KB-420)
+PASS Records that need fixing are not guessed: 3 listed
+FAIL scope-change.html shows what scope-change.md says: element 173: scope-change.md has </tbody>, the page has <tr>
+SKIP regeneration and identical snapshots (--no-regen)
+OVERALL: FAIL
+OK: the check failed as it should (exit 1, FAIL AC4 material)
+
+--- planted fault: KB-411's differing field shown without its values (the check must FAIL, at: AC4 material)
+$ python3 participant/tools/scope-check.py --dir <copy> --no-regen
+PASS Header: summary, rules and source hash (AC1 matched by ID, AC7 net change): net 0, gross 30 points; rules and source hash match
+PASS AC7 net effect on the committed total: 30 → 30 points
+PASS AC2 added items: 3 added (KB-419, KB-420, KB-421)
+PASS AC3 removed items: 4 removed (KB-405, KB-408, KB-413, KB-417)
+FAIL AC4 material changes with the fields that differ: line 6 of this section differs from character 44. Expected: "B-411 Shared shopping list sync | Points: 2 → 5 | +3 | Dev P. | 01-20-2027 | the estimate changed |". Found: "B-411 Shared shopping list sync | Points changed | +3 | Dev P. | 01-20-2027 | the estimate changed |"
+PASS AC4, AC5 reworded descriptions without a decision shown, not counted: 1 without a decision (KB-401)
+PASS AC5 noise listed and not counted: 4 noise only (KB-402, KB-403, KB-404, KB-406)
+PASS AC5 status changes listed as progress, not counted: 1 status change (KB-401)
+PASS AC1 unchanged items: 1 unchanged (KB-412)
+PASS Stretch: effect on remaining capacity: every step, total and capacity figure matches
+PASS Stretch: changes not made by the product owner: 5 listed (KB-401, KB-409, KB-411, KB-413, KB-420)
+PASS Records that need fixing are not guessed: 3 listed
+FAIL scope-change.html shows what scope-change.md says: element 159: scope-change.md has <td> "Points changed", the page has <td> "Points: 2 → 5"
+SKIP regeneration and identical snapshots (--no-regen)
+OVERALL: FAIL
+OK: the check failed as it should (exit 1, FAIL AC4 material)
+
+--- planted fault: KB-401's rewording (no decision recorded) dropped from Needs a decision (the check must FAIL, at: AC4, AC5 reworded)
+$ python3 participant/tools/scope-check.py --dir <copy> --no-regen
+PASS Header: summary, rules and source hash (AC1 matched by ID, AC7 net change): net 0, gross 30 points; rules and source hash match
+PASS AC7 net effect on the committed total: 30 → 30 points
+PASS AC2 added items: 3 added (KB-419, KB-420, KB-421)
+PASS AC3 removed items: 4 removed (KB-405, KB-408, KB-413, KB-417)
+PASS AC4 material changes with the fields that differ: 4 materially changed (KB-409, KB-411, KB-414, KB-415)
+FAIL AC4, AC5 reworded descriptions without a decision shown, not counted: line 5 of this section differs from character 1. Expected: "| KB-401 Household members list | List the people in a household. | List the peo". Found: ""
+PASS AC5 noise listed and not counted: 4 noise only (KB-402, KB-403, KB-404, KB-406)
+PASS AC5 status changes listed as progress, not counted: 1 status change (KB-401)
+PASS AC1 unchanged items: 1 unchanged (KB-412)
+PASS Stretch: effect on remaining capacity: every step, total and capacity figure matches
+PASS Stretch: changes not made by the product owner: 5 listed (KB-401, KB-409, KB-411, KB-413, KB-420)
+PASS Records that need fixing are not guessed: 3 listed
+FAIL scope-change.html shows what scope-change.md says: element 195: scope-change.md has </tbody>, the page has <tr>
+SKIP regeneration and identical snapshots (--no-regen)
+OVERALL: FAIL
+OK: the check failed as it should (exit 1, FAIL AC4, AC5 reworded)
+
+--- planted fault: KB-409's scope change (the product owner's decision) dropped from Materially changed (the check must FAIL, at: AC4 material)
+$ python3 participant/tools/scope-check.py --dir <copy> --no-regen
+PASS Header: summary, rules and source hash (AC1 matched by ID, AC7 net change): net 0, gross 30 points; rules and source hash match
+PASS AC7 net effect on the committed total: 30 → 30 points
+PASS AC2 added items: 3 added (KB-419, KB-420, KB-421)
+PASS AC3 removed items: 4 removed (KB-405, KB-408, KB-413, KB-417)
+FAIL AC4 material changes with the fields that differ: line 5 of this section differs from character 7. Expected: "| KB-409 Recipe tags | Description reworded, a scope change (product owner's decision,". Found: "| KB-411 Shared shopping list sync | Points: 2 → 5 | +3 | Dev P. | 01-20-2027 | the es"
+PASS AC4, AC5 reworded descriptions without a decision shown, not counted: 1 without a decision (KB-401)
+PASS AC5 noise listed and not counted: 4 noise only (KB-402, KB-403, KB-404, KB-406)
+PASS AC5 status changes listed as progress, not counted: 1 status change (KB-401)
+PASS AC1 unchanged items: 1 unchanged (KB-412)
+PASS Stretch: effect on remaining capacity: every step, total and capacity figure matches
+PASS Stretch: changes not made by the product owner: 5 listed (KB-401, KB-409, KB-411, KB-413, KB-420)
+PASS Records that need fixing are not guessed: 3 listed
+FAIL scope-change.html shows what scope-change.md says: element 150: scope-change.md has <td> "KB-411 Shared shopping list sync", the page has <td> "KB-409 Recipe tags"
+SKIP regeneration and identical snapshots (--no-regen)
+OVERALL: FAIL
+OK: the check failed as it should (exit 1, FAIL AC4 material)
+
+--- planted fault: KB-404's clarification (wording only) dropped from the noise list (the check must FAIL, at: AC5 noise)
+$ python3 participant/tools/scope-check.py --dir <copy> --no-regen
+PASS Header: summary, rules and source hash (AC1 matched by ID, AC7 net change): net 0, gross 30 points; rules and source hash match
+PASS AC7 net effect on the committed total: 30 → 30 points
+PASS AC2 added items: 3 added (KB-419, KB-420, KB-421)
+PASS AC3 removed items: 4 removed (KB-405, KB-408, KB-413, KB-417)
+PASS AC4 material changes with the fields that differ: 4 materially changed (KB-409, KB-411, KB-414, KB-415)
+PASS AC4, AC5 reworded descriptions without a decision shown, not counted: 1 without a decision (KB-401)
+FAIL AC5 noise listed and not counted: line 7 of this section differs from character 8. Expected: "| KB-404 Dark mode | Description reworded, a clarification (product owner's decision, 0". Found: "| KB-406 Weekly plan PDF export | Description formatting only: "Export the week's plan "
+PASS AC5 status changes listed as progress, not counted: 1 status change (KB-401)
+PASS AC1 unchanged items: 1 unchanged (KB-412)
+PASS Stretch: effect on remaining capacity: every step, total and capacity figure matches
+PASS Stretch: changes not made by the product owner: 5 listed (KB-401, KB-409, KB-411, KB-413, KB-420)
+PASS Records that need fixing are not guessed: 3 listed
+FAIL scope-change.html shows what scope-change.md says: element 226: scope-change.md has <td> "KB-406 Weekly plan PDF export", the page has <td> "KB-404 Dark mode"
+SKIP regeneration and identical snapshots (--no-regen)
+OVERALL: FAIL
+OK: the check failed as it should (exit 1, FAIL AC5 noise)
+
+--- planted fault: KB-403's reassignment dropped from the noise list (the check must FAIL, at: AC5 noise)
+$ python3 participant/tools/scope-check.py --dir <copy> --no-regen
+PASS Header: summary, rules and source hash (AC1 matched by ID, AC7 net change): net 0, gross 30 points; rules and source hash match
+PASS AC7 net effect on the committed total: 30 → 30 points
+PASS AC2 added items: 3 added (KB-419, KB-420, KB-421)
+PASS AC3 removed items: 4 removed (KB-405, KB-408, KB-413, KB-417)
+PASS AC4 material changes with the fields that differ: 4 materially changed (KB-409, KB-411, KB-414, KB-415)
+PASS AC4, AC5 reworded descriptions without a decision shown, not counted: 1 without a decision (KB-401)
+FAIL AC5 noise listed and not counted: line 6 of this section differs from character 8. Expected: "| KB-403 Recipe photo upload | Assignee: Ana R. → Chen L. | who does the work doesn't c". Found: "| KB-404 Dark mode | Description reworded, a clarification (product owner's decision, 0"
+PASS AC5 status changes listed as progress, not counted: 1 status change (KB-401)
+PASS AC1 unchanged items: 1 unchanged (KB-412)
+PASS Stretch: effect on remaining capacity: every step, total and capacity figure matches
+PASS Stretch: changes not made by the product owner: 5 listed (KB-401, KB-409, KB-411, KB-413, KB-420)
+PASS Records that need fixing are not guessed: 3 listed
+FAIL scope-change.html shows what scope-change.md says: element 221: scope-change.md has <td> "KB-404 Dark mode", the page has <td> "KB-403 Recipe photo upload"
+SKIP regeneration and identical snapshots (--no-regen)
+OVERALL: FAIL
+OK: the check failed as it should (exit 1, FAIL AC5 noise)
+
+--- planted fault: net table says 33 points later instead of 30 (the check must FAIL, at: AC7 net)
+$ python3 participant/tools/scope-check.py --dir <copy> --no-regen
+PASS Header: summary, rules and source hash (AC1 matched by ID, AC7 net change): net 0, gross 30 points; rules and source hash match
+FAIL AC7 net effect on the committed total: line 9 of this section differs from character 40. Expected: "| Committed later (01-22-2027) | 13 | 30 |". Found: "| Committed later (01-22-2027) | 13 | 33 |"
+PASS AC2 added items: 3 added (KB-419, KB-420, KB-421)
+PASS AC3 removed items: 4 removed (KB-405, KB-408, KB-413, KB-417)
+PASS AC4 material changes with the fields that differ: 4 materially changed (KB-409, KB-411, KB-414, KB-415)
+PASS AC4, AC5 reworded descriptions without a decision shown, not counted: 1 without a decision (KB-401)
+PASS AC5 noise listed and not counted: 4 noise only (KB-402, KB-403, KB-404, KB-406)
+PASS AC5 status changes listed as progress, not counted: 1 status change (KB-401)
+PASS AC1 unchanged items: 1 unchanged (KB-412)
+PASS Stretch: effect on remaining capacity: every step, total and capacity figure matches
+PASS Stretch: changes not made by the product owner: 5 listed (KB-401, KB-409, KB-411, KB-413, KB-420)
+PASS Records that need fixing are not guessed: 3 listed
+FAIL scope-change.html shows what scope-change.md says: element 49: scope-change.md has <td> "33", the page has <td> "30"
+SKIP regeneration and identical snapshots (--no-regen)
+OVERALL: FAIL
+OK: the check failed as it should (exit 1, FAIL AC7 net)
+
+--- planted fault: summary hides the swap (gross change 0 points) (the check must FAIL, at: Header)
+$ python3 participant/tools/scope-check.py --dir <copy> --no-regen
+FAIL Header: summary, rules and source hash (AC1 matched by ID, AC7 net change): line 3 of this section differs from character 94. Expected: "oints (net 0), but the gross change was 30 points: 3 items added (+12); 4 removed (-12); 2 re-estimated (+3, -3). 2 more". Found: "oints (net 0), but the gross change was 0 points: 3 items added (+12); 4 removed (-12); 2 re-estimated (+3, -3). 2 more "
+PASS AC7 net effect on the committed total: 30 → 30 points
+PASS AC2 added items: 3 added (KB-419, KB-420, KB-421)
+PASS AC3 removed items: 4 removed (KB-405, KB-408, KB-413, KB-417)
+PASS AC4 material changes with the fields that differ: 4 materially changed (KB-409, KB-411, KB-414, KB-415)
+PASS AC4, AC5 reworded descriptions without a decision shown, not counted: 1 without a decision (KB-401)
+PASS AC5 noise listed and not counted: 4 noise only (KB-402, KB-403, KB-404, KB-406)
+PASS AC5 status changes listed as progress, not counted: 1 status change (KB-401)
+PASS AC1 unchanged items: 1 unchanged (KB-412)
+PASS Stretch: effect on remaining capacity: every step, total and capacity figure matches
+PASS Stretch: changes not made by the product owner: 5 listed (KB-401, KB-409, KB-411, KB-413, KB-420)
+PASS Records that need fixing are not guessed: 3 listed
+FAIL scope-change.html shows what scope-change.md says: element 2: scope-change.md has <p> "... 0), but the gross change was 0 points: 3 items added (+12); 4 removed (-12); 2 ", the page has <p> "... 0), but the gross change was 30 points: 3 items added (+12); 4 removed (-12); 2"
+SKIP regeneration and identical snapshots (--no-regen)
+OVERALL: FAIL
+OK: the check failed as it should (exit 1, FAIL Header)
+
+--- planted fault: unchanged item KB-412 missing from Unchanged (the check must FAIL, at: AC1 unchanged)
+$ python3 participant/tools/scope-check.py --dir <copy> --no-regen
+PASS Header: summary, rules and source hash (AC1 matched by ID, AC7 net change): net 0, gross 30 points; rules and source hash match
+PASS AC7 net effect on the committed total: 30 → 30 points
+PASS AC2 added items: 3 added (KB-419, KB-420, KB-421)
+PASS AC3 removed items: 4 removed (KB-405, KB-408, KB-413, KB-417)
+PASS AC4 material changes with the fields that differ: 4 materially changed (KB-409, KB-411, KB-414, KB-415)
+PASS AC4, AC5 reworded descriptions without a decision shown, not counted: 1 without a decision (KB-401)
+PASS AC5 noise listed and not counted: 4 noise only (KB-402, KB-403, KB-404, KB-406)
+PASS AC5 status changes listed as progress, not counted: 1 status change (KB-401)
+FAIL AC1 unchanged items: line 3 of this section differs from character 1. Expected: "- KB-412 Unit conversion". Found: ""
+PASS Stretch: effect on remaining capacity: every step, total and capacity figure matches
+PASS Stretch: changes not made by the product owner: 5 listed (KB-401, KB-409, KB-411, KB-413, KB-420)
+PASS Records that need fixing are not guessed: 3 listed
+FAIL scope-change.html shows what scope-change.md says: element 255: scope-change.md has <h2> "9. Effect on remaining capacity", the page has <ul>
+SKIP regeneration and identical snapshots (--no-regen)
+OVERALL: FAIL
+OK: the check failed as it should (exit 1, FAIL AC1 unchanged)
+
+--- planted fault: peak taken from a guessed order within a day (37 points instead of the end-of-day 36) (the check must FAIL, at: Stretch: effect)
+$ python3 participant/tools/scope-check.py --dir <copy> --no-regen
+PASS Header: summary, rules and source hash (AC1 matched by ID, AC7 net change): net 0, gross 30 points; rules and source hash match
+PASS AC7 net effect on the committed total: 30 → 30 points
+PASS AC2 added items: 3 added (KB-419, KB-420, KB-421)
+PASS AC3 removed items: 4 removed (KB-405, KB-408, KB-413, KB-417)
+PASS AC4 material changes with the fields that differ: 4 materially changed (KB-409, KB-411, KB-414, KB-415)
+PASS AC4, AC5 reworded descriptions without a decision shown, not counted: 1 without a decision (KB-401)
+PASS AC5 noise listed and not counted: 4 noise only (KB-402, KB-403, KB-404, KB-406)
+PASS AC5 status changes listed as progress, not counted: 1 status change (KB-401)
+PASS AC1 unchanged items: 1 unchanged (KB-412)
+FAIL Stretch: effect on remaining capacity: line 11 of this section differs from character 48. Expected: " end-of-day total, counting the start: 36 points, 4 points over capacity.". Found: " end-of-day total, counting the start: 37 points, 5 points over capacity."
+PASS Stretch: changes not made by the product owner: 5 listed (KB-401, KB-409, KB-411, KB-413, KB-420)
+PASS Records that need fixing are not guessed: 3 listed
+FAIL scope-change.html shows what scope-change.md says: element 294: scope-change.md has <p> "...y total, counting the start: 37 points, 5 points over capacity.", the page has <p> "...y total, counting the start: 36 points, 4 points over capacity."
+SKIP regeneration and identical snapshots (--no-regen)
+OVERALL: FAIL
+OK: the check failed as it should (exit 1, FAIL Stretch: effect)
+
+--- planted fault: KB-420 (added by Dev P.) dropped from changes not made by the product owner (the check must FAIL, at: Stretch: changes)
+$ python3 participant/tools/scope-check.py --dir <copy> --no-regen
+PASS Header: summary, rules and source hash (AC1 matched by ID, AC7 net change): net 0, gross 30 points; rules and source hash match
+PASS AC7 net effect on the committed total: 30 → 30 points
+PASS AC2 added items: 3 added (KB-419, KB-420, KB-421)
+PASS AC3 removed items: 4 removed (KB-405, KB-408, KB-413, KB-417)
+PASS AC4 material changes with the fields that differ: 4 materially changed (KB-409, KB-411, KB-414, KB-415)
+PASS AC4, AC5 reworded descriptions without a decision shown, not counted: 1 without a decision (KB-401)
+PASS AC5 noise listed and not counted: 4 noise only (KB-402, KB-403, KB-404, KB-406)
+PASS AC5 status changes listed as progress, not counted: 1 status change (KB-401)
+PASS AC1 unchanged items: 1 unchanged (KB-412)
+PASS Stretch: effect on remaining capacity: every step, total and capacity figure matches
+FAIL Stretch: changes not made by the product owner: line 11 of this section differs from character 1. Expected: "| KB-420 | added | Dev P. |". Found: ""
+PASS Records that need fixing are not guessed: 3 listed
+FAIL scope-change.html shows what scope-change.md says: element 327: scope-change.md has </tbody>, the page has <tr>
+SKIP regeneration and identical snapshots (--no-regen)
+OVERALL: FAIL
+OK: the check failed as it should (exit 1, FAIL Stretch: changes)
+
+--- planted fault: snapshots changed (KB-412 re-estimated 1 → 2) but the report was not regenerated (the check must FAIL, at: Header)
+$ python3 participant/tools/scope-check.py --dir <copy> --no-regen
+FAIL Header: summary, rules and source hash (AC1 matched by ID, AC7 net change): line 3 of this section differs from character 51. Expected: "** The committed total went from 30 to 31 points (net +1), but the gross change was 31 points: 3 items added (+12); 4 re". Found: "** The committed total went from 30 to 30 points (net 0), but the gross change was 30 points: 3 items added (+12); 4 rem"
+FAIL AC7 net effect on the committed total: line 8 of this section differs from character 17. Expected: "| Re-estimated: 3 items, still in the sprint | no change | +1 (+3, +1, -3) |". Found: "| Re-estimated: 2 items, still in the sprint | no change | 0 (+3, -3) |"
+PASS AC2 added items: 3 added (KB-419, KB-420, KB-421)
+PASS AC3 removed items: 4 removed (KB-405, KB-408, KB-413, KB-417)
+FAIL AC4 material changes with the fields that differ: line 7 of this section differs from character 8. Expected: "| KB-412 Unit conversion | Points: 1 → 2 | +1 | Priya N. | 01-21-2027 | the estimate ch". Found: "| KB-414 Offline mode | Points: 4 → 1; Description reworded, a scope change (product ow"
+PASS AC4, AC5 reworded descriptions without a decision shown, not counted: 1 without a decision (KB-401)
+PASS AC5 noise listed and not counted: 4 noise only (KB-402, KB-403, KB-404, KB-406)
+PASS AC5 status changes listed as progress, not counted: 1 status change (KB-401)
+FAIL AC1 unchanged items: line 3 of this section differs from character 3. Expected: "- None.". Found: "- KB-412 Unit conversion"
+FAIL Stretch: effect on remaining capacity: line 9 of this section differs from character 47. Expected: "1-2027 | KB-409 scope changed (0); KB-412 re-estimated (+1); KB-414 re-estimated and scope changed (-3); KB-417 removed ". Found: "1-2027 | KB-409 scope changed (0); KB-414 re-estimated and scope changed (-3); KB-417 removed (-3) | -6 | 30 | 2 |"
+PASS Stretch: changes not made by the product owner: 5 listed (KB-401, KB-409, KB-411, KB-413, KB-420)
+PASS Records that need fixing are not guessed: 3 listed
+PASS scope-change.html shows what scope-change.md says: the same headings, paragraphs, lists and tables, cell by cell, the report's title, the fixed style sheet, and no other tag, attribute or text (read independently)
+SKIP regeneration and identical snapshots (--no-regen)
+OVERALL: FAIL
+OK: the check failed as it should (exit 1, FAIL Header)
+
+--- planted fault: KB-420 struck through in scope-change.html only (independent HTML reading) (the check must FAIL, at: scope-change.html)
+$ python3 participant/tools/scope-check.py --dir <copy> --no-regen
+PASS Header: summary, rules and source hash (AC1 matched by ID, AC7 net change): net 0, gross 30 points; rules and source hash match
+PASS AC7 net effect on the committed total: 30 → 30 points
+PASS AC2 added items: 3 added (KB-419, KB-420, KB-421)
+PASS AC3 removed items: 4 removed (KB-405, KB-408, KB-413, KB-417)
+PASS AC4 material changes with the fields that differ: 4 materially changed (KB-409, KB-411, KB-414, KB-415)
+PASS AC4, AC5 reworded descriptions without a decision shown, not counted: 1 without a decision (KB-401)
+PASS AC5 noise listed and not counted: 4 noise only (KB-402, KB-403, KB-404, KB-406)
+PASS AC5 status changes listed as progress, not counted: 1 status change (KB-401)
+PASS AC1 unchanged items: 1 unchanged (KB-412)
+PASS Stretch: effect on remaining capacity: every step, total and capacity figure matches
+PASS Stretch: changes not made by the product owner: 5 listed (KB-401, KB-409, KB-411, KB-413, KB-420)
+PASS Records that need fixing are not guessed: 3 listed
+FAIL scope-change.html shows what scope-change.md says: the page has a <s> tag, which the report never has
+SKIP regeneration and identical snapshots (--no-regen)
+OVERALL: FAIL
+OK: the check failed as it should (exit 1, FAIL scope-change.html)
+
+--- planted fault: scope-change.html hand-edited after generation (full check, with regeneration) (the check must FAIL, at: scope-change.html)
+$ python3 participant/tools/scope-check.py --dir <copy>
+PASS Header: summary, rules and source hash (AC1 matched by ID, AC7 net change): net 0, gross 30 points; rules and source hash match
+PASS AC7 net effect on the committed total: 30 → 30 points
+PASS AC2 added items: 3 added (KB-419, KB-420, KB-421)
+PASS AC3 removed items: 4 removed (KB-405, KB-408, KB-413, KB-417)
+PASS AC4 material changes with the fields that differ: 4 materially changed (KB-409, KB-411, KB-414, KB-415)
+PASS AC4, AC5 reworded descriptions without a decision shown, not counted: 1 without a decision (KB-401)
+PASS AC5 noise listed and not counted: 4 noise only (KB-402, KB-403, KB-404, KB-406)
+PASS AC5 status changes listed as progress, not counted: 1 status change (KB-401)
+PASS AC1 unchanged items: 1 unchanged (KB-412)
+PASS Stretch: effect on remaining capacity: every step, total and capacity figure matches
+PASS Stretch: changes not made by the product owner: 5 listed (KB-401, KB-409, KB-411, KB-413, KB-420)
+PASS Records that need fixing are not guessed: 3 listed
+FAIL scope-change.html shows what scope-change.md says: element 341: scope-change.md has (nothing), the page has <p> "Hand-edited"
+FAIL Same snapshots, same report: a fresh run differs from the saved scope-change.html (edit the snapshots and rerun; never hand-edit the report)
+PASS AC6 identical snapshots report no change: the start table copied as the later snapshot gives "No change", nothing added, removed, changed, reworded, noise or progress
+OVERALL: FAIL
+OK: the check failed as it should (exit 1, FAIL scope-change.html)
+
+--- 7. a missing record is listed for fixing, never guessed (on a copy: KB-420's Changed by and Changed on set to none)
+| KB-420 Share a recipe to social media | 5 | not recorded | not recorded | not in the start snapshot: new commitment |
+Not judged, because who made the change is not recorded (see section 11): KB-420.
+## 11. Records that need fixing
+- KB-401: its description was reworded and there is no usable decision from the product owner on whether that is a clarification or a scope change. Record the decision under "Description decisions".
+- KB-401: it changed in more than one way, but the record keeps only its latest change (Chen L., 01-20-2027), so it can't show which of its changes that was. Record who made each change and when.
+- KB-414: it changed in more than one way, but the record keeps only its latest change (Priya N., 01-21-2027), so it can't show which of its changes that was. Record who made each change and when.
+- KB-420: it changed, but Changed by and Changed on are none in the later snapshot. Record who made the change and when.
+checker on the copy: OVERALL: PASS
+OK: KB-420 is still counted as added, shown as 'not recorded' (not guessed), listed for fixing, and the checker agrees
+
+--- 8. the generator refuses unusable snapshots (nothing written)
+REFUSED: an HTML character code '&amp;': write the character itself (a ; inside it would split a criterion). Nothing written.
+FAIL Snapshots are usable input: an HTML character code instead of the character itself. The generator must refuse them, so no report is right for them.
+OK: an HTML character code in a criterion (&amp; instead of &; its ; would split the criterion) refused (exit 2), no report written; the checker also rejects it (FAIL Snapshots are usable input)
+REFUSED: not a table row: 'ID | Title | Points | Criteria | Description | Assignee | St'. Nothing written.
+FAIL Snapshots are usable input: the start table's header is wrong; the start snapshot has no items; the removal record for KB-405 is for an item that isn't removed; the removal record for KB-408 is for an item that isn't removed; the remov
+OK: a table header row without its outer | (a Markdown preview would not show a table) refused (exit 2), no report written; the checker also rejects it (FAIL Snapshots are usable input)
+REFUSED: later snapshot: KB-419 appears twice. Nothing written.
+FAIL Snapshots are usable input: KB-419 appears twice in the later table. The generator must refuse them, so no report is right for them.
+OK: a duplicate ID in the later snapshot (KB-421 written as KB-419) refused (exit 2), no report written; the checker also rejects it (FAIL Snapshots are usable input)
+REFUSED: start snapshot: KB-406 has no estimate. Nothing written.
+FAIL Snapshots are usable input: KB-406 has no usable estimate. The generator must refuse them, so no report is right for them.
+OK: an item with no estimate (KB-406's Points left empty at the start) refused (exit 2), no report written; the checker also rejects it (FAIL Snapshots are usable input)
+REFUSED: removed table: 'KB-412' must be an item in the start snapshot and not in the later one. Nothing written.
+FAIL Snapshots are usable input: the removal record for KB-412 is for an item that isn't removed. The generator must refuse them, so no report is right for them.
+OK: a removal record for an item that is still in the later snapshot (KB-412) refused (exit 2), no report written; the checker also rejects it (FAIL Snapshots are usable input)
+REFUSED: description decisions: KB-412's description wasn't reworded, so there is nothing to decide. Nothing written.
+FAIL Snapshots are usable input: the decision for KB-412 has no reworded description to decide on. The generator must refuse them, so no report is right for them.
+OK: a description decision for an item whose description wasn't reworded (KB-412) refused (exit 2), no report written; the checker also rejects it (FAIL Snapshots are usable input)
+REFUSED: a table row after the end of the later snapshot table (a blank line ends a table, so this row would be silently lost): '| KB-403 | Recipe photo upload | 2 | Cook can attach one pho'. Nothing written.
+FAIL Snapshots are usable input: a row after the end of the later table would be lost. The generator must refuse them, so no report is right for them.
+OK: a row after a blank line inside the later snapshot table (it would be silently lost) refused (exit 2), no report written; the checker also rejects it (FAIL Snapshots are usable input)
+
+--- 9. the real files are unchanged by the planted-fault runs (sha256 before and after) and still pass
+OK: the snapshots and the report have the same hashes as before the planted-fault runs
+PASS Header: summary, rules and source hash (AC1 matched by ID, AC7 net change): net 0, gross 30 points; rules and source hash match
+PASS AC7 net effect on the committed total: 30 → 30 points
+PASS AC2 added items: 3 added (KB-419, KB-420, KB-421)
+PASS AC3 removed items: 4 removed (KB-405, KB-408, KB-413, KB-417)
+PASS AC4 material changes with the fields that differ: 4 materially changed (KB-409, KB-411, KB-414, KB-415)
+PASS AC4, AC5 reworded descriptions without a decision shown, not counted: 1 without a decision (KB-401)
+PASS AC5 noise listed and not counted: 4 noise only (KB-402, KB-403, KB-404, KB-406)
+PASS AC5 status changes listed as progress, not counted: 1 status change (KB-401)
+PASS AC1 unchanged items: 1 unchanged (KB-412)
+PASS Stretch: effect on remaining capacity: every step, total and capacity figure matches
+PASS Stretch: changes not made by the product owner: 5 listed (KB-401, KB-409, KB-411, KB-413, KB-420)
+PASS Records that need fixing are not guessed: 3 listed
+PASS scope-change.html shows what scope-change.md says: the same headings, paragraphs, lists and tables, cell by cell, the report's title, the fixed style sheet, and no other tag, attribute or text (read independently)
+PASS Same snapshots, same report: two fresh runs give scope-change.md and scope-change.html byte for byte
+PASS AC6 identical snapshots report no change: the start table copied as the later snapshot gives "No change", nothing added, removed, changed, reworded, noise or progress
+OVERALL: PASS
+
+redaction: no home, temp or user path in this log
+OVERALL: PASS (two runs identical; noise, undecided rewordings and status moves listed, not counted; identical snapshots report no change; real report passes all checks; all 17 planted faults caught at their intended checks; a missing record listed, not guessed; 7 unusable inputs refused)

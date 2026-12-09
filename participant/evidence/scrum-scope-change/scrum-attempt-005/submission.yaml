@@ -1,0 +1,15 @@
+schema_version: 1
+submission_id: submission-20261209200748-c9b648
+quest_id: scrum-scope-change
+quest_version: 1
+attempt_id: scrum-attempt-005
+content_hash: sha256:d6be56dfa18fa0ac48f4f63e1fa0abfd6d05bf6df8fec839e3a2e48da809ae6c
+evidence_hash: sha256:83957e35e19cf12b5b0f10e61ff296b8aa9612e236341973f4b9b9de3448b544
+submitted_at: '2026-12-09T20:07:48Z'
+submitted_by: thomascarter
+secret_scan_clean: true
+proof_files:
+- path: participant/context/scrum/scope/scope-change.md
+  digest: sha256:231c0bf5a2a76b2611ad6427e4a3c86f2fa248d33d3fe7c9c7051fadf38512aa
+- path: participant/context/scrum/scope/snapshots.md
+  digest: sha256:2a99552e6555c39a4acc3205e5c10c76a9692eab9aa75dd6cbfc7b3af0aaf027
