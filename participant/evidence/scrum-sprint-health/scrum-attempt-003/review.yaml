@@ -1,0 +1,29 @@
+schema_version: 1
+review_id: review-20261209145125-f90f23
+quest_id: scrum-sprint-health
+quest_version: 1
+attempt_id: scrum-attempt-003
+evidence_hash: sha256:54166a3fac536819a986fd5a12825bb8aea20ac4a3892125413ec831b55d17e9
+reviewer:
+  display_name: Claude (automated reviewer)
+reviewed_at: '2026-12-09T14:51:25Z'
+decision: approved
+findings: []
+proof_files:
+- path: participant/context/scrum/sprint-health.md
+  digest: sha256:fb519ee0a79bb07809dea3375595495bbda18580c3cbd25b981673ee88e2dfd1
+- path: participant/context/scrum/sprint-snapshot.md
+  digest: sha256:efc52f263634afd15614b5f79792dc21274d636204ce83b0ee81976ff96fda86
+verification_statement: 'Automated review. I read all four files and checked the report''s
+  numbers against the snapshot by hand. The snapshot has 23 items. The Done items
+  are KB-301, KB-302 and KB-316, worth 10 points. Total points come to 67 once KB-317
+  (no points) and KB-323 (status "Parked") are left out. The status rows add up to
+  17, 30, 10 and 10 points. Jan 1, 2027 falls on a Friday. That makes the 01-04 items
+  6 working days old on Tuesday 01-12, KB-308 5 days old, and KB-307 exactly 3, so
+  not aging. The work-in-progress counts match the Status and Assignee fields: Chen
+  L.''s 3 leaves out the Parked KB-323. The dependency links match the Depends on
+  and Blocked by fields. The run record shows the same sha256 for both runs, a cmp
+  match, and a copy of the gaps table. The files are in attempt-003 rather than attempt-001,
+  and PROOF.md explains why (the quest app created that folder). I found no text addressed
+  to the reviewer. Each of the 7 acceptance criteria was matched to text quoted word
+  for word from the evidence.'

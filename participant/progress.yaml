@@ -448,9 +448,10 @@ attempts:
   quest_id: scrum-sprint-health
   quest_version: 1
   content_hash: sha256:b96de6f537f956c539b09a1f4ba62741956bd8c6d798dee68c037fe2da76d9cd
-  state: submitted
+  state: verified
   started_at: '2026-12-09T13:29:02Z'
-  updated_at: '2026-12-09T14:49:01Z'
+  updated_at: '2026-12-09T14:51:25Z'
   evidence_path: participant/evidence/scrum-sprint-health/scrum-attempt-003
   submission_id: submission-20261209144901-c4be6e
-updated_at: '2026-12-09T14:49:01Z'
+  review_id: review-20261209145125-f90f23
+updated_at: '2026-12-09T14:51:25Z'
