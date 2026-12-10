@@ -1,0 +1,35 @@
+schema_version: 1
+review_id: review-20261210212018-54c669
+quest_id: trello-read-board
+quest_version: 1
+attempt_id: trello-attempt-002
+evidence_hash: sha256:e1fb1beaa76b63fbea8f02183449dfde099853a85036bffbd2bcd128e9d9f7fe
+reviewer:
+  display_name: Claude (automated reviewer)
+reviewed_at: '2026-12-10T21:20:18Z'
+decision: approved
+findings: []
+proof_files:
+- path: participant/context/trello/board-index.md
+  digest: sha256:1bddf1030b3ba30749b25ad5403a233df77a19de341456b9a4b9da505e971172
+- path: participant/context/trello/cards/
+  digest: sha256:2d9780b8292385412fd72e0a6e40c304008afac1a3e95a49a5fd99a6221ab965
+- path: participant/context/trello/reconciliation.md
+  digest: missing
+- path: participant/skills/trello-read-board/SKILL.md
+  digest: sha256:70742f4fdfb4095f6e4a24238d3985f9cc4a799834be57b7d414d514a27446f2
+verification_statement: 'Automated review. I read PROOF.md, SKILL.md, the two-run
+  log, both logs from a local fake server (rate limit and a board that isn''t visible),
+  the board index and all 10 card records. I checked PROOF.md''s line references against
+  second-run.txt: lines 2/59 (board), 3/60 (member), 64–69 (lists), 72 (comments),
+  74–75 (rename) and 92–93 (notes kept) all match. The second run''s summary matches
+  the six Trello edits PROOF.md lists. The card files agree with the index: the rename
+  kept the same ID-named file with the note intact, the archived card is marked, and
+  the deleted card is kept as INACCESSIBLE with its last state from 3:44:55. The 429
+  and board-not-visible behavior comes from a fake server, which both logs and PROOF.md
+  clearly say; I accept that because Trello can''t be made to return a 429 on demand.
+  People appear only as member-1, emails are replaced, and the member ID is shortened.
+  I found no names or credentials. The log sits under trello-attempt-002 instead of
+  the attempt-001 path the quest names; PROOF.md explains this and the pre-check passed.
+  No text in the evidence was addressed to the reviewer. Each of the 12 acceptance
+  criteria was matched to text quoted word for word from the evidence.'
