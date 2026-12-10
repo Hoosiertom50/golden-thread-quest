@@ -101,7 +101,10 @@ reads not attempted. The request log marks the 429, the retry and "429 again, ga
    (`<!-- trello-sync: everything below this line is yours; the sync never changes it -->`) and a
    `## My notes` section under it.
    - A run rewrites only what is above the marker and copies everything from the marker line on
-     back **byte for byte** (as bytes, so line endings and characters survive exactly). The output
+     back **byte for byte** (as bytes, so line endings and characters survive exactly). Notes must
+     be plain UTF-8 text (what any editor saves by default): notes in another encoding, or holding
+     the signed-in member's name, even split over two lines, stop the run with nothing written, since
+     they can't be scanned reliably. The output
      shows, for each card whose notes section you have written in, its size and the first 16 hex
      characters of its SHA-256 (cards with only the untouched template aren't listed).
    - The marker counts only as a whole line of its own.
@@ -143,7 +146,8 @@ reads not attempted. The request log marks the 429, the retry and "429 again, ga
 8. **No secrets on disk.**
    - **What is scanned:** everything printed, written or saved, before it is: for the key, the
      token, any 16-character piece of either, the signed-in member's username, full name and member
-     ID, and the quest app's credential patterns. JSON files are scanned value by value, as the
+     ID (also as HTML character references such as `&#108;`, which Markdown shows as letters), and
+     the quest app's credential patterns. JSON files are scanned value by value, as the
      next run will read them.
    - **What is replaced first:** the member's username and full name, as whole words, within any
      one field or line (also over a line break inside a description or comment), whatever the case,

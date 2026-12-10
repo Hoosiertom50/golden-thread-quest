@@ -44,6 +44,7 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import hashlib
+import html
 import http.client
 import json
 import os
@@ -59,7 +60,7 @@ from functools import lru_cache
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-VERSION = "1.6.0"
+VERSION = "1.7.0"
 ROOT = Path(__file__).resolve().parents[2]
 CONFIG = ROOT / "participant/context/trello/board-sync.yaml"
 OUT = ROOT / "participant/context/trello"
@@ -157,6 +158,9 @@ def leftovers(text: str) -> list[str]:
     found |= {PERSONAL[v] for v in PERSONAL if phrase_in(v, text)}
     if any(piece.lower() in low for piece in PIECES):
         found.add("<key or token>")
+    decoded = html.unescape(text)
+    if decoded != text:  # as Markdown shows it: &#108; is an "l" on screen
+        found |= set(leftovers(decoded))
     return sorted(found)
 
 
@@ -362,7 +366,7 @@ def fields(items: list, what: str, need: dict) -> list:
         for name, kinds in need.items():
             value = x
             for part in name.split("."):
-                value = value.get(part) if isinstance(value, dict) else ...
+                value = value.get(part, ...) if isinstance(value, dict) else ...
             kinds = kinds if isinstance(kinds, tuple) else (kinds,)
             if not isinstance(value, kinds) or (isinstance(value, bool) and bool not in kinds):
                 raise NotRetrieved(f"{what}: an entry Trello sent has no usable {name}")
@@ -372,6 +376,8 @@ def fields(items: list, what: str, need: dict) -> list:
 CARD_NEED = {"name": str, "desc": str, "pos": (int, float), "closed": bool, "dueComplete": bool, "due": (str, type(None))}
 COMMENT_NEED = {"date": str, "idMemberCreator": str, "data.text": str, "data.card.id": str}
 ITEM_NEED = {"name": str, "state": str}
+LIST_NEED = {"name": str, "pos": (int, float), "closed": bool}
+LABEL_NEED = {"name": str, "color": (str, type(None))}
 
 
 def whole(items: list, what: str) -> list:
@@ -481,6 +487,9 @@ def identity() -> str:
     member = d(me).get("id")
     if status != 200 or not is_id(member):
         raise NotRetrieved(f"who this connection is: Trello answered {status}")
+    if not all(isinstance(d(me).get(f), str) for f in ("username", "fullName")):
+        raise NotRetrieved("who this connection is: Trello's answer has no usable username or full name, "
+                           "so they couldn't be hidden")
     SECRETS[member] = f"{member[:4]}… (24 characters)"
     DONE.append(READS[0])
     NOW_READING[0] = "the board"
@@ -505,12 +514,12 @@ def read_board(board: str, page: int, known: dict) -> dict:
         raise NotRetrieved("the board: Trello's answer is for another board")
     DONE.append("the board")
     NOW_READING[0] = "the lists"
-    lists = shaped(must(*get(f"/1/boards/{board}/lists", {"filter": "all", "fields": "id,name,pos,closed"}), "the lists"),
-                   "the lists")
+    lists = fields(shaped(must(*get(f"/1/boards/{board}/lists", {"filter": "all", "fields": "id,name,pos,closed"}),
+                                "the lists"), "the lists"), "the lists", LIST_NEED)
     DONE.append("the lists")
     NOW_READING[0] = "the labels"
-    labels = whole(shaped(must(*get(f"/1/boards/{board}/labels", {"fields": "id,name,color", "limit": MOST}), "the labels"),
-                          "the labels"), "the labels")
+    labels = whole(fields(shaped(must(*get(f"/1/boards/{board}/labels", {"fields": "id,name,color", "limit": MOST}),
+                                       "the labels"), "the labels"), "the labels", LABEL_NEED), "the labels")
     DONE.append("the labels")
     NOW_READING[0] = "the open cards"
     # Open and archived cards are read separately, each in one request of up to 1000, by design:
@@ -641,7 +650,7 @@ def card_markdown(rec: dict, status: str, last_synced: str, note: str | None) ->
 
 def notes_of(path: Path) -> bytes | None:
     """The participant's section of an existing card file, from the marker line on, exactly as
-    written (bytes, so line endings and any encoding survive); NOTES_START for a new file; None if
+    written (bytes, so line endings survive exactly); NOTES_START for a new file; None if
     the file exists but no line is exactly the marker, or it can't be read."""
     if not path.exists():
         return NOTES_START
@@ -901,11 +910,19 @@ def finish(result: str, save: Path | None, write: dict[Path, bytes] | None) -> i
         return [x for v in value for x in strings(v)] if isinstance(value, list) else []
 
     def hit(data: bytes, json_file: bool = False) -> bool:
-        text = data.decode("utf-8", "replace")
-        if scan_text(text):
+        """True if data holds a private value, or can't be scanned reliably (not UTF-8, or a NUL byte,
+        as in UTF-16 text): such a file is refused rather than written unscanned."""
+        try:
+            text = data.decode("utf-8")
+        except UnicodeDecodeError:
+            return True
+        if "\0" in text or scan_text(text):
             return True
         if json_file:  # each value as the next run will read it, not the escaped text (where \t looks like "t")
             return any(leftovers(x) for x in strings(json.loads(text)))
+        at = text.find(MARKER)
+        if at >= 0 and leftovers(text[at:]):  # the notes section whole too: Markdown joins a wrapped line
+            return True
         return any(leftovers(line) for line in text.split("\n"))
 
     flagged = []
@@ -915,7 +932,7 @@ def finish(result: str, save: Path | None, write: dict[Path, bytes] | None) -> i
         at = data.find(MARKER.encode()) if p.parent == CARDS else -1
         where = ("a value" if p.suffix == ".json" else
                  "your notes section" if at >= 0 and not hit(data[:at]) else "the synchronized part")
-        flagged.append(f"{p.name} ({where})")
+        flagged.append(f"{p.name} ({where}; a private value, or text that isn't plain UTF-8)")
     if flagged or scan_text("\n".join(OUTPUT)) or any(leftovers(line) for line in OUTPUT):
         OUTPUT.clear()
         print("[withheld: something that looks like a credential or a private value was found; nothing was written or saved]")
