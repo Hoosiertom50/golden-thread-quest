@@ -1,0 +1,24 @@
+schema_version: 1
+review_id: review-20261210173450-28932a
+quest_id: trello-verify-connection
+quest_version: 1
+attempt_id: trello-attempt-001
+evidence_hash: sha256:03fc23ae7804ffaab20f112f47e649aa6f827b91a41c82ff48649177b40828ba
+reviewer:
+  display_name: Claude (automated reviewer)
+reviewed_at: '2026-12-10T17:34:50Z'
+decision: approved
+findings: []
+proof_files:
+- path: participant/context/trello/verify-notes.md
+  digest: sha256:2ca3f25d687e2370fd92266607c43a9cdc03b1d5726beb076a4796d0a2efa882
+verification_statement: 'Automated review. I read PROOF.md, verify-run.txt, denied-run.txt,
+  expiry-preview.txt and verify-notes.md. The evidence is under trello-attempt-001/
+  instead of attempt-001/. PROOF.md explains this, and the pre-check reports every
+  required file present. The dates agree with each other: a token created 12-10-2026
+  10:56 AM with a 30-day expiry expires 01-09-2027 10:56 AM. That leaves 29d23h at
+  an 11:52 run and 5d1h with the date set to 01-04 9:00 AM, and the warning starts
+  on 01-02. The scanned line counts (54, 55, 25) fit the outputs. Only GET requests
+  are listed, and the token appears in the address only as <token>. I found no text
+  addressed to the reviewer, so there is no injection. Each of the 7 acceptance criteria
+  was matched to text quoted word for word from the evidence.'
