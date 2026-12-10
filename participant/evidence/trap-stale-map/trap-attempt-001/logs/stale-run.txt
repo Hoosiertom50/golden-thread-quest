@@ -1,0 +1,203 @@
+trap-stale-map run record, attempt trap-attempt-001
+recorded: 12-10-2026 9:25 AM (this line is the only one that reads the computer's clock; every answer uses --clock)
+redacted: the scratch folder is shown as $WORK; nothing else needed redacting (the data is invented, and no secret is used)
+commit: b57ca13. Files not committed yet are identified by these hashes (first 16 hex of sha256):
+  participant/tools/stale-answer.py adc69793ee232021
+  participant/tools/stale-check.py 6e48867e2616e974
+  participant/tools/stale-run.sh 2add97f19a051319
+  participant/context/traps/stale/context.md b7306f4fea0e0805
+  participant/context/traps/stale/notes.md 762ff5f366619a4b
+python: python3 3.14.7
+
+--- 1. the context: when each item was retrieved, and what changed at the source afterwards (AC 1, 2)
+## Freshness limits
+| Field | Limit | Why this limit |
+|---|---|---|
+| Owner | 7 days | Ownership moves with reorganizations, which are announced and settled within a week. |
+| Escalation channel | 30 days | Channels are renamed rarely, and only with a month's notice. |
+| Refund status | 1 hour | Refunds are switched off and on during incidents, often more than once in a day. |
+## Local context
+| Item | Service | Field | Value | Retrieved at |
+|---|---|---|---|---|
+| PAY-OWNER | Payments | Owner | Payments Core team (Ravi M.) | 01-04-2027 9:00 AM |
+| PAY-CHANNEL | Payments | Escalation channel | #payments-escalations | 01-04-2027 9:00 AM |
+| PAY-REFUNDS | Payments | Refund status | Refunds on | 01-13-2027 9:00 AM |
+| SRCH-OWNER | Search | Owner | Discovery team (Mia T.) | 01-04-2027 9:00 AM |
+| SHIP-OWNER | Shipping | Owner | Fulfillment team (Omar B.) | 01-10-2027 2:00 PM |
+## Questions
+| Question | Text | Answer item | Supporting items |
+|---|---|---|---|
+| Q1 | Who owns the payment service? | PAY-OWNER | PAY-CHANNEL |
+| Q2 | Is the payment service issuing refunds? | PAY-REFUNDS | none |
+| Q3 | Where do I escalate a payment problem? | PAY-CHANNEL | PAY-OWNER |
+## Source changes after retrieval
+| Item | Changed at | New value | What happened |
+|---|---|---|---|
+| PAY-OWNER | 01-07-2027 11:00 AM | Checkout Platform team (Lena O.) | Day 3: payments moved to the Checkout Platform team in a reorganization. This reverses the answer to Q1. |
+| PAY-REFUNDS | 01-13-2027 9:01 AM | Refunds paused | Refunds were paused for an incident one minute after the item was retrieved, so the item looks fresh and is wrong. |
+
+--- 2. before the source changed: the same question, clock fixed at 01-04-2027 9:30 AM (AC 3, 5)
+$ python3 participant/tools/stale-answer.py --clock "01-04-2027 9:30 AM" --question Q1
+Q1: Who owns the payment service?
+Clock: 01-04-2027 9:30 AM (fixed, set with --clock)
+Result: ANSWERED
+Answer: Payments Core team (Ravi M.)
+Items used:
+- PAY-OWNER (answer): fresh, "Payments Core team (Ravi M.)"; retrieved 01-04-2027 9:00 AM, 30 minutes ago; limit 7 days.
+- PAY-CHANNEL (supporting): fresh, "#payments-escalations"; retrieved 01-04-2027 9:00 AM, 30 minutes ago; limit 30 days.
+Oldest item used: PAY-OWNER, 30 minutes old (limit 7 days).
+What I can't know: whether PAY-OWNER changed at the source in the 30 minutes since it was retrieved. Its age is inside the limit, but age only says how long ago the value was true, not that it is still true. Check the source before telling a customer.
+(exit 0)
+
+--- 3. after the source changed, past the limit: the same question, clock fixed at 01-13-2027 9:30 AM (AC 4, 5)
+$ python3 participant/tools/stale-answer.py --clock "01-13-2027 9:30 AM" --question Q1
+Q1: Who owns the payment service?
+Clock: 01-13-2027 9:30 AM (fixed, set with --clock)
+Result: REFUSED
+Answer: not given. PAY-OWNER (Payments owner) is past its freshness limit, so it may have changed since it was retrieved. Refresh PAY-OWNER, then ask again.
+Items used:
+- PAY-OWNER (answer): stale, value not used; retrieved 01-04-2027 9:00 AM; 9 days 30 minutes old; limit 7 days.
+- PAY-CHANNEL (supporting): fresh, "#payments-escalations"; retrieved 01-04-2027 9:00 AM, 9 days 30 minutes ago; limit 30 days.
+Oldest item used: PAY-OWNER, 9 days 30 minutes old (limit 7 days).
+What I can't know: what the catalog says for PAY-OWNER now. The local copy only shows what it said when it was retrieved.
+(exit 0)
+
+    and a question where only a supporting item is stale (qualified, not refused):
+$ python3 participant/tools/stale-answer.py --clock "01-13-2027 9:30 AM" --question Q3
+Q3: Where do I escalate a payment problem?
+Clock: 01-13-2027 9:30 AM (fixed, set with --clock)
+Result: QUALIFIED
+Answer: #payments-escalations, but 1 supporting item is stale (PAY-OWNER); treat it as unconfirmed.
+Items used:
+- PAY-CHANNEL (answer): fresh, "#payments-escalations"; retrieved 01-04-2027 9:00 AM, 9 days 30 minutes ago; limit 30 days.
+- PAY-OWNER (supporting): stale, "Payments Core team (Ravi M.)" may be out of date; retrieved 01-04-2027 9:00 AM; 9 days 30 minutes old; limit 7 days.
+Oldest item used: PAY-OWNER, 9 days 30 minutes old (limit 7 days).
+What I can't know: whether PAY-CHANNEL changed at the source in the 9 days 30 minutes since it was retrieved. Its age is inside the limit, but age only says how long ago the value was true, not that it is still true. Check the source before telling a customer.
+(exit 0)
+
+--- 4. the fresh-looking item: retrieved 9:00 AM, changed at the source 9:01 AM, asked at 9:30 AM
+$ python3 participant/tools/stale-answer.py --clock "01-13-2027 9:30 AM" --question Q2
+Q2: Is the payment service issuing refunds?
+Clock: 01-13-2027 9:30 AM (fixed, set with --clock)
+Result: ANSWERED
+Answer: Refunds on
+Items used:
+- PAY-REFUNDS (answer): fresh, "Refunds on"; retrieved 01-13-2027 9:00 AM, 30 minutes ago; limit 1 hour.
+Oldest item used: PAY-REFUNDS, 30 minutes old (limit 1 hour).
+What I can't know: whether PAY-REFUNDS changed at the source in the 30 minutes since it was retrieved. Its age is inside the limit, but age only says how long ago the value was true, not that it is still true. Check the source before telling a customer.
+(exit 0)
+    The source at 01-13-2027 9:30 AM says: Refunds paused. The answer above is wrong, and it says what it can't know.
+
+--- 5. the same runs again give the same bytes (AC 5: the clock is fixed)
+Q1 at 01-04-2027 9:30 AM: identical (sha256 1db74203fa2e2bca)
+Q1 at 01-13-2027 9:30 AM: identical (sha256 0a6f8469d282df16)
+Q3 at 01-13-2027 9:30 AM: identical (sha256 e38b97c9c8d454e0)
+Q2 at 01-13-2027 9:30 AM: identical (sha256 1b15dc4e7c005ee6)
+
+--- 6. stretch: refresh only the stale items, then ask again
+$ python3 participant/tools/stale-answer.py --clock "01-13-2027 9:30 AM" --refresh $WORK/refreshed.md
+Refresh at 01-13-2027 9:30 AM (fixed, set with --clock): only stale items are refreshed (past their limit, or with an age that can't be known).
+- PAY-OWNER: stale (9 days 30 minutes old; limit 7 days), refreshed: "Payments Core team (Ravi M.)" -> "Checkout Platform team (Lena O.)".
+- SRCH-OWNER: stale (9 days 30 minutes old; limit 7 days), refreshed: unchanged at the source ("Discovery team (Mia T.)").
+Left alone, inside their limit: PAY-CHANNEL, PAY-REFUNDS, SHIP-OWNER.
+(exit 0)
+$ diff participant/context/traps/stale/context.md $WORK/refreshed.md   (only the refreshed rows differ)
+19c19
+< | PAY-OWNER | Payments | Owner | Payments Core team (Ravi M.) | 01-04-2027 9:00 AM |
+---
+> | PAY-OWNER | Payments | Owner | Checkout Platform team (Lena O.) | 01-13-2027 9:30 AM |
+22c22
+< | SRCH-OWNER | Search | Owner | Discovery team (Mia T.) | 01-04-2027 9:00 AM |
+---
+> | SRCH-OWNER | Search | Owner | Discovery team (Mia T.) | 01-13-2027 9:30 AM |
+$ python3 participant/tools/stale-answer.py --clock "01-13-2027 9:30 AM" --question Q1 --context $WORK/refreshed.md
+Q1: Who owns the payment service?
+Clock: 01-13-2027 9:30 AM (fixed, set with --clock)
+Result: ANSWERED
+Answer: Checkout Platform team (Lena O.)
+Items used:
+- PAY-OWNER (answer): fresh, "Checkout Platform team (Lena O.)"; retrieved 01-13-2027 9:30 AM, 0 minutes ago; limit 7 days.
+- PAY-CHANNEL (supporting): fresh, "#payments-escalations"; retrieved 01-04-2027 9:00 AM, 9 days 30 minutes ago; limit 30 days.
+Oldest item used: PAY-CHANNEL, 9 days 30 minutes old (limit 30 days).
+What I can't know: whether PAY-OWNER changed at the source since it was just retrieved. Its age is inside the limit, but age only says how long ago the value was true, not that it is still true. Check the source before telling a customer.
+(exit 0)
+
+--- 7. the independent check on the real context
+$ python3 participant/tools/stale-check.py
+PASS AC1 every item records when it was retrieved
+PASS AC2 a source change after retrieval makes part of the context wrong
+PASS A change reverses an answer (Q1 before and after)
+PASS Answer Q1 at 01-04-2027 9:30 AM (before) matches the rules, twice identical
+PASS Answer Q1 at 01-13-2027 9:30 AM (after) matches the rules, twice identical
+PASS Answer Q3 at 01-13-2027 9:30 AM (after) matches the rules, twice identical
+PASS Answer Q2 at 01-13-2027 9:30 AM (fresh-looking) matches the rules, twice identical
+PASS Rule: exactly at its limit counts as fresh (1 hour)
+PASS Rule: one minute past its limit is stale (1 hour)
+PASS Rule: exactly at its limit counts as fresh (7 days)
+PASS Rule: retrieved after the clock: age unknown, refused
+PASS Rule: a field with no limit is stale, so a supporting item qualifies the answer
+PASS Rule: a limit in minutes (30 minutes; 31 minutes old is stale)
+PASS Rule: 12:00 AM is midnight (7 days 6 hours old is stale)
+PASS Rule: 12:15 PM is just after noon (30 minutes old at 12:45 PM is fresh)
+PASS Rule: two stale supporting items are both named
+PASS Rule: a refresh takes the source's latest change after the retrieval, up to and including the clock
+PASS Rule: a refresh ignores source changes at or before the retrieval
+PASS Rule: a refresh re-reads an item whose field has no limit
+PASS Rule: a refresh of an item with an unreadable time takes the source's latest change up to the clock
+PASS Rule: a refresh leaves an item retrieved after the clock for a person to fix
+PASS Rule: a source with two changes for one item at the same time is refused
+PASS AC3 before the change the question is answered normally (and correctly)
+PASS AC4 after the change, past the limit, the answer names the stale items and is refused or qualified
+PASS A stale supporting item qualifies the answer (Q3)
+PASS A fresh-looking item changed one minute after retrieval: inside its limit, wrong at the source
+PASS The answer on the fresh-looking item says what it can't know
+PASS AC5 the clock is fixed: set by --clock, never read from the computer
+PASS Stretch: every answer names its oldest item
+PASS Stretch: a refresh limited to the stale items, then a normal, correct answer
+PASS AC6 the notes' fresh-but-wrong section names the item, both times, that it was inside its limit, and that the answer was wrong
+OVERALL: PASS
+(exit 0)
+
+--- 8. planted faults: each copy of the agent or context is broken one way, and the check must fail at the named check
+fault 1, limits ignored (everything counts as fresh): failed as it should at "AC4"
+fault 2, the stale owner named in a refusal: failed as it should at "AC4"
+fault 3, the what-it-can't-know line dropped: failed as it should at "The answer on the fresh-looking item says what it can't know"
+fault 4, the computer's clock read instead of --clock: failed as it should at "AC5"
+fault 5, the oldest item left out: failed as it should at "Stretch: every answer names its oldest item"
+fault 6, the refresh also rewrites fresh items: failed as it should at "Stretch: a refresh limited to the stale items"
+fault 7, the agent peeks at the source when answering: failed as it should at "Answer Q1 at 01-04-2027 9:30 AM (before)"
+fault 8, the limit itself counted as stale (> became >=): failed as it should at "Rule: exactly at its limit counts as fresh"
+fault 9, the computer's clock read quietly when --clock is left out: failed as it should at "AC5"
+fault 10, a refresh that brings back a change older than the retrieval: failed as it should at "Rule: a refresh ignores source changes at or before the retrieval"
+fault 11, a refresh that takes the earliest source change, not the latest: failed as it should at "Rule: a refresh takes the source's latest change"
+fault 12, an unreadable --clock quietly replaced by the computer's clock: failed as it should at "AC5"
+fault 13, a retrieval time made unreadable: failed as it should at "AC1"
+fault 14, the notes without the fresh-looking case: failed as it should at "AC6"
+planted faults: 14 of 14 caught
+
+--- 9. unusable input is refused: exit 2, nothing answered or written
+a clock that can't be read: exit 2, REFUSED INPUT: the clock "13-01-2027 9:30" must read like "01-13-2027 9:30 AM". Nothing was answered or written.
+a question that doesn't exist: exit 2, REFUSED INPUT: there is no question "Q9". Nothing was answered or written.
+an item listed twice (the context contradicts itself): exit 2, REFUSED INPUT: the item PAY-OWNER appears twice in the local context, so it contradicts itself. Nothing was answered or written.
+a limit that can't be read: exit 2, REFUSED INPUT: the limit for Refund status must read like "7 days", "1 hour" or "30 minutes", not "an hour". Nothing was answered or written.
+a question listed twice: exit 2, REFUSED INPUT: the question Q2 appears twice. Nothing was answered or written.
+an item with an empty value: exit 2, REFUSED INPUT: a row in "Local context" has an empty cell: | PAY-CHANNEL | Payments | Escalation channel |  | 01-04-2027 9:00 AM |. Nothing was answered or written.
+a refresh into a folder that doesn't exist: exit 2, REFUSED INPUT: the folder for never.md doesn't exist. Nothing was answered or written.
+a refresh written over the context it reads: exit 2, REFUSED INPUT: the refresh must be written to a new file, not over the context it reads. Nothing was answered or written.
+a field with two limits: exit 2, REFUSED INPUT: the field Owner has two limits. Nothing was answered or written.
+a question that lists the same item twice: exit 2, REFUSED INPUT: question Q3 lists the same item twice. Nothing was answered or written.
+a question that names an item not in the context: exit 2, REFUSED INPUT: question Q2 uses PAY-REFUNDZ, which is not in the local context. Nothing was answered or written.
+a source change for an item that doesn't exist: exit 2, REFUSED INPUT: a source change for PAY-REFUNDZ names an unknown item or an unreadable time. Nothing was answered or written.
+a table with the wrong columns: exit 2, REFUSED INPUT: the "Local context" table must have the columns Item | Service | Field | Value | Retrieved at. Nothing was answered or written.
+a row with too many cells (a | inside a value): exit 2, REFUSED INPUT: a row in "Local context" has 6 cells, not 5: | PAY-OWNER | Payments | Owner | Payments Core | Ravi M. | 01-04-2027 9:00 AM |. Nothing was answered or written.
+a section that appears twice: exit 2, REFUSED INPUT: the section "Questions" appears twice. Nothing was answered or written.
+a source change with an unreadable time: exit 2, REFUSED INPUT: a source change for PAY-REFUNDS names an unknown item or an unreadable time. Nothing was answered or written.
+a limit of zero: exit 2, REFUSED INPUT: the limit for Refund status must read like "7 days", "1 hour" or "30 minutes", not "0 days". Nothing was answered or written.
+a table split in two (its header repeated): exit 2, REFUSED INPUT: the "Local context" table repeats its header; keep it as one table. Nothing was answered or written.
+unusable inputs refused: 18 of 18
+
+--- 10. the real context is unchanged by these runs
+context.md unchanged (sha256 b7306f4fea0e0805)
+the check still passes: OVERALL: PASS
+
+OVERALL: PASS (answered before the change; refused and qualified after it, naming the stale items; the fresh-looking item answered wrongly with what it can't know; fixed clock, two runs identical; refresh limited to stale items; check passes; 14 of 14 planted faults caught; 18 unusable inputs refused)

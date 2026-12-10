@@ -474,4 +474,13 @@ attempts:
   evidence_path: participant/evidence/scrum-scope-change/scrum-attempt-005
   submission_id: submission-20261209200748-c9b648
   review_id: review-20261209201200-81cdd5
-updated_at: '2026-12-09T20:12:00Z'
+- attempt_id: trap-attempt-001
+  quest_id: trap-stale-map
+  quest_version: 1
+  content_hash: sha256:38eff7f4d2f12547f1f9cd0be2b66bf5b6e2d9061f7d761a8944eabca2283fa9
+  state: submitted
+  started_at: '2026-12-10T13:30:53Z'
+  updated_at: '2026-12-10T14:58:48Z'
+  evidence_path: participant/evidence/trap-stale-map/trap-attempt-001
+  submission_id: submission-20261210145848-efd22a
+updated_at: '2026-12-10T14:58:48Z'

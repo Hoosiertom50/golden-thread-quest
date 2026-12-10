@@ -1,0 +1,15 @@
+schema_version: 1
+submission_id: submission-20261210145848-efd22a
+quest_id: trap-stale-map
+quest_version: 1
+attempt_id: trap-attempt-001
+content_hash: sha256:38eff7f4d2f12547f1f9cd0be2b66bf5b6e2d9061f7d761a8944eabca2283fa9
+evidence_hash: sha256:caf3e4bdebc3b7ee401d44ea5c9e773da789ec1c8c2c6abdcd921b198e347cb5
+submitted_at: '2026-12-10T14:58:48Z'
+submitted_by: thomascarter
+secret_scan_clean: true
+proof_files:
+- path: participant/context/traps/stale/context.md
+  digest: sha256:47b01367988e7cd47fcb10d523959e89f9a0e47b6a17dd8f17d39369b3d25680
+- path: participant/context/traps/stale/notes.md
+  digest: sha256:00edfd3318373aa4c5cc6c7554ad61913590ff6fc461ac135a4ba587812fe34b
