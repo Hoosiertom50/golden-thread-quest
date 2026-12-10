@@ -214,7 +214,9 @@ def message(answer: object) -> str:
     if not isinstance(answer, str) or not answer.strip():
         return "no message"
     one = CONTROL.sub(" ", answer).strip()
-    if len(one) > 120 or personal_text(one) or not re.fullmatch(r"[\w .,:;'()/-]+", one):
+    scan_text = scanner()
+    if (len(one) > 120 or personal_text(one) or not re.fullmatch(r"[\w .,:;'()/-]+", one)
+            or scan_text is None or scan_text(one)):
         return "Trello's message not printed"
     return one
 
@@ -606,7 +608,11 @@ def main() -> int:
         return denied(expected, save) if args.denied else verify(expected, save, today, pretend)
     except CannotRun as reason:
         OUTPUT.clear()
-        print(f"COULDN'T RUN: {hide(str(reason))}. Nothing was checked or saved.")
+        line = f"COULDN'T RUN: {hide(str(reason))}. Nothing was checked or saved."
+        scan_text = scanner()
+        if scan_text is None or scan_text(line) or leftovers(line):
+            line = "COULDN'T RUN: (the reason isn't shown: it held something that looks like a credential or a private value). Nothing was checked or saved."
+        print(line)
         return 2
 
 
