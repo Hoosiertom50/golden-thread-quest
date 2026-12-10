@@ -365,6 +365,10 @@ def finish(results: list[tuple[str, str]], save: Path | None) -> int:
              f"\nRESULT: {'PASSED' if passed else 'FAILED'}"
              + (f" (with {' and '.join(noted)}: read the lines marked so above)" if noted else "")
              + "\n")
+    if save is not None and (personal_text(str(save.relative_to(ROOT))) or scan_text(str(save))):
+        print("[output withheld: the --save file name holds something that looks like a credential or a private"
+              " value]\nRESULT: COULDN'T RUN (nothing saved)")
+        return 2
     print(text, end="")
     if save is not None:
         try:
@@ -386,7 +390,7 @@ def finish(results: list[tuple[str, str]], save: Path | None) -> int:
         except OSError as error:
             print(f"Not saved: the file couldn't be written ({type(error).__name__}).")
             return 2
-        print(f"Saved: {save.relative_to(ROOT.resolve())}")
+        print(f"Saved: {save.relative_to(ROOT)}")
     return 0 if passed else 1
 
 
@@ -544,17 +548,27 @@ def denied(expected: dict, save: Path | None) -> int:
 
 
 def save_path(value: str | None) -> Path | None:
+    """The --save file, only if it is a plainly named .txt file inside the evidence folder, reached
+    without any link on the way (a linked folder could lead outside the repository)."""
     if value is None:
         return None
-    path = (Path.cwd() / value).resolve()
-    if path.suffix != ".txt" or EVIDENCE.resolve() not in path.parents or (Path.cwd() / value).is_symlink():
-        raise CannotRun("--save must name a .txt file (not a link) inside participant/evidence/trello-verify-connection/")
+    refuse = "--save must name a plain .txt file (letters, digits, . _ -) inside participant/evidence/trello-verify-connection/, with no link on the way"
+    path = Path(os.path.normpath(Path.cwd() / value))
+    if not re.fullmatch(r"[A-Za-z0-9._-]{1,80}\.txt", path.name) or EVIDENCE not in path.parents:
+        raise CannotRun(refuse)
+    step = ROOT
+    for part in path.relative_to(ROOT).parts:
+        step = step / part
+        if step.is_symlink():
+            raise CannotRun(refuse)
     return path
 
 
 class Parser(argparse.ArgumentParser):
     def error(self, message):  # bad arguments are "couldn't run" (exit 2), like every other refusal
-        raise CannotRun(message)
+        # argparse's own message repeats the rejected text, which could be a pasted secret: not shown.
+        raise CannotRun("the options weren't understood (what was typed isn't repeated, in case it held a"
+                        " secret); use --denied, --save FILE or --as-of MM-DD-YYYY")
 
 
 def main() -> int:
