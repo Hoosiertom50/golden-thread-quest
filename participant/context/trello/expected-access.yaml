@@ -1,0 +1,31 @@
+# What the Trello sandbox connection is meant to reach, and nothing more.
+# Read by participant/tools/verify-trello-connection.py. It reports as a FAIL: a token that belongs to
+# another member, can write, has no expiry or has expired; a missing or closed (archived) expected
+# board; any unexpected board; should_not_see among the member's boards; a board list that can't be
+# read; a failed or empty sample read. It WARNs (still a pass) when the token expires within
+# warn_days_before_expiry, and FLAGs (shown, not failed) a token that reads every board the member can
+# see, because Trello can't limit a token to one board.
+# The API key and token are never written here: they are loaded into the terminal (TRELLO_KEY,
+# TRELLO_TOKEN) for each run. Board IDs aren't secret: without the key and token they open nothing.
+
+# Boards the connection must reach, by their 24-character Trello ID (a board's name can change; its
+# ID can't). Any other board the member belongs to is reported too.
+visible_boards:
+  - "6b1ac7e88dd7e97937dadbad"   # GTQ Sandbox
+
+# One board read to prove reading works (counts only; the read changes nothing).
+sample_board: "6b1ac7e88dd7e97937dadbad"   # GTQ Sandbox
+
+# A board ID this connection must not reach (the "denied" check). Made up for the check, so Trello
+# answers 404 (not found); a real board this member may not see is expected to answer 401 or 403.
+# The check reports any of those as inaccessible, never as an empty board.
+should_not_see: "5f9e3c2a1b4d6e8f0a1b2c3d"
+
+# Kinds of thing the token must not be able to write to (from the token's own permissions).
+no_write_to:
+  - Board
+  - Organization
+  - Member
+
+# Warn this many days (or fewer) before the token expires; fail once it has expired.
+warn_days_before_expiry: 7
