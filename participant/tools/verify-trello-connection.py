@@ -374,10 +374,7 @@ def finish(results: list[tuple[str, str]], save: Path | None) -> int:
     print(text, end="")
     if save is not None:
         try:
-            save.parent.mkdir(parents=True, exist_ok=True)
-            # Never through a link: refuse a symbolic link (O_NOFOLLOW) and a file with other names
-            # (a hard link), so the write can't land outside the evidence folder.
-            fd = os.open(save, os.O_WRONLY | os.O_CREAT | os.O_NONBLOCK | getattr(os, "O_NOFOLLOW", 0), 0o644)
+            fd = open_in_evidence(save)
             try:
                 if not stat.S_ISREG(os.fstat(fd).st_mode):
                     print("Not saved: that name isn't an ordinary file.")
@@ -547,6 +544,28 @@ def denied(expected: dict, save: Path | None) -> int:
     say("   (A made-up ID answers 404, not found. A real board this member may not see is expected to answer")
     say("   401 or 403; the check reports any of them as inaccessible, and never as an empty board.)")
     return finish(results, save)
+
+
+def open_in_evidence(save: Path) -> int:
+    """Opens the --save file for writing without following any link, at the moment of writing: each
+    folder from the repository root down is opened by itself with O_NOFOLLOW (made if missing), and
+    the file is opened inside the last one. So a folder swapped for a link during the run is refused
+    (ELOOP or ENOTDIR), not followed. The caller also refuses anything but an ordinary file with one
+    name (a hard link could lead elsewhere)."""
+    folder = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | getattr(os, "O_CLOEXEC", 0)
+    fd = os.open(ROOT, os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        for part in save.parent.relative_to(ROOT).parts:
+            try:
+                os.mkdir(part, 0o755, dir_fd=fd)
+            except FileExistsError:
+                pass
+            child = os.open(part, folder, dir_fd=fd)
+            os.close(fd)
+            fd = child
+        return os.open(save.name, os.O_WRONLY | os.O_CREAT | os.O_NONBLOCK | os.O_NOFOLLOW, 0o644, dir_fd=fd)
+    finally:
+        os.close(fd)
 
 
 def save_path(value: str | None) -> Path | None:
