@@ -312,3 +312,8 @@ Every change this application made to your files, newest last.
 - `2026-12-10T14:58:48Z` trap-stale-map: locally_validated → submitted (Ask a reviewer to decide.)
 - `2026-12-10T14:58:48Z` Submitted trap-stale-map for review as submission-20261210145848-efd22a.
 - `2026-12-10T15:01:49Z` Review of trap-stale-map: approved by Claude (automated reviewer).
+- `2026-12-10T15:30:30Z` Started trello-verify-connection as attempt trello-attempt-001.
+- `2026-12-10T17:28:54Z` trello-verify-connection: in_progress → evidence_ready (Assert that the required proof is assembled.)
+- `2026-12-10T17:29:24Z` trello-verify-connection: evidence_ready → locally_validated (Record that every required validator returned a qualifying result.)
+- `2026-12-10T17:29:51Z` trello-verify-connection: locally_validated → submitted (Ask a reviewer to decide.)
+- `2026-12-10T17:29:51Z` Submitted trello-verify-connection for review as submission-20261210172951-de32f4.

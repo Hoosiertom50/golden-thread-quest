@@ -1,0 +1,27 @@
+verify-trello-connection 1.2.0, denied run 12-10-2026 11:53 AM EST
+Connection: Trello REST API (api.trello.com), signed in with the API key and token from the
+environment (expected to be loaded with read -rs), sent in a header; this run puts the token in
+no address.
+
+The token still works (so a refusal below isn't just a dead token):
+   board 6b1ac7e88dd7e97937dadbad answered 200
+
+Trying to read board 5f9e3c2a1b4d6e8f0a1b2c3d, which this connection must not reach:
+   the board: 404 inaccessible: not found (missing, or no permission); Trello said: The requested resource was not found.
+   its cards: 404 inaccessible: not found (missing, or no permission); Trello said: The requested resource was not found.
+   (A made-up ID answers 404, not found. A real board this member may not see is expected to answer
+   401 or 403; the check reports any of them as inaccessible, and never as an empty board.)
+
+Requests made (4):
+  GET api.trello.com/1/members/me?fields=id%2Cusername%2CfullName
+  GET api.trello.com/1/boards/6b1ac7e88dd7e97937dadbad?fields=id
+  GET api.trello.com/1/boards/5f9e3c2a1b4d6e8f0a1b2c3d?fields=id%2Cname
+  GET api.trello.com/1/boards/5f9e3c2a1b4d6e8f0a1b2c3d/cards?fields=id
+Only read operations were issued: yes; no write was attempted.
+(This list is the check's own record: every request goes through its one GET-only function.)
+
+PASS  the token can still read the expected board 6b1ac7e88dd7e97937dadbad
+PASS  board 5f9e3c2a1b4d6e8f0a1b2c3d is reported as inaccessible (missing, or no permission), not as an empty board
+PASS  only read operations were issued
+PASS  no key, token or private value in this output or in any address shown (scanned 25 lines with the quest app's patterns, and for the key, the token, any 16-character piece of either, the member's username, name and ID: 0 found)
+RESULT: PASSED

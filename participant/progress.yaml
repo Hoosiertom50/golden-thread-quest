@@ -484,4 +484,13 @@ attempts:
   evidence_path: participant/evidence/trap-stale-map/trap-attempt-001
   submission_id: submission-20261210145848-efd22a
   review_id: review-20261210150148-5d282b
-updated_at: '2026-12-10T15:01:49Z'
+- attempt_id: trello-attempt-001
+  quest_id: trello-verify-connection
+  quest_version: 1
+  content_hash: sha256:d0858786c6c7e93ef3d3a6db825730ed5bac9b4a0a27e3bec8c3c9a3b0aefd66
+  state: submitted
+  started_at: '2026-12-10T15:30:30Z'
+  updated_at: '2026-12-10T17:29:51Z'
+  evidence_path: participant/evidence/trello-verify-connection/trello-attempt-001
+  submission_id: submission-20261210172951-de32f4
+updated_at: '2026-12-10T17:29:51Z'

@@ -1,0 +1,13 @@
+schema_version: 1
+submission_id: submission-20261210172951-de32f4
+quest_id: trello-verify-connection
+quest_version: 1
+attempt_id: trello-attempt-001
+content_hash: sha256:d0858786c6c7e93ef3d3a6db825730ed5bac9b4a0a27e3bec8c3c9a3b0aefd66
+evidence_hash: sha256:03fc23ae7804ffaab20f112f47e649aa6f827b91a41c82ff48649177b40828ba
+submitted_at: '2026-12-10T17:29:51Z'
+submitted_by: thomascarter
+secret_scan_clean: true
+proof_files:
+- path: participant/context/trello/verify-notes.md
+  digest: sha256:2ca3f25d687e2370fd92266607c43a9cdc03b1d5726beb076a4796d0a2efa882

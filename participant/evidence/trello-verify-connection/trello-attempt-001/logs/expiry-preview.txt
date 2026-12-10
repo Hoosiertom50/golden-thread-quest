@@ -1,0 +1,57 @@
+verify-trello-connection 1.2.0, run 12-10-2026 11:53 AM EST; AS-OF: pretends today is 01-04-2027 9:00 AM EST, for the expiry warning only
+Connection: Trello REST API (api.trello.com), signed in with the API key and token from the
+environment (expected to be loaded with read -rs), sent in a header. The token is in one address
+only, the request about the token itself, sent over HTTPS and shown below as <token>.
+
+1. Identity, read from the connection (GET /1/members/me), not typed in:
+   member ID 6b1a… (24 characters)
+   username: present, not shown (personal)
+   full name: present, not shown (personal)
+
+2. The token, as Trello records it (GET /1/tokens/<token>):
+   belongs to this member; app GTQ Verify; created 12-10-2026 10:56 AM EST
+   permissions (what this token may do, whatever the member could do):
+     Board         every one (*)  read yes, write no
+     Organization  every one (*)  read yes, write no
+   scope: read
+   AS-OF DATE SET: this run pretends today is 01-04-2027 9:00 AM EST (expiry warning only)
+   expires: 01-09-2027 10:56 AM EST; 5 days 1 hour left
+   warns 7 days or fewer before expiry: from 01-02-2027 10:56 AM EST
+
+3. Boards the member belongs to (1; GET /1/members/me/boards), by ID, with the name (which can change).
+   (Public boards and boards visible through a Workspace aren't in this list; see the notes.)
+   6b1ac7e88dd7e97937dadbad  GTQ Sandbox  [expected]
+
+4. Safe read: board 6b1ac7e88dd7e97937dadbad answered 200, its cards answered 200
+   board 6b1ac7e88dd7e97937dadbad (GTQ Sandbox): 3 card(s) in 3 list(s); card titles 18, 35, 28 characters (third-party text, not printed)
+
+5. Permissions this token should not have (from its own record in section 2):
+   write to Board         not held
+   write to Organization  not held
+   write to Member        not held (inferred: no permission is listed for it at all)
+   reads every Board, every Organization this member can see (Trello can't limit a token to one board)
+
+Requests made (5):
+  GET api.trello.com/1/members/me?fields=id%2Cusername%2CfullName
+  GET api.trello.com/1/tokens/<token>?fields=identifier%2CidMember%2CdateCreated%2CdateExpires%2Cpermissions
+  GET api.trello.com/1/members/me/boards?filter=all&fields=id%2Cname%2Cclosed
+  GET api.trello.com/1/boards/6b1ac7e88dd7e97937dadbad?fields=id%2Cname
+  GET api.trello.com/1/boards/6b1ac7e88dd7e97937dadbad/cards?fields=id%2Cname%2CidList
+Only read operations were issued: yes; no write was attempted.
+(This list is the check's own record: every request goes through its one GET-only function.)
+
+PASS  the connection acts as one Trello member, read from the connection
+PASS  the token belongs to the member the connection acts as
+PASS  the token's scope is read only (no permission allows writing)
+WARN  the token expires in 5 days 1 hour (01-09-2027 10:56 AM EST): make a new one before then
+PASS  Trello listed the boards the member belongs to (1, each with a readable ID)
+PASS  every expected board is reachable
+PASS  no expected board is closed (archived)
+PASS  no board beyond the expected ones among the boards the member belongs to
+PASS  5f9e3c2a1b4d6e8f0a1b2c3d is not among the boards the member belongs to
+PASS  the safe read of board 6b1ac7e88dd7e97937dadbad succeeded and returned its cards
+PASS  the token holds none of the 3 write permissions it should not have
+FLAG  the token's reach is limited to what it needs (it reads every Board, every Organization the member can see, including boards added later; broader than one board)
+PASS  only read operations were issued
+PASS  no key, token or private value in this output or in any address shown (scanned 55 lines with the quest app's patterns, and for the key, the token, any 16-character piece of either, the member's username, name and ID: 0 found)
+RESULT: PASSED (with 1 FLAG and 1 WARN: read the lines marked so above)
