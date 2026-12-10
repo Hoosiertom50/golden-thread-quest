@@ -478,9 +478,10 @@ attempts:
   quest_id: trap-stale-map
   quest_version: 1
   content_hash: sha256:38eff7f4d2f12547f1f9cd0be2b66bf5b6e2d9061f7d761a8944eabca2283fa9
-  state: submitted
+  state: verified
   started_at: '2026-12-10T13:30:53Z'
-  updated_at: '2026-12-10T14:58:48Z'
+  updated_at: '2026-12-10T15:01:49Z'
   evidence_path: participant/evidence/trap-stale-map/trap-attempt-001
   submission_id: submission-20261210145848-efd22a
-updated_at: '2026-12-10T14:58:48Z'
+  review_id: review-20261210150148-5d282b
+updated_at: '2026-12-10T15:01:49Z'
