@@ -1,0 +1,11 @@
+# What participant/tools/trello-sync-board.py synchronizes. The API key and token are never written
+# here: they are loaded into the terminal (TRELLO_KEY, TRELLO_TOKEN) for each run.
+
+# The one sandbox board to synchronize, by its 24-character Trello ID (GTQ Sandbox, a private
+# board: its ID opens nothing without a key and token of a member who can see it).
+board_id: "6b1ac7e88dd7e97937dadbad"
+
+# How many comments to ask Trello for at a time; the sync keeps asking (before=<oldest comment ID
+# so far>) until a page comes back short. Trello allows up to 1000. Cards and labels are not
+# paged: each is one read of up to 1000, and an answer of exactly 1000 counts as incomplete.
+page_size: 100
