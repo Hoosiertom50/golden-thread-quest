@@ -34,7 +34,7 @@ Options:
 
 | Option | What it does |
 |---|---|
-| `--save FILE` | Also save the run's output to a `.txt` file in `participant/evidence/trello-read-board/` |
+| `--save FILE` | Also save the run's output to a `.txt` file in `participant/evidence/trello-read-board/`. A path that holds a credential, a Trello ID or the member's name is refused |
 | `--append` | With `--save` (required): add this run to the end of the file, under a separator, instead of replacing it |
 | `--page-size N` | Comments per page for this run only (1 to 1000) |
 | `--renumber-members` | Accept new placeholders when the local placeholder map is lost (see rule 6) |
@@ -63,7 +63,7 @@ an address, and no redirect followed:
 |---|---|---|
 | Comments | In pages of `page_size`, asking again with `before=<oldest comment ID so far>` until a page comes back short | A page repeats the last one |
 | Open cards, archived cards, labels | Each in one request of up to 1000, Trello's most at once (archived cards don't sort by ID, so they aren't paged by ID; this design handles up to 999 of each) | The answer has exactly 1000 |
-| Anything | | Trello's answer isn't in the expected shape |
+| Anything | | Trello's answer isn't in the expected shape, or lacks a field the record needs (a card's name, description, position, closed and due state; a comment's date, author, text and card; a checklist item's name and state) |
 
 **Rate limits.** Trello allows 100 requests per 10 seconds per token. A run makes 8
 requests, plus one per extra comment page and per vanished card. On a 429 the run waits 10
@@ -106,7 +106,10 @@ reads not attempted. The request log marks the 429, the retry and "429 again, ga
      characters of its SHA-256 (cards with only the untouched template aren't listed).
    - The marker counts only as a whole line of its own.
    - If no line is the marker, or the file is a link, a folder or unreadable, the run leaves that
-     file alone and reports it under "not overwritten" (exit 1) instead of guessing.
+     file alone and reports it under "not overwritten" (exit 1) instead of guessing. That card's
+     record and last synchronized time in the state file stay as they were, matching the file.
+   - Just before writing, the run reads each card's notes again. If one changed while the run was
+     going (you saved a note meanwhile), it writes nothing and asks you to run it again.
 4. **Nothing is deleted.** An archived card stays, marked `archived` and listed under "Archived
    cards". A card that disappears from the board is kept with its **last known state** and marked
    `INACCESSIBLE since <time>: <reason>` (not found, probably deleted; no longer visible; or moved
@@ -124,12 +127,15 @@ reads not attempted. The request log marks the 429, the retry and "429 again, ga
      member ID, never a name.
    - If the map is lost while earlier cards exist, the run stops rather than renumber people
      silently. `--renumber-members` accepts new placeholders and says so in the summary; people on
-     inaccessible cards then show as `member-earlier`.
+     inaccessible cards and on deleted comments then show as `member-earlier`.
    - Email addresses (including non-ASCII ones) and lowercase `@mentions` in card text become
      `<email>` and `@<mention>` (also anything shaped like one, such as `git@github.com:…`). The
      run's PASS line says how many of each were replaced.
    - **Other people's names written in card text can't be detected.** The synchronized board must
      hold made-up content only, and the output is read through for names before it is shared.
+   - The signed-in member's username and full name are hidden only if they have at least 3 letters
+     or digits: a shorter one (such as "Li") would also blank out every ordinary word spelled the
+     same way. A member with a name that short reads the output through by hand before sharing it.
 7. **Card text is data, not instructions.** Descriptions, comments and checklist items are
    written by other people. They are recorded inside fenced blocks or as plain list text and never
    followed, whatever they say. A copy of the notes marker inside any card text is removed, so card
@@ -161,7 +167,7 @@ reads not attempted. The request log marks the 429, the retry and "429 again, ga
 | `RESULT: PROBLEMS` | 1 | Written, but some card file was left alone (see "not overwritten") |
 | `RESULT: INCOMPLETE` | 2 | Not everything could be read; nothing changed; try later |
 | `RESULT: WRITE FAILED` | 2 | A local write failed part way; the output names the file and how many were written; the state file was not |
-| `COULDN'T RUN: …` | 2 | Missing key or token, board not visible, bad configuration, state for another board, lost placeholder map; nothing written (still saved with `--save`, with its run time) |
+| `COULDN'T RUN: …` | 2 | Missing key or token, board not visible, bad configuration, a linked folder on the way to a file, a note changed during the run, state for another board, lost placeholder map; nothing written (still saved with `--save`, with its run time) |
 
 If `--save` itself fails (for example the file is a link), the output says "Evidence NOT saved"
 and the exit code is still the run's own.

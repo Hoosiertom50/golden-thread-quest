@@ -59,7 +59,7 @@ from functools import lru_cache
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-VERSION = "1.5.0"
+VERSION = "1.6.0"
 ROOT = Path(__file__).resolve().parents[2]
 CONFIG = ROOT / "participant/context/trello/board-sync.yaml"
 OUT = ROOT / "participant/context/trello"
@@ -77,13 +77,14 @@ EASTERN = ZoneInfo("America/New_York")  # shown as EST or EDT, whichever applied
 # "_" and "-" around an address count as boundaries (Markdown _italics_, "x@y.com-ish").
 EMAIL = re.compile(r"(?<![^\W_]|[.%+-])[^\W_][\w.%+-]*@[^\W_][\w-]*(?:\.[\w-]+)*\.[^\W\d_]{2,}(?![^\W_])")
 REPLACED = {"email": 0, "mention": 0}
-MENTION = re.compile(r"(?<![^\W_]|[@<.])@[a-z0-9_]{3,}(?![^\W_]|[./(-])")  # Trello usernames: lowercase letters, digits, _
+MENTION = re.compile(r"(?<![^\W_]|[@<.])@[a-z0-9_]{3,}(?![^\W_]|[/(-]|\.[^\W_])")  # Trello usernames: lowercase letters, digits, _
 SURROGATE = re.compile(r"[\ud800-\udfff]")
 MARKER = "<!-- trello-sync: everything below this line is yours; the sync never changes it -->"
 MARKER_GONE = "[the sync's marker line, removed]"
 NOTES_START = (MARKER + "\n\n## My notes\n\n_(Your notes go here. The sync never changes this section.)_\n").encode()
 
 REQUESTS: list[str] = []
+NOTES_READ: dict[Path, bytes | None] = {}  # each card file's notes as read (None: the file didn't exist)
 SECRETS: dict[str, str] = {}
 PERSONAL: dict[str, str] = {}
 PIECES: list[str] = []
@@ -354,6 +355,25 @@ def shaped(items: list, what: str, ids: tuple = (), id_lists: tuple = (), nested
     return items
 
 
+def fields(items: list, what: str, need: dict) -> list:
+    """Each entry must have the named fields, each of an allowed type (None allowed only where named),
+    so a malformed answer stops the run instead of overwriting stored data with empty values."""
+    for x in items:
+        for name, kinds in need.items():
+            value = x
+            for part in name.split("."):
+                value = value.get(part) if isinstance(value, dict) else ...
+            kinds = kinds if isinstance(kinds, tuple) else (kinds,)
+            if not isinstance(value, kinds) or (isinstance(value, bool) and bool not in kinds):
+                raise NotRetrieved(f"{what}: an entry Trello sent has no usable {name}")
+    return items
+
+
+CARD_NEED = {"name": str, "desc": str, "pos": (int, float), "closed": bool, "dueComplete": bool, "due": (str, type(None))}
+COMMENT_NEED = {"date": str, "idMemberCreator": str, "data.text": str, "data.card.id": str}
+ITEM_NEED = {"name": str, "state": str}
+
+
 def whole(items: list, what: str) -> list:
     if len(items) >= MOST:
         raise NotRetrieved(f"{what}: Trello sent {MOST}, its most at once, so some may be missing")
@@ -499,7 +519,8 @@ def read_board(board: str, page: int, known: dict) -> dict:
     for kind in ("open", "closed"):
         what = "the open cards" if kind == "open" else "the archived cards"
         part = must(*get(f"/1/boards/{board}/cards/{kind}", {"fields": CARD_FIELDS, "limit": MOST}), what)
-        for c in whole(shaped(part, what, ids=("idList",), id_lists=("idLabels", "idMembers", "idChecklists")), what):
+        for c in whole(fields(shaped(part, what, ids=("idList",), id_lists=("idLabels", "idMembers", "idChecklists")),
+                              what, CARD_NEED), what):
             cards[c["id"]] = c
         DONE.append("the open cards" if kind == "open" else "the archived cards")
         NOW_READING[0] = "the archived cards" if kind == "open" else "the checklists"
@@ -515,6 +536,9 @@ def read_board(board: str, page: int, known: dict) -> dict:
     NOW_READING[0] = "the comments"
     comments = paged(f"/1/boards/{board}/actions", {"filter": "commentCard", "fields": "id,date,data,idMemberCreator"},
                      "the comments", page)
+    fields(comments, "the comments", COMMENT_NEED)
+    for c in checklists.values():
+        fields(c.get("checkItems", []), "the checklists", ITEM_NEED)
     DONE.append("the comments")
     NOW_READING[0] = "cards that vanished since the last run (if any)"
     gone = {}
@@ -710,17 +734,20 @@ def sync(save: Path | None, renumber: bool = False, page_size: int | None = None
         name = records[card_id]["name"] if card_id in records else d(known.get(card_id, {}).get("record")).get("name")
         return f"{card_id} \"{name}\""
 
-    def place(card_id: str, text: str) -> None:
+    def place(card_id: str, text: str) -> bool:
         path = CARDS / f"{card_id}.md"
         notes = notes_of(path) if writable(path) else None
         if notes is None:
             changes["not overwritten"].append(f"{card_id}: no line is exactly the notes marker (or the file can't be "
-                                              "read or replaced), so the file was left as it is")
-            return
+                                              "read or replaced), so the file was left as it is and its "
+                                              "last synchronized time wasn't moved forward")
+            return False
         if path.exists() and notes != NOTES_START:
             changes["notes kept"].append(f"{label(card_id)}: notes section {len(notes)} bytes, first 16 hex of its SHA-256 "
                                          f"{hashlib.sha256(notes).hexdigest()[:16]}, copied back unchanged")
         files[path] = hide_lines(text).encode("utf-8") + notes
+        NOTES_READ[path] = notes if path.exists() else None
+        return True
 
     for card_id, rec in records.items():
         old = known.get(card_id)
@@ -766,8 +793,10 @@ def sync(save: Path | None, renumber: bool = False, page_size: int | None = None
                 changes["new comments"].append(f"{label(card_id)}: {len(added)}")
             if edited:
                 changes["edited comments"].append(f"{label(card_id)}: {len(edited)}")
-        place(card_id, card_markdown(keep, status, now, None))
-        new_state["cards"][card_id] = {"status": status, "last_synced": now, "record": keep}
+        if place(card_id, card_markdown(keep, status, now, None)):
+            new_state["cards"][card_id] = {"status": status, "last_synced": now, "record": keep}
+        elif old is not None:  # the card file wasn't written: the state keeps what that file still shows
+            new_state["cards"][card_id] = old
 
     for card_id, old in known.items():
         if card_id in records:
@@ -782,8 +811,10 @@ def sync(save: Path | None, renumber: bool = False, page_size: int | None = None
         if renumber and not MEMBER_MAP.exists():  # its people were numbered with the lost map
             old = dict(old, record=dict(old["record"], members=["member-earlier"] * len(old["record"].get("members", [])),
                                         comments=[dict(a, author="member-earlier") for a in old["record"].get("comments", [])]))
-        place(card_id, card_markdown(old["record"], "inaccessible", str(old.get("last_synced")), note))
-        new_state["cards"][card_id] = dict(old, status="inaccessible", missing_since=first, reason=reason)
+        if place(card_id, card_markdown(old["record"], "inaccessible", str(old.get("last_synced")), note)):
+            new_state["cards"][card_id] = dict(old, status="inaccessible", missing_since=first, reason=reason)
+        else:
+            new_state["cards"][card_id] = old
 
     # The board index: every list in board order, its open cards in order; then archived and inaccessible.
     idx = [f"# {clean(data['board'].get('name'))}: board index", "",
@@ -894,9 +925,14 @@ def finish(result: str, save: Path | None, write: dict[Path, bytes] | None) -> i
         return 2
     if write:
         blocked = [p.name for p in write if not writable(p)]
-        blocked += [p.name for p in (OUT, CARDS, MEMBER_MAP.parent) if p.is_symlink() or (p.exists() and not p.is_dir())]
+        blocked += sorted({str(a.relative_to(ROOT)) for p in write for a in p.parents
+                           if ROOT in a.parents and (a.is_symlink() or (a.exists() and not a.is_dir()))})
         if blocked:
             raise CannotRun(f"{', '.join(blocked[:5])} can't be replaced safely (a link, a folder or a device)")
+        moved = [p.name for p, notes in NOTES_READ.items()
+                 if (notes_of(p) if notes is not None else (NOTES_START if not p.exists() else None)) != (notes or NOTES_START)]
+        if moved:
+            raise CannotRun(f"{', '.join(moved[:5])} changed while the sync ran (your notes?); run it again")
         done, current = 0, CARDS
         try:
             CARDS.mkdir(parents=True, exist_ok=True)
@@ -920,7 +956,9 @@ def finish(result: str, save: Path | None, write: dict[Path, bytes] | None) -> i
     say(f"RESULT: {result}")
     text = "\n".join(OUTPUT) + "\n"
     print(text, end="")
-    if save is not None:
+    if save is not None and private_path(save):
+        print("Evidence NOT saved: its path holds the signed-in member's name; choose a plain name.")
+    elif save is not None:
         try:
             write_evidence(save, text)
         except OSError as error:
@@ -969,7 +1007,18 @@ def save_path(value: str | None) -> Path | None:
     path = Path(os.path.normpath(Path.cwd() / value))
     if not re.fullmatch(r"[A-Za-z0-9._-]{1,80}\.txt", path.name) or EVIDENCE not in path.parents:
         raise CannotRun("--save must name a plain .txt file inside participant/evidence/trello-read-board/")
+    rel = str(path.relative_to(ROOT)).lower()
+    pieces = [v.strip().lower() for v in (os.environ.get("TRELLO_KEY", ""), os.environ.get("TRELLO_TOKEN", ""))]
+    scan_text = scanner()
+    if (any(v[i:i + 16] in rel for v in pieces if len(v) >= 16 for i in range(len(v) - 15))
+            or re.search(r"[0-9a-f]{24}", rel) or scan_text is None or scan_text(rel)):
+        raise CannotRun("--save names a path that looks like it holds a credential or an ID; choose a plain name")
     return path
+
+
+def private_path(path: Path) -> bool:
+    """A save path holding the member's username or name (known only once the connection is read)."""
+    return bool(leftovers(str(path.relative_to(ROOT))))
 
 
 class Parser(argparse.ArgumentParser):
@@ -1003,7 +1052,9 @@ def main() -> int:
         if scan_text is None or scan_text(line) or leftovers(line):
             line = "COULDN'T RUN: (the reason isn't shown: it held something private). Nothing was written."
         print(line)
-        if SAVE_TO:
+        if SAVE_TO and private_path(SAVE_TO[0]):
+            print("Not saved: its path holds the signed-in member's name; choose a plain name.")
+        elif SAVE_TO:
             try:
                 stamp = when(dt.datetime.now(dt.timezone.utc), seconds=True)
                 write_evidence(SAVE_TO[0], f"trello-sync-board {VERSION}, run {stamp}\n{line}\nRESULT: COULDN'T RUN\n")
