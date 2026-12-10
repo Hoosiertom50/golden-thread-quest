@@ -1,0 +1,13 @@
+FAKE SERVER, NOT TRELLO. The configured board was changed to an ID this member can't see
+(5f9e3c2a1b4d6e8f0a1b2c3d, the made-up ID used in quest 49); the fake server answered 404 for it,
+as Trello does for a board that doesn't exist or isn't visible.
+Made 12-10-2026 3:56 PM EST. A test harness copied the unchanged participant/tools/trello-sync-board.py
+(1.7.0), the board configuration and the quest app's credential patterns into a scratch folder of
+its own (so this run had no earlier sync state and changed nothing in this repository), loaded
+that copy as a module, and set its API address (to the fake server on 127.0.0.1) and a
+made-up key and token. "Nothing in Trello was changed" below means no write request was sent;
+Trello itself was never contacted. Everything below the line is the script's own output, unedited.
+----------------------------------------------------------------------------------------------------
+trello-sync-board 1.7.0, run 12-10-2026 3:56:48 PM EST
+COULDN'T RUN: board 5f9e3c2a1b4d6e8f0a1b2c3d is not visible to the signed-in member (Trello answered 404); check board_id in board-sync.yaml. Nothing was written.
+RESULT: COULDN'T RUN

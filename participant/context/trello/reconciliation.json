@@ -1,0 +1,45 @@
+{
+  "tool": "trello-sync-board 1.7.0",
+  "board": "6b1ac7e88dd7e97937dadbad",
+  "run": "12-10-2026 3:52:30 PM EST",
+  "result": "SYNCHRONIZED",
+  "counts": {
+    "lists": 5,
+    "open cards": 8,
+    "archived cards": 1,
+    "inaccessible cards": 1,
+    "checklists": 8,
+    "comments": 2
+  },
+  "changes": {
+    "new": [],
+    "renamed": [
+      "6b1ac935c18e5e1bb3e792a5: from \"Fix typo on the pricing page\" to \"Fix typo in the pricing page header\""
+    ],
+    "moved": [
+      "6b1ac91c10c0d9040488fbbb \"Draft welcome email for new readers\": from This Week to Blocked"
+    ],
+    "reordered": [
+      "6b1ac935c18e5e1bb3e792a5 \"Fix typo in the pricing page header\": position 140737488355328 → 140737488388096"
+    ],
+    "archived": [
+      "6b1ac91c10c0d9040488fbbb \"Draft welcome email for new readers\""
+    ],
+    "unarchived": [],
+    "changed": [],
+    "new comments": [
+      "6b1ac7efd3d68a471baa4123 \"Start using Trello\": 1"
+    ],
+    "edited comments": [],
+    "deleted comments": [],
+    "restored comments": [],
+    "inaccessible": [
+      "6b1afe8fd31b631cdf526c96 \"Card to delete later\": not found (probably deleted)"
+    ],
+    "accessible again": [],
+    "notes kept": [
+      "6b1ac935c18e5e1bb3e792a5 \"Fix typo in the pricing page header\": notes section 183 bytes, first 16 hex of its SHA-256 6a1d6afacb767fc8, copied back unchanged"
+    ],
+    "not overwritten": []
+  }
+}

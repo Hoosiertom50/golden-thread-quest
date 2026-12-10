@@ -1,0 +1,111 @@
+trello-sync-board 1.7.0, run 12-10-2026 3:44:55 PM EST
+Board from board-sync.yaml: 6b1ac7e88dd7e97937dadbad
+Signed-in member, read from the connection (GET /1/members/me): 6b1a… (24 characters); name not shown.
+Compared with: nothing; this is the first synchronization of this board
+
+Read: 5 list(s), 10 card(s) (0 archived), 8 checklist(s), 1 comment(s).
+Lists in board order:
+   6b1ac7e88dd7e97937dadbc3  position 0  Trello Starter Guide
+   6b1ac7e88dd7e97937dadbc4  position 1  Today
+   6b1ac7e88dd7e97937dadbc5  position 2  This Week
+   6b1ac7e88dd7e97937dadbc6  position 3  Later
+   6b1ae49365fb0e04a8c6542c  position 16387  Blocked
+
+What this run found, compared with the last run:
+   comments: 1 on the board, 0 already stored, 0 new on known cards; comment IDs in the card files to be written: 1, of them duplicates: 0
+   new: 10
+      6b1ac7e88dd7e97937dadbe5 "https://www.loom.com/share/0e6813b76cd44ca48d892af56be658f5?sid=80638cfb-e43b-42df-8940-63f4811bb13f"
+      6b1ac7e88dd7e97937dadbf2 "Capture from email and Slack"
+      6b1ac7e88dd7e97937dadc0c "Dive into Trello basics"
+      6b1ac7e88dd7e97937dadbf4 "Download the mobile app"
+      6b1ac7e88dd7e97937dadc21 "Work smarter"
+      6b1ac7e88dd7e97937dadc33 "Manage your team's projects"
+      6b1ac7efd3d68a471baa4123 "Start using Trello"
+      6b1ac91c10c0d9040488fbbb "Draft welcome email for new readers"
+      6b1ac935c18e5e1bb3e792a5 "Fix typo on the pricing page"
+      6b1afe8fd31b631cdf526c96 "Card to delete later"
+   renamed: 0
+   moved: 0
+   reordered: 0
+   archived: 0
+   unarchived: 0
+   changed: 0
+   new comments: 0
+   edited comments: 0
+   deleted comments: 0
+   restored comments: 0
+   inaccessible: 0
+   accessible again: 0
+   notes kept: 0
+   not overwritten: 0
+
+Requests made (8):
+  GET api.trello.com/1/members/me?fields=id%2Cusername%2CfullName
+  GET api.trello.com/1/boards/6b1ac7e88dd7e97937dadbad?fields=id%2Cname%2CshortLink%2Cclosed
+  GET api.trello.com/1/boards/6b1ac7e88dd7e97937dadbad/lists?filter=all&fields=id%2Cname%2Cpos%2Cclosed
+  GET api.trello.com/1/boards/6b1ac7e88dd7e97937dadbad/labels?fields=id%2Cname%2Ccolor&limit=1000
+  GET api.trello.com/1/boards/6b1ac7e88dd7e97937dadbad/cards/open?fields=id%2CshortLink%2Cname%2Cdesc%2CidList%2Cpos%2CidLabels%2CidMembers%2CidChecklists%2Cdue%2CdueComplete%2Cclosed%2CdateLastActivity&limit=1000
+  GET api.trello.com/1/boards/6b1ac7e88dd7e97937dadbad/cards/closed?fields=id%2CshortLink%2Cname%2Cdesc%2CidList%2Cpos%2CidLabels%2CidMembers%2CidChecklists%2Cdue%2CdueComplete%2Cclosed%2CdateLastActivity&limit=1000
+  GET api.trello.com/1/boards/6b1ac7e88dd7e97937dadbad/checklists?fields=id%2Cname%2CidCard%2Cpos&checkItem_fields=id%2Cname%2Cstate%2Cpos
+  GET api.trello.com/1/boards/6b1ac7e88dd7e97937dadbad/actions?filter=commentCard&fields=id%2Cdate%2Cdata%2CidMemberCreator&limit=100
+Only read operations were issued: yes; nothing in Trello was changed.
+Wrote 14 file(s): the card files and the index, summary and state under participant/context/trello/, and the placeholder map in local-data/.
+PASS  scanned this output and every file written: no key, token or 16-character piece of either, no signed-in member's username, name or ID, nothing matching the quest app's credential patterns. In card text, 3 email address(es) and 0 @mention(s) were replaced; other people's names in card text can't be detected.
+RESULT: SYNCHRONIZED
+
+============================== the next run, appended ==============================
+
+trello-sync-board 1.7.0, run 12-10-2026 3:52:30 PM EST
+Board from board-sync.yaml: 6b1ac7e88dd7e97937dadbad
+Signed-in member, read from the connection (GET /1/members/me): 6b1a… (24 characters); name not shown.
+Compared with: the last complete run, 12-10-2026 3:44:55 PM EST (10 card(s) on record)
+
+Read: 5 list(s), 9 card(s) (1 archived), 8 checklist(s), 2 comment(s).
+Lists in board order:
+   6b1ac7e88dd7e97937dadbc3  position 0  Trello Starter Guide
+   6b1ac7e88dd7e97937dadbc4  position 1  Today
+   6b1ac7e88dd7e97937dadbc5  position 2  This Week
+   6b1ac7e88dd7e97937dadbc6  position 3  Later
+   6b1ae49365fb0e04a8c6542c  position 16387  Blocked
+
+What this run found, compared with the last run:
+   comments: 2 on the board, 1 already stored, 1 new on known cards; comment IDs in the card files to be written: 2, of them duplicates: 0
+   new: 0
+   renamed: 1
+      6b1ac935c18e5e1bb3e792a5: from "Fix typo on the pricing page" to "Fix typo in the pricing page header"
+   moved: 1
+      6b1ac91c10c0d9040488fbbb "Draft welcome email for new readers": from This Week to Blocked
+   reordered: 1
+      6b1ac935c18e5e1bb3e792a5 "Fix typo in the pricing page header": position 140737488355328 → 140737488388096
+   archived: 1
+      6b1ac91c10c0d9040488fbbb "Draft welcome email for new readers"
+   unarchived: 0
+   changed: 0
+   new comments: 1
+      6b1ac7efd3d68a471baa4123 "Start using Trello": 1
+   edited comments: 0
+   deleted comments: 0
+   restored comments: 0
+   inaccessible: 1
+      6b1afe8fd31b631cdf526c96 "Card to delete later": not found (probably deleted)
+   accessible again: 0
+   notes kept: 1
+      6b1ac935c18e5e1bb3e792a5 "Fix typo in the pricing page header": notes section 183 bytes, first 16 hex of its SHA-256 6a1d6afacb767fc8, copied back unchanged
+   not overwritten: 0
+
+Requests made (11):
+  GET api.trello.com/1/members/me?fields=id%2Cusername%2CfullName
+  GET api.trello.com/1/boards/6b1ac7e88dd7e97937dadbad?fields=id%2Cname%2CshortLink%2Cclosed
+  GET api.trello.com/1/boards/6b1ac7e88dd7e97937dadbad/lists?filter=all&fields=id%2Cname%2Cpos%2Cclosed
+  GET api.trello.com/1/boards/6b1ac7e88dd7e97937dadbad/labels?fields=id%2Cname%2Ccolor&limit=1000
+  GET api.trello.com/1/boards/6b1ac7e88dd7e97937dadbad/cards/open?fields=id%2CshortLink%2Cname%2Cdesc%2CidList%2Cpos%2CidLabels%2CidMembers%2CidChecklists%2Cdue%2CdueComplete%2Cclosed%2CdateLastActivity&limit=1000
+  GET api.trello.com/1/boards/6b1ac7e88dd7e97937dadbad/cards/closed?fields=id%2CshortLink%2Cname%2Cdesc%2CidList%2Cpos%2CidLabels%2CidMembers%2CidChecklists%2Cdue%2CdueComplete%2Cclosed%2CdateLastActivity&limit=1000
+  GET api.trello.com/1/boards/6b1ac7e88dd7e97937dadbad/checklists?fields=id%2Cname%2CidCard%2Cpos&checkItem_fields=id%2Cname%2Cstate%2Cpos
+  GET api.trello.com/1/boards/6b1ac7e88dd7e97937dadbad/actions?filter=commentCard&fields=id%2Cdate%2Cdata%2CidMemberCreator&limit=1
+  GET api.trello.com/1/boards/6b1ac7e88dd7e97937dadbad/actions?filter=commentCard&fields=id%2Cdate%2Cdata%2CidMemberCreator&limit=1&before=6b1b1013855cae57e9004773
+  GET api.trello.com/1/boards/6b1ac7e88dd7e97937dadbad/actions?filter=commentCard&fields=id%2Cdate%2Cdata%2CidMemberCreator&limit=1&before=6b1ae6a05060eb5476a5612e
+  GET api.trello.com/1/cards/6b1afe8fd31b631cdf526c96?fields=id%2CidBoard%2Cclosed
+Only read operations were issued: yes; nothing in Trello was changed.
+Wrote 14 file(s): the card files and the index, summary and state under participant/context/trello/, and the placeholder map in local-data/.
+PASS  scanned this output and every file written: no key, token or 16-character piece of either, no signed-in member's username, name or ID, nothing matching the quest app's credential patterns. In card text, 3 email address(es) and 0 @mention(s) were replaced; other people's names in card text can't be detected.
+RESULT: SYNCHRONIZED

@@ -1,0 +1,34 @@
+FAKE SERVER, NOT TRELLO. A local test server answered 429 to every comments request, to show what a
+rate limit does; real Trello can't be made to answer 429 on demand. The 10-second wait is the script's real one.
+Made 12-10-2026 3:52 PM EST. A test harness copied the unchanged participant/tools/trello-sync-board.py
+(1.7.0), the board configuration and the quest app's credential patterns into a scratch folder of
+its own (so this run had no earlier sync state and changed nothing in this repository), loaded
+that copy as a module, and set only its API address (to the fake server on 127.0.0.1) and a
+made-up key and token. "Nothing in Trello was changed" below means no write request was sent;
+Trello itself was never contacted. Everything below the line is the script's own output, unedited.
+----------------------------------------------------------------------------------------------------
+trello-sync-board 1.7.0, run 12-10-2026 3:52:53 PM EST
+Board from board-sync.yaml: 6b1ac7e88dd7e97937dadbad
+Signed-in member, read from the connection (GET /1/members/me): aaaa… (24 characters); name not shown.
+Compared with: nothing; this is the first synchronization of this board
+
+INCOMPLETE: not everything could be read, so no file was changed and no sync time was recorded.
+   not retrieved: the comments (page 1): Trello limited the rate (429) twice
+   read completely before it stopped: who this connection is, the board, the lists, the labels, the open cards, the archived cards, the checklists
+   stopped during: the comments
+   not attempted after that: cards that vanished since the last run (if any)
+   there is no earlier complete run, so there is no local copy yet.
+
+Requests made (9):
+  GET 127.0.0.1:64336/1/members/me?fields=id%2Cusername%2CfullName
+  GET 127.0.0.1:64336/1/boards/6b1ac7e88dd7e97937dadbad?fields=id%2Cname%2CshortLink%2Cclosed
+  GET 127.0.0.1:64336/1/boards/6b1ac7e88dd7e97937dadbad/lists?filter=all&fields=id%2Cname%2Cpos%2Cclosed
+  GET 127.0.0.1:64336/1/boards/6b1ac7e88dd7e97937dadbad/labels?fields=id%2Cname%2Ccolor&limit=1000
+  GET 127.0.0.1:64336/1/boards/6b1ac7e88dd7e97937dadbad/cards/open?fields=id%2CshortLink%2Cname%2Cdesc%2CidList%2Cpos%2CidLabels%2CidMembers%2CidChecklists%2Cdue%2CdueComplete%2Cclosed%2CdateLastActivity&limit=1000
+  GET 127.0.0.1:64336/1/boards/6b1ac7e88dd7e97937dadbad/cards/closed?fields=id%2CshortLink%2Cname%2Cdesc%2CidList%2Cpos%2CidLabels%2CidMembers%2CidChecklists%2Cdue%2CdueComplete%2Cclosed%2CdateLastActivity&limit=1000
+  GET 127.0.0.1:64336/1/boards/6b1ac7e88dd7e97937dadbad/checklists?fields=id%2Cname%2CidCard%2Cpos&checkItem_fields=id%2Cname%2Cstate%2Cpos
+  GET 127.0.0.1:64336/1/boards/6b1ac7e88dd7e97937dadbad/actions?filter=commentCard&fields=id%2Cdate%2Cdata%2CidMemberCreator&limit=100  → 429, waited 10 s
+  GET 127.0.0.1:64336/1/boards/6b1ac7e88dd7e97937dadbad/actions?filter=commentCard&fields=id%2Cdate%2Cdata%2CidMemberCreator&limit=100  (the retry)  → 429 again, gave up
+Only read operations were issued: yes; nothing in Trello was changed.
+PASS  scanned this output (no file was written): no key, token or 16-character piece of either, no signed-in member's username, name or ID, nothing matching the quest app's credential patterns. In card text, 0 email address(es) and 0 @mention(s) were replaced; other people's names in card text can't be detected.
+RESULT: INCOMPLETE

@@ -1,0 +1,404 @@
+{
+  "board": {
+    "id": "6b1ac7e88dd7e97937dadbad",
+    "last_synced": "12-10-2026 3:52:30 PM EST",
+    "name": "GTQ Sandbox"
+  },
+  "cards": {
+    "6b1ac7e88dd7e97937dadbe5": {
+      "last_synced": "12-10-2026 3:52:30 PM EST",
+      "record": {
+        "checklists": [],
+        "closed": false,
+        "comments": [],
+        "description": "",
+        "due": null,
+        "due_complete": false,
+        "id": "6b1ac7e88dd7e97937dadbe5",
+        "labels": [],
+        "last_activity": "12-10-2026 10:40 AM EST",
+        "list_id": "6b1ac7e88dd7e97937dadbc3",
+        "list_name": "Trello Starter Guide (archived list)",
+        "members": [],
+        "name": "https://www.loom.com/share/0e6813b76cd44ca48d892af56be658f5?sid=80638cfb-e43b-42df-8940-63f4811bb13f",
+        "pos": 0,
+        "short_link": "DwzRtRDk"
+      },
+      "status": "open"
+    },
+    "6b1ac7e88dd7e97937dadbf2": {
+      "last_synced": "12-10-2026 3:52:30 PM EST",
+      "record": {
+        "checklists": [
+          {
+            "id": "6b1ac7e88dd7e97937dadc14",
+            "items": [
+              {
+                "done": false,
+                "id": "6b1ac7e88dd7e97937dadc29",
+                "name": "Send an email to <email> from the email associated with your Trello account"
+              },
+              {
+                "done": false,
+                "id": "6b1ac7e98dd7e97937dadc46",
+                "name": "[Open Trello in Slack](https://slack.com/app_redirect?app=A074YH40Z)"
+              },
+              {
+                "done": false,
+                "id": "6b1ac7e98dd7e97937dadc61",
+                "name": "Add a Trello card from Slack by using Slack's 'Save for later' feature"
+              },
+              {
+                "done": false,
+                "id": "6b1ac7e98dd7e97937dadc7f",
+                "name": "Add a Trello card from Slack by reacting to a message with the :inbox_tray: emoji"
+              }
+            ],
+            "name": "Try capturing to-dos from Email and Slack 📧"
+          }
+        ],
+        "closed": false,
+        "comments": [],
+        "description": "```text\n**Quickly add to-dos from email, Slack, and more!**\n\n- **Send emails to your Trello Inbox as cards** for reminders and to-dos by forwarding an email to [<email>](mailto:<email> \"\"). Find out more by [visiting our help page](https://support.atlassian.com/trello/docs/creating-cards-by-email/ \"\").\n- **Save important messages from Slack** **to your Inbox** so you can read, process, and prioritize them later. Try out the different ways in the checklist below!\n\n[https://www.loom.com/share/f6b5f37a57904b56ae05ce6f1a4c5225?sid=e0eb8092-414f-4eaf-99c4-d13f864fcb05](https://www.loom.com/share/f6b5f37a57904b56ae05ce6f1a4c5225?sid=e0eb8092-414f-4eaf-99c4-d13f864fcb05 \"smartCard-embed\")\n\n[https://www.loom.com/share/edbf69cbd3074bc1a9bbc5569b5f4d60?sid=e225b951-a4b8-4d0f-b2e2-69299423aab4](https://www.loom.com/share/edbf69cbd3074bc1a9bbc5569b5f4d60?sid=e225b951-a4b8-4d0f-b2e2-69299423aab4 \"smartCard-embed\")\n```",
+        "due": null,
+        "due_complete": false,
+        "id": "6b1ac7e88dd7e97937dadbf2",
+        "labels": [],
+        "last_activity": "12-10-2026 10:40 AM EST",
+        "list_id": "6b1ac7e88dd7e97937dadbc3",
+        "list_name": "Trello Starter Guide (archived list)",
+        "members": [],
+        "name": "Capture from email and Slack",
+        "pos": 1,
+        "short_link": "IyoJieTr"
+      },
+      "status": "open"
+    },
+    "6b1ac7e88dd7e97937dadbf4": {
+      "last_synced": "12-10-2026 3:52:30 PM EST",
+      "record": {
+        "checklists": [
+          {
+            "id": "6b1ac7e88dd7e97937dadc16",
+            "items": [
+              {
+                "done": false,
+                "id": "6b1ac7e88dd7e97937dadc2a",
+                "name": "Get the Trello mobile app https://trello.com/platforms"
+              },
+              {
+                "done": false,
+                "id": "6b1ac7e98dd7e97937dadc49",
+                "name": "Add a to-do to :inbox_tray: Inbox from :iphone: mobile"
+              },
+              {
+                "done": false,
+                "id": "6b1ac7e98dd7e97937dadc64",
+                "name": "Use :microphone: voice-to-capture from your iPhone to add a to-do to Inbox by saying \"Hey Siri, add [Card name] to Trello\""
+              }
+            ],
+            "name": "Trello mobile"
+          }
+        ],
+        "closed": false,
+        "comments": [],
+        "description": "```text\n**Trello brings all your ideas, to-dos, and tools together wherever you go!**\n\n[Get the mobile app](https://trello.com/platforms \"\") :iphone: and escape the clutter and chaos of scattered tasks.\n\n[https://www.loom.com/share/c9fcc8326c86478b9d052be88b133ba4?sid=40430591-d8bd-4b61-9074-ee220f083422](https://www.loom.com/share/c9fcc8326c86478b9d052be88b133ba4?sid=40430591-d8bd-4b61-9074-ee220f083422 \"smartCard-embed\")\n```",
+        "due": null,
+        "due_complete": false,
+        "id": "6b1ac7e88dd7e97937dadbf4",
+        "labels": [],
+        "last_activity": "12-10-2026 10:40 AM EST",
+        "list_id": "6b1ac7e88dd7e97937dadbc3",
+        "list_name": "Trello Starter Guide (archived list)",
+        "members": [],
+        "name": "Download the mobile app",
+        "pos": 3,
+        "short_link": "IqkDBvHd"
+      },
+      "status": "open"
+    },
+    "6b1ac7e88dd7e97937dadc0c": {
+      "last_synced": "12-10-2026 3:52:30 PM EST",
+      "record": {
+        "checklists": [
+          {
+            "id": "6b1ac7e88dd7e97937dadc2f",
+            "items": [
+              {
+                "done": false,
+                "id": "6b1ac7e98dd7e97937dadc4c",
+                "name": "Organize your to-dos by dragging and dropping a card from :inbox_tray: Inbox to :arrow_right: board"
+              },
+              {
+                "done": false,
+                "id": "6b1ac7e98dd7e97937dadc65",
+                "name": "Add a due date :calendar: to the card of an upcoming to-do"
+              },
+              {
+                "done": false,
+                "id": "6b1ac7e98dd7e97937dadc81",
+                "name": "Add and apply labels or custom fields to organize your cards (i.e. work, personal, high, medium, or low)"
+              },
+              {
+                "done": false,
+                "id": "6b1ac7e98dd7e97937dadc9c",
+                "name": "Mark a to-do as complete by hovering over a card and selecting \"mark complete\" :white_check_mark:"
+              }
+            ],
+            "name": "Boards and Cards"
+          },
+          {
+            "id": "6b1ac7e98dd7e97937dadcae",
+            "items": [
+              {
+                "done": false,
+                "id": "6b1ac7e98dd7e97937dadcbd",
+                "name": "Connect your calendar :calendar:"
+              },
+              {
+                "done": false,
+                "id": "6b1ac7e98dd7e97937dadcc6",
+                "name": "Schedule time for your to-dos by dragging and dropping a card from :inbox_tray: Inbox to :arrow_right: Planner :calendar:"
+              }
+            ],
+            "name": "Planner"
+          },
+          {
+            "id": "6b1ac7e98dd7e97937dadcd0",
+            "items": [
+              {
+                "done": false,
+                "id": "6b1ac7e98dd7e97937dadce0",
+                "name": "Toggle :left_right_arrow: the icons in the navigation bar to see different views of your boards, Inbox, Planner, and the Board Switcher"
+              }
+            ],
+            "name": "Navigation bar"
+          }
+        ],
+        "closed": false,
+        "comments": [],
+        "description": "```text\n- **Organize your to-dos with boards** by curating Lists and using card features\n- **Schedule with Planner** by connecting your calendar to Trello and scheduling time to focus on getting things done.\n- **Tie it all together** by viewing your Inbox, boards, and Planner side-by-side to organize all your to-dos. You can expand or collapse each panel using the navigation bar.\n\n[https://www.loom.com/share/0b76968e11e74f54affba7e080800c91?sid=aef7ae51-8273-4cfc-9e66-0226e8084592](https://www.loom.com/share/0b76968e11e74f54affba7e080800c91?sid=aef7ae51-8273-4cfc-9e66-0226e8084592 \"smartCard-embed\")\n```",
+        "due": null,
+        "due_complete": false,
+        "id": "6b1ac7e88dd7e97937dadc0c",
+        "labels": [],
+        "last_activity": "12-10-2026 10:40 AM EST",
+        "list_id": "6b1ac7e88dd7e97937dadbc3",
+        "list_name": "Trello Starter Guide (archived list)",
+        "members": [],
+        "name": "Dive into Trello basics",
+        "pos": 2,
+        "short_link": "3kjZU9KO"
+      },
+      "status": "open"
+    },
+    "6b1ac7e88dd7e97937dadc21": {
+      "last_synced": "12-10-2026 3:52:30 PM EST",
+      "record": {
+        "checklists": [
+          {
+            "id": "6b1ac7e98dd7e97937dadc44",
+            "items": [
+              {
+                "done": false,
+                "id": "6b1ac7e98dd7e97937dadc5f",
+                "name": "Improve your communication with cardback descriptions or comments with Trello AI :sparkles: https://www.atlassian.com/blog/trello/introducing-ai-powered-trello"
+              },
+              {
+                "done": false,
+                "id": "6b1ac7e98dd7e97937dadc7c",
+                "name": "Set up a :repeat: repeatable task with automation https://trello.com/guide/automate-anything"
+              },
+              {
+                "done": false,
+                "id": "6b1ac7e98dd7e97937dadc97",
+                "name": "Mirror :eyes: a card to view or edit it from more than one board"
+              },
+              {
+                "done": false,
+                "id": "6b1ac7e98dd7e97937dadca9",
+                "name": "Get more Trello superpowers and integrations by adding Power-ups :sparkles: https://trello.com/power-ups"
+              }
+            ],
+            "name": "Try Trello's power features"
+          }
+        ],
+        "closed": false,
+        "comments": [],
+        "description": "```text\nSupercharge your productivity in Trello with features like **automation, AI, card mirroring,** and **Power-ups**.\n```",
+        "due": null,
+        "due_complete": false,
+        "id": "6b1ac7e88dd7e97937dadc21",
+        "labels": [],
+        "last_activity": "12-10-2026 10:40 AM EST",
+        "list_id": "6b1ac7e88dd7e97937dadbc3",
+        "list_name": "Trello Starter Guide (archived list)",
+        "members": [],
+        "name": "Work smarter",
+        "pos": 4,
+        "short_link": "H6v29ZEz"
+      },
+      "status": "open"
+    },
+    "6b1ac7e88dd7e97937dadc33": {
+      "last_synced": "12-10-2026 3:52:30 PM EST",
+      "record": {
+        "checklists": [
+          {
+            "id": "6b1ac7e98dd7e97937dadc57",
+            "items": [
+              {
+                "done": false,
+                "id": "6b1ac7e98dd7e97937dadc72",
+                "name": "Sign up for Jira https://www.atlassian.com/software/jira"
+              },
+              {
+                "done": false,
+                "id": "6b1ac7e98dd7e97937dadc8f",
+                "name": "Create a Jira list in Trello to track and manage a list of Jira issues"
+              }
+            ],
+            "name": "Jira"
+          }
+        ],
+        "closed": false,
+        "comments": [],
+        "description": "```text\n**With Trello and Jira together, you can accomplish anything with cross-functional teams.**\n\nLove the ease of Trello but looking for project management features for your cross-functional teams? Check out **Jira**!\n\nJira combines powerful features _(subtasks, reporting, and more!)_ with an easy-to-use interface. Because it’s brought to you by the same company as Trello, it will also integrate with your Trello board through **Jira lists**, letting you manage your work wherever feels right to you.\n\n### Curious? [Try Jira now](https://www.atlassian.com/software/jira \"\")\n```",
+        "due": null,
+        "due_complete": false,
+        "id": "6b1ac7e88dd7e97937dadc33",
+        "labels": [],
+        "last_activity": "12-10-2026 10:40 AM EST",
+        "list_id": "6b1ac7e88dd7e97937dadbc3",
+        "list_name": "Trello Starter Guide (archived list)",
+        "members": [],
+        "name": "Manage your team's projects",
+        "pos": 5,
+        "short_link": "hgLq25JA"
+      },
+      "status": "open"
+    },
+    "6b1ac7efd3d68a471baa4123": {
+      "last_synced": "12-10-2026 3:52:30 PM EST",
+      "record": {
+        "checklists": [],
+        "closed": false,
+        "comments": [
+          {
+            "author": "member-1",
+            "id": "6b1ae6a05060eb5476a5612e",
+            "text": "```text\nFirst comment: made-up test text.\n```",
+            "when": "12-10-2026 12:51 PM EST"
+          },
+          {
+            "author": "member-1",
+            "id": "6b1b1013855cae57e9004773",
+            "text": "```text\nSecond comment: also made-up test text.\n```",
+            "when": "12-10-2026 3:48 PM EST"
+          }
+        ],
+        "description": "",
+        "due": "12-17-2026 12:49 PM EST",
+        "due_complete": true,
+        "id": "6b1ac7efd3d68a471baa4123",
+        "labels": [
+          "Bug (red)"
+        ],
+        "last_activity": "12-10-2026 3:48 PM EST",
+        "list_id": "6b1ac7e88dd7e97937dadbc4",
+        "list_name": "Today",
+        "members": [
+          "member-1"
+        ],
+        "name": "Start using Trello",
+        "pos": 1,
+        "short_link": "fLpCfzkN"
+      },
+      "status": "open"
+    },
+    "6b1ac91c10c0d9040488fbbb": {
+      "last_synced": "12-10-2026 3:52:30 PM EST",
+      "record": {
+        "checklists": [
+          {
+            "id": "6b1ae6e3ba8e40d89e9fd206",
+            "items": [
+              {
+                "done": true,
+                "id": "6b1ae709a3615d43501d0c53",
+                "name": "Write the plan"
+              },
+              {
+                "done": false,
+                "id": "6b1ae7387ca90d586b5071fb",
+                "name": "Check the result"
+              }
+            ],
+            "name": "Steps"
+          }
+        ],
+        "closed": true,
+        "comments": [],
+        "description": "",
+        "due": null,
+        "due_complete": false,
+        "id": "6b1ac91c10c0d9040488fbbb",
+        "labels": [
+          "Feature (green_dark)"
+        ],
+        "last_activity": "12-10-2026 3:51 PM EST",
+        "list_id": "6b1ae49365fb0e04a8c6542c",
+        "list_name": "Blocked",
+        "members": [],
+        "name": "Draft welcome email for new readers",
+        "pos": 140737488355328,
+        "short_link": "86j50ND6"
+      },
+      "status": "archived"
+    },
+    "6b1ac935c18e5e1bb3e792a5": {
+      "last_synced": "12-10-2026 3:52:30 PM EST",
+      "record": {
+        "checklists": [],
+        "closed": false,
+        "comments": [],
+        "description": "```text\nA made-up task for testing the sync. Nothing real here.\n```",
+        "due": null,
+        "due_complete": false,
+        "id": "6b1ac935c18e5e1bb3e792a5",
+        "labels": [],
+        "last_activity": "12-10-2026 3:50 PM EST",
+        "list_id": "6b1ac7e88dd7e97937dadbc6",
+        "list_name": "Later",
+        "members": [],
+        "name": "Fix typo in the pricing page header",
+        "pos": 140737488388096,
+        "short_link": "JSHVKUhO"
+      },
+      "status": "open"
+    },
+    "6b1afe8fd31b631cdf526c96": {
+      "last_synced": "12-10-2026 3:44:55 PM EST",
+      "missing_since": "12-10-2026 3:52:30 PM EST",
+      "reason": "not found (probably deleted)",
+      "record": {
+        "checklists": [],
+        "closed": false,
+        "comments": [],
+        "description": "",
+        "due": null,
+        "due_complete": false,
+        "id": "6b1afe8fd31b631cdf526c96",
+        "labels": [],
+        "last_activity": "12-10-2026 2:33 PM EST",
+        "list_id": "6b1ac7e88dd7e97937dadbc6",
+        "list_name": "Later",
+        "members": [],
+        "name": "Card to delete later",
+        "pos": 140737488371712,
+        "short_link": "gEI154ur"
+      },
+      "status": "inaccessible"
+    }
+  }
+}

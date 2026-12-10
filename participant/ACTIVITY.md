@@ -318,3 +318,8 @@ Every change this application made to your files, newest last.
 - `2026-12-10T17:29:51Z` trello-verify-connection: locally_validated → submitted (Ask a reviewer to decide.)
 - `2026-12-10T17:29:51Z` Submitted trello-verify-connection for review as submission-20261210172951-de32f4.
 - `2026-12-10T17:34:50Z` Review of trello-verify-connection: approved by Claude (automated reviewer).
+- `2026-12-10T17:38:58Z` Started trello-read-board as attempt trello-attempt-002.
+- `2026-12-10T20:58:55Z` trello-read-board: in_progress → evidence_ready (Assert that the required proof is assembled.)
+- `2026-12-10T21:02:27Z` trello-read-board: evidence_ready → locally_validated (Record that every required validator returned a qualifying result.)
+- `2026-12-10T21:06:11Z` trello-read-board: locally_validated → submitted (Ask a reviewer to decide.)
+- `2026-12-10T21:06:11Z` Submitted trello-read-board for review as submission-20261210210611-2fdc7e.

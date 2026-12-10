@@ -1,0 +1,19 @@
+schema_version: 1
+submission_id: submission-20261210210611-2fdc7e
+quest_id: trello-read-board
+quest_version: 1
+attempt_id: trello-attempt-002
+content_hash: sha256:34de41afdd2b7fdbea30fe9a93ad54f7dbcf2e0d45bb4641cccaf056fdc44ddd
+evidence_hash: sha256:e1fb1beaa76b63fbea8f02183449dfde099853a85036bffbd2bcd128e9d9f7fe
+submitted_at: '2026-12-10T21:06:11Z'
+submitted_by: thomascarter
+secret_scan_clean: true
+proof_files:
+- path: participant/context/trello/board-index.md
+  digest: sha256:1bddf1030b3ba30749b25ad5403a233df77a19de341456b9a4b9da505e971172
+- path: participant/context/trello/cards/
+  digest: sha256:2d9780b8292385412fd72e0a6e40c304008afac1a3e95a49a5fd99a6221ab965
+- path: participant/context/trello/reconciliation.md
+  digest: missing
+- path: participant/skills/trello-read-board/SKILL.md
+  digest: sha256:70742f4fdfb4095f6e4a24238d3985f9cc4a799834be57b7d414d514a27446f2
