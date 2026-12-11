@@ -1,0 +1,62 @@
+{
+  "note": "Synthetic tracker export for the quest context-local-notes-boundary. SHOP-15 is gone from the tracker; SHOP-13 status changed In progress to Done.",
+  "exported": "11-16-2026",
+  "items": [
+    {
+      "key": "SHOP-11",
+      "title": "Gift wrap option",
+      "status": "To do",
+      "assignee": "Priya S.",
+      "priority": "Low",
+      "updated": "10-28-2026"
+    },
+    {
+      "key": "SHOP-12",
+      "title": "Saved addresses at checkout",
+      "status": "In progress",
+      "assignee": "Ben T.",
+      "priority": "High",
+      "updated": "11-06-2026"
+    },
+    {
+      "key": "SHOP-13",
+      "title": "Order history page",
+      "status": "Done",
+      "assignee": "Mara L.",
+      "priority": "High",
+      "updated": "11-13-2026"
+    },
+    {
+      "key": "SHOP-14",
+      "title": "Low-stock warning on product pages",
+      "status": "To do",
+      "assignee": "",
+      "priority": "Medium",
+      "updated": "10-26-2026"
+    },
+    {
+      "key": "SHOP-16",
+      "title": "Discount code field",
+      "status": "In progress",
+      "assignee": "Priya S.",
+      "priority": "Medium",
+      "updated": "10-30-2026"
+    },
+    {
+      "key": "SHOP-17",
+      "title": "Cancel an order",
+      "status": "To do",
+      "assignee": "Mara L.",
+      "priority": "High",
+      "updated": "10-27-2026"
+    },
+    {
+      "key": "SHOP-18",
+      "title": "Delivery date estimate",
+      "status": "To do",
+      "assignee": "",
+      "priority": "Medium",
+      "updated": "11-08-2026"
+    }
+  ]
+}
