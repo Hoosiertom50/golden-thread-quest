@@ -21,6 +21,9 @@ export default defineConfig({
   // (first-independent-test.spec.ts). Playwright never looks inside node_modules.
   testDir: ".",
   testMatch: ["tests/**/*.spec.ts", "*.spec.ts"],
+  // The Flaky Phantom quest's test runs only through phantom.config.ts, against the flaky copy of the
+  // app (demo-app-flaky/); against the real demo app it would have no ticket choice to change.
+  testIgnore: ["phantom.spec.ts"],
   // Everything a run produces goes here or into playwright-report; both are ignored by Git.
   outputDir: "./test-results",
   forbidOnly: Boolean(process.env.CI),

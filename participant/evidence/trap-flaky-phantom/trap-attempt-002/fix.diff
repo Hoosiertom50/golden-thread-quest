@@ -1,0 +1,35 @@
+Fix for the Flaky Phantom (trap-flaky-phantom), made 12-11-2026.
+
+Application: demo-app-flaky/review.html, function showTotal. Paths below are relative to demo-app-flaky/,
+so it applies from inside that folder with: patch -p1 -i <this file>. tools/phantom-runs.ts --reverse-fix
+takes it out again (patch -R) to show the failure returns.
+
+The fix: when an answer (or a failed answer) arrives, the page compares the quantity it asked about with
+the quantity chosen now and drops the answer if they differ. The same one-line check is in two places:
+before an answer is shown, and before a failed answer clears the total.
+
+Playwright configuration: no change. phantom.config.ts (retries: 0, Playwright's default time limits) and
+phantom.spec.ts are the same files in every series, before the fix and after it; each run log prints their
+SHA-256. Nothing was added to the app, the configuration or the test that retries, sleeps, waits longer
+or skips: each added code line compares two numbers and returns.
+
+--- a/review.html
++++ b/review.html
+@@ -81,11 +81,17 @@
+           if (!response.ok) throw new Error("status " + response.status);
+           answer = await response.json();
+         } catch {
++          // A failed answer for an earlier choice is dropped too (see below): it mustn't blank the total
++          // for the quantity chosen now.
++          if (tickets !== Number(choice.value)) return;
+           total.textContent = "";
+           problem.textContent = "Couldn't get the total. Reload the page to try again.";
+           problem.hidden = false;
+           return;
+         }
++        // Only the answer for the quantity chosen now is shown. Answers can arrive in any order: one
++        // for an earlier choice that arrives late is dropped, so it can't replace the newer total.
++        if (tickets !== Number(choice.value)) return;
+         total.textContent = "$" + (answer.totalCents / 100).toFixed(2);
+         problem.hidden = true;
+       }
