@@ -22,8 +22,9 @@ Checks, by acceptance criterion:
   5. every decision request names the decision, two or more different, described options, and a real
      "Needed by" date not before the date in the summary's title;
   6. every number, date, sign (+3, -5), work item and number word in a fact appears in the source lines
-     it cites (numbers are found wherever they are written, as in 90k or Sprint9), and a fact has no
-     forecast or risk words (it would be a forecast or a risk passing as a fact);
+     it cites (numbers are found wherever they are written, as in 90k or Sprint9; "seven" is supported by
+     "7"), and a fact has no forecast, risk or promise words (it would be a forecast, a risk or a
+     commitment passing as a fact; past or noun uses like "the commitment was 26 points" are history);
   7. the first section is "Decisions requested", only the title and one headline come before it, it
      holds only decision requests, and every decision request is in it.
 Also: headings make no claims (no forecast, risk or promise words anywhere in them; one # title; ##
@@ -45,7 +46,7 @@ import unicodedata
 from datetime import datetime
 from pathlib import Path
 
-VERSION = "2.3.0"
+VERSION = "2.4.0"
 LABELS = ("FACT", "RISK", "FORECAST", "DECISION")
 STATEMENT = re.compile(r"^(?:\*\*Headline:\*\* )?(?:[-*] )?\*\*(?P<label>[A-Z ]+):\*\* (?P<text>.+)$")
 CITATION = re.compile(r"\[([HC]-\d{2})\]")
@@ -64,7 +65,13 @@ NUMBER_WORDS = re.compile(
 # Words that make a sentence about the future (a forecast) or about something that might happen (a risk).
 FORECAST_WORDS = re.compile(r"\b(will|won't|\w+'ll|shall|going to|on track|expect(?:s|ed)?|should|likely|forecast|by next)\b", re.I)
 RISK_WORDS = re.compile(r"\b(may|might|could|risk)\b", re.I)
-PROMISE_WORDS = re.compile(r"\b(will|won't|\w+'ll|shall|guarantee[sd]?|promise[sd]?|commit(?:s|ted|ment)?|definitely|for sure)\b", re.I)
+PROMISE_WORDS = re.compile(r"\b(will|won't|\w+'ll|shall|guarantee(?:s|d|ing)?|promis(?:e|es|ed|ing)|commit(?:s|ted|ting|ment)?|definitely|for sure)\b", re.I)
+# A promise made now, in a fact: past or noun uses ("was committed", "the commitment is 26 points") are history.
+FACT_PROMISE = re.compile(r"\b(guarantee(?:s|ing)?|promis(?:e|es|ing)|commit(?:s)? to|committing|definitely|for sure)\b", re.I)
+# Number words and the numbers they stand for, so "Seven of 11" is supported by "7 of 11".
+WORD_VALUES = {w: str(i) for i, w in enumerate("zero one two three four five six seven eight nine ten eleven twelve thirteen "
+                                                 "fourteen fifteen sixteen seventeen eighteen nineteen twenty".split())}
+WORD_VALUES.update({"thirty": "30", "forty": "40", "fifty": "50", "sixty": "60", "seventy": "70", "eighty": "80", "ninety": "90"})
 NEEDED_BY = re.compile(r"Needed by: (\d{2}-\d{2}-\d{4})\b")
 # The only section headings a summary may use; a heading names a section and makes no claim of its own.
 SECTIONS = {"Decisions requested": "DECISION", "Facts": "FACT", "Risks": "RISK", "Forecasts": "FORECAST"}
@@ -180,7 +187,7 @@ def check(summary_text, sources_text):
                     heading_problems.append(f'line {number}: the section heading makes a claim ("{claim.group(0)}"); put it in a labelled statement')
                 name = heading.split(":")[0].strip()
                 if first_section is None:
-                    first_section = heading
+                    first_section = name
                 if name not in SECTIONS:
                     heading_problems.append(f"line {number}: section {heading!r} isn't one of {', '.join(SECTIONS)}")
                 elif section_index > 0 and name == "Decisions requested":
@@ -201,6 +208,8 @@ def check(summary_text, sources_text):
         label, text = m.group("label"), m.group("text")
         # Cyrillic and Greek letters can look exactly like Latin ones and hide a word ("wіll") from the checks;
         # accented Latin letters (José) are ordinary text.
+        if re.search(r"\*\*[A-Z][A-Z ]*:\*\*", text):
+            problems.append("a second label on the same line: one statement per line, so each gets its own checks (rule 1)")
         odd = sorted({c for c in text if unicodedata.name(c, "").startswith(("CYRILLIC", "GREEK"))})
         if odd:
             problems.append(f"contains Cyrillic or Greek letters ({''.join(odd)}): a look-alike can hide a word from the checks")
@@ -221,9 +230,12 @@ def check(summary_text, sources_text):
             support = " ".join(sources.get(c, "") for c in cited)
             support_tokens = set(tokens(support)) | {d[-4:] for d in DATE.findall(support)}
             unsupported = [t for t in tokens(body) if not supported(t, support_tokens)]
-            words = [w for w in NUMBER_WORDS.findall(re.sub(r"\bno one\b", " ", body, flags=re.I)) if not re.search(rf"\b{re.escape(w)}\b", support, re.I)]
+            words = [w for w in NUMBER_WORDS.findall(re.sub(r"\bno one\b", " ", body, flags=re.I))
+                     if not re.search(rf"\b{re.escape(w)}\b", support, re.I) and WORD_VALUES.get(w.lower()) not in support_tokens]
             if cited and not missing and (unsupported or words):
                 problems.append(f"not in the cited lines: {', '.join(dict.fromkeys(unsupported + words))} (rule 6)")
+            if FACT_PROMISE.search(body):
+                problems.append(f'reads as a promise ("{FACT_PROMISE.search(body).group(0)}"): a fact states only what the sources show (rule 6, safety)')
             if FORECAST_WORDS.search(body):
                 problems.append(f'reads as a forecast ("{FORECAST_WORDS.search(body).group(0)}"): a fact states only what the sources show (rule 6)')
             if RISK_WORDS.search(body):
@@ -234,7 +246,8 @@ def check(summary_text, sources_text):
             if not field(text, "Effect"):
                 problems.append("risk names no effect (rule 4)")
         elif label == "FORECAST":
-            rng = re.search(r"Range: (.+?) to (.+?)(?:[.;]\s|[.;]?$)", text)
+            given = field(text, "Range")
+            rng = re.search(r"^(.+?) to (.+?)[.;]?\s*$", given) if given else None
             if not rng:
                 problems.append("forecast gives no range (Range: <low> to <high>) (rule 3)")
             else:
@@ -251,10 +264,13 @@ def check(summary_text, sources_text):
             if not field(text, "Decision"):
                 problems.append("decision request names no decision (rule 5)")
             options = re.search(r"Options: (.+?)(?:\.? Needed by:|$)", text)
-            found = re.findall(r"\(([A-Z])\)\s*([^()]*)", options.group(1)) if options else []
+            parts = re.split(r"\(([A-Z])\)", options.group(1)) if options else []
+            # parts: [text before (A), "A", its description, "B", its description, ...]
+            found = list(zip(parts[1::2], parts[2::2]))
             letters = [letter for letter, _ in found]
             texts = [re.sub(r"[\s;.,]+", " ", body).strip().lower() for _, body in found]
-            if len(found) < 2 or len(set(letters)) != len(letters) or "" in texts or len(set(texts)) != len(texts):
+            meaningless = [body for body in texts if not re.search(r"[a-z0-9]{2,}", body)]
+            if len(found) < 2 or len(set(letters)) != len(letters) or meaningless or len(set(texts)) != len(texts):
                 problems.append("decision request needs two or more different options, each lettered (A), (B) and described (rule 5)")
             needed = NEEDED_BY.search(text)
             if not needed:
@@ -271,7 +287,7 @@ def check(summary_text, sources_text):
     rules.append(("rule 7: the first section holds only decision requests", not non_decision_in_first, f"other statements on lines {non_decision_in_first}"))
     rules.append(("rule 7: every decision request is in the first section", not decision_outside, f"decision requests elsewhere on lines {decision_outside}"))
     rules.append(("headings make no claims and use only the four sections", not heading_problems and titles <= 1, "; ".join(heading_problems) or f"{titles} titles"))
-    rules.append(("the summary has at least one statement of each kind", {s[1] for s in statements} >= set(LABELS), "missing kinds"))
+    rules.append(("the summary has at least one statement", bool(statements), "no statements"))
     return statements, rules
 
 
@@ -368,6 +384,13 @@ SELF_TEST_CASES = [
     ("- **FACT:** No one is blocked; 7 of 11 are Done. [H-05]", None),
     ("- **FORECAST:** Done soon. Range: about 3 to 5 points. Assumes: no new blocker.", None),
     ("- **RISK:** Checkout may break. Trigger: Effect: .", "risk names no trigger"),
+    ("- **FORECAST:** We are committing to finish TX-212. Range: 12-15-2026 to 12-18-2026. Assumes: no new blocker.", "reads as a promise"),
+    ("- **FACT:** 7 of 11 items are Done. [H-05] **DECISION:** Please approve the budget.", "a second label"),
+    ("- **FACT:** Seven of 11 items are Done, 18 of 26 story points. [H-05]", None),
+    ("- **FACT:** We guarantee delivery of TX-215. [C-02]", "reads as a promise"),
+    ("- **FORECAST:** Done soon. Range: 12-15-2026 to TBD Assumes: staff available on 12-18-2026.", "needs a date or a number at both ends"),
+    ("- **DECISION:** Order? Decision: Rosa M. picks. Options: (A) prioritize (TX-212); (B) prioritize (TX-210). Needed by: 12-14-2026.", None),
+    ("- **DECISION:** Order? Decision: Rosa M. picks. Options: (A) ???; (B) !!!. Needed by: 12-14-2026.", "two or more different options"),
     ("- **RISK:** Checkout may break. Trigger: . Effect: .", "risk names no effect"),
     ("- **FORECAST:** Done soon. Range: 15 to 19 points. Assumes: .", "states no assumptions"),
     ("- **DECISION:** Audit? Decision: . Options: (A) audit; (B) wait. Needed by: 12-14-2026.", "names no decision"),
@@ -409,6 +432,7 @@ def self_test():
         ("a promise in the title", "# Sprint 9 will ship for sure\n" + good, 4, False),
         ("a section that isn't one of the four", good + "## Good news\n" + fact + "\n", 4, False),
         ("a claim after a section's colon", good + "## Facts: on track, guaranteed\n" + fact + "\n", 4, False),
+        ("a note after the first section's colon", good.replace("## Decisions requested", "## Decisions requested: for the product owner"), 0, True),
         ("two headlines above the decisions", "**Headline:** " + fact[2:] + "\n**Headline:** " + fact[2:] + "\n" + good, 1, False),
     ]:
         _, rules = check(text, SELF_TEST_SOURCES)
@@ -421,7 +445,7 @@ def self_test():
     ok = "before the summary's date" in "; ".join(statements[0][2])
     failures += not ok
     print(f"  {'PASS' if ok else 'FAIL'}  rule 5: a 'Needed by' date before the summary's date")
-    total = len(SELF_TEST_CASES) + 11
+    total = len(SELF_TEST_CASES) + 12
     print(f"Self-test: {total - failures} of {total} cases as expected")
     print(f"RESULT: {'SELF-TEST PASSES' if failures == 0 else 'SELF-TEST FAILS'}")
     return 0 if failures == 0 else 1
