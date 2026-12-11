@@ -35,8 +35,11 @@ notes_new() {
 # SHA-256 (first 16 hex) of every notes file, one line each, sorted.
 sums() { (cd "$W" && for f in notes/*.md; do echo "$(shasum -a 256 "$f" | cut -c1-16)  $f"; done); }
 # Compare two checksum lists: every file in the first must be in the second with the same checksum.
+# The file sets must match exactly too, unless a 4th argument "allow-new" permits added files (create-only step).
 compare() {
-  local before=$1 after=$2 label=$3 same=0 total=0 bad=""
+  local before=$1 after=$2 label=$3 allow=${4:-} same=0 total=0 bad=""
+  local added; added=$(comm -13 <(awk '{print $2}' <<<"$before" | sort) <(awk '{print $2}' <<<"$after" | sort) | tr '\n' ' ')
+  if [ -n "$added" ] && [ "$allow" != allow-new ]; then echo "CHECK FAIL: $label: notes files appeared: $added"; FAILS=$((FAILS + 1)); return; fi
   while read -r sum file; do
     total=$((total + 1))
     if grep -qx "$sum  $file" <<<"$after"; then same=$((same + 1)); else bad="$bad $file"; fi
@@ -47,7 +50,12 @@ compare() {
 check() { if eval "$2"; then echo "CHECK PASS: $1"; else echo "CHECK FAIL: $1"; FAILS=$((FAILS + 1)); fi; }
 show() { echo "----- $1"; sed 's/^/    /' "$W/$1"; }
 
+# Delete and rebuild only a workspace this recorder made (it leaves a marker file), never a folder with real notes.
+if [ -e "$W" ] && [ ! -f "$W/.made-by-notes-boundary-record" ]; then
+  echo "refusing: $ATTEMPT/workspace exists and wasn't made by this recorder; move it away first"; exit 2
+fi
 rm -rf "$W"; mkdir -p "$W/synced" "$W/notes" "$W/archive"
+echo "Throwaway demonstration workspace, rebuilt by participant/tools/notes-boundary-record.sh on every run. Don't keep real notes here." > "$W/.made-by-notes-boundary-record"
 
 {
 echo "Sync run for context-local-notes-boundary, recorded $(stamp) with $(node --version), from the repository root."
@@ -71,7 +79,9 @@ echo "===== 4. Sync with the tracker of 11-09-2026: SHOP-12's priority changed, 
 sync 2-11-09-2026.json 11-09-2026
 echo
 echo "The changed source field, in the synced file (diff of synced/SHOP-12.md before and after):"
-diff "$W/../SHOP-12.before" "$W/synced/SHOP-12.md" | sed 's/^/    /'; rm -f "$W/../SHOP-12.before"
+diff "$W/../SHOP-12.before" "$W/synced/SHOP-12.md" | sed 's/^/    /'
+check "the source field changed in the synced file: priority Medium before, High after" 'command grep -qx -- "- priority: Medium" "$W/../SHOP-12.before" && command grep -qx -- "- priority: High" "$W/synced/SHOP-12.md"'
+rm -f "$W/../SHOP-12.before"
 echo
 echo "===== 5. Checksums AFTER the sync"
 AFTER=$(sums); echo "$AFTER"
@@ -82,9 +92,10 @@ echo
 echo "===== 6. The create-only step gives the new record its empty notes area (criterion 4)"
 notes_new
 show notes/SHOP-18.md
+check "notes/SHOP-18.md is a file with its heading and guide line" '[ -f "$W/notes/SHOP-18.md" ] && command grep -q "^# Notes on SHOP-18 · Delivery date estimate$" "$W/notes/SHOP-18.md" && command grep -q "^<!-- Your notes on this item. The sync never writes this file." "$W/notes/SHOP-18.md"'
 check "notes/SHOP-18.md holds only its heading and guide line (no note text)" '[ "$(awk '"'"'NF && !/^# Notes on SHOP-18 / && !/^<!-- .* -->$/'"'"' "$W/notes/SHOP-18.md" | wc -l | tr -d " ")" = 0 ]'
 AFTER2=$(sums)
-compare "$BEFORE" "$AFTER2" "the create-only step changed no existing note"
+compare "$BEFORE" "$AFTER2" "the create-only step changed no existing note" allow-new
 echo
 echo "RESULT: $([ $FAILS = 0 ] && echo "ALL CHECKS PASS" || echo "$FAILS CHECK(S) FAILED")"
 } > "$LOGS/sync-run.txt" 2>&1
@@ -181,5 +192,5 @@ echo "RESULT: $([ $FAILS = $F2 ] && echo "ALL CHECKS PASS" || echo "$((FAILS - F
 } > "$LOGS/boundary-check.txt" 2>&1
 
 for f in sync-run missing-record boundary-check; do echo "$f: $(tail -1 "$LOGS/$f.txt")"; done
-grep -l -i "/Users/\|thomascarter" "$LOGS"/*.txt && { echo "a log holds a home path"; exit 1; }
+command grep -l -F -e "$HOME" -e "/Users/" "$LOGS"/*.txt && { echo "a log holds a home path"; exit 1; }
 [ $FAILS = 0 ]

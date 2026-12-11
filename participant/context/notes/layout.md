@@ -3,10 +3,11 @@
 **Short version: write your notes in `notes/<KEY>.md`, for example `notes/SHOP-12.md`. Never edit anything
 in `synced/`; the next sync rewrites it.**
 
-All three folders below sit in the **workspace**: the folder the sync is given with `--workspace`. For
-this quest that is `participant/evidence/context-local-notes-boundary/context-attempt-004/workspace/`
-(a copy rebuilt by `participant/tools/notes-boundary-record.sh`), so your note on SHOP-12 goes in
-`.../workspace/notes/SHOP-12.md`. This folder (`participant/context/notes/`) holds these rules, the
+All three folders below sit in the **workspace**: the folder the sync is given with `--workspace`, for
+example `my-work/`, so your note on SHOP-12 goes in `my-work/notes/SHOP-12.md`. For this quest, the
+demonstration workspace is `participant/evidence/context-local-notes-boundary/context-attempt-004/workspace/`:
+a **throwaway copy** that `participant/tools/notes-boundary-record.sh` deletes and rebuilds on every run,
+so never keep real notes there. This folder (`participant/context/notes/`) holds these rules, the
 tracker exports (`tracker/`) and the notes a person wrote for the demonstration (`person-notes/`).
 
 A sync copies work items from the tracker into local files. Your own notes on those items (questions,
