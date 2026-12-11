@@ -32,7 +32,7 @@ import { homedir } from "node:os";
 import { basename, dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const VERSION = "1.4.0";
+const VERSION = "1.5.0";
 const project = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const repository = resolve(project, "..", "..", "..");
 
@@ -97,6 +97,11 @@ function realLocation(path: string) {
 // Files this tool writes outside test-results/ must really be in this quest's evidence folder.
 mkdirSync(resolve(project, "test-results"), { recursive: true });
 const evidenceRoot = realpathSync(resolve(repository, "participant", "evidence", "trap-flaky-phantom"));
+// Both places this tool writes must really be inside the repository, not links to somewhere else.
+const realRepository = realpathSync(repository);
+for (const root of [evidenceRoot, realpathSync(resolve(project, "test-results"))]) {
+  if (!root.startsWith(realRepository + "/")) fail(`${root.replace(homedir(), "~")} is outside the repository (a symbolic link?)`);
+}
 const insideEvidence = (path: string) => {
   const full = realLocation(path);
   if (!full.startsWith(evidenceRoot + "/")) fail(`${path} must be inside participant/evidence/trap-flaky-phantom/`);
