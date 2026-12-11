@@ -32,7 +32,7 @@ import { homedir } from "node:os";
 import { basename, dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const VERSION = "1.3.0";
+const VERSION = "1.4.0";
 const project = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const repository = resolve(project, "..", "..", "..");
 
@@ -234,13 +234,15 @@ for (const line of readFileSync(serverLog, "utf8").split("\n")) {
   if (!answers.has(entry.run)) answers.set(entry.run, []);
   answers.get(entry.run)!.push(entry);
 }
-// For one attempt: was the answer for 1 ticket the last to arrive, and how long between the requests?
+// For one attempt: did the server send the answer for 1 ticket last, and how long between the requests?
+// The send order is the order of the log's lines (the server writes each line as it sends the answer, one
+// at a time), not the times in them, which are rounded to 0.1 ms and can be equal.
 function order(name: string) {
   const list = answers.get(name) ?? [];
   const one = list.find((a) => a.quantity === 1);
   const two = list.find((a) => a.quantity === 2);
   if (!one || !two || list.length !== 2) return null;
-  return { oneLast: one.answeredMs > two.answeredMs, gap: Math.round((two.receivedMs - one.receivedMs) * 10) / 10, one, two };
+  return { oneLast: list.indexOf(one) > list.indexOf(two), gap: Math.round((two.receivedMs - one.receivedMs) * 10) / 10, one, two };
 }
 
 // ---- Classify each run ------------------------------------------------------------------------------
@@ -373,6 +375,8 @@ if (expectation === "flaky") {
 if (expectation === "clean") {
   check(failedAttempts.length === 0, `no attempt failed (${failedAttempts.length} failed)`);
   check(retries === 0, "no retries were allowed");
+  // The rule for a fix is 100 runs without a failure, more than the 30 that are enough to measure a rate.
+  check(runs >= 100, `at least 100 runs to show a fix (${runs})`);
   const outOfOrderPassed = outOfOrder.filter((a) => a.status === "passed").length;
   const outcome =
     outOfOrder.length === 0

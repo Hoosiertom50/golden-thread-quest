@@ -68,8 +68,11 @@ test(
     // Each answer fully downloaded, not just started: Playwright reports an answer when its headers
     // arrive, and the page reads the total from its body.
     for (const answer of await bothAnswers) await answer.finished();
-
+    // ...and the page has finished handling both (shown or dropped): it marks the total busy until then.
+    // A condition, not a length of time.
     const total = page.getByRole("table", { name: "Order summary" }).getByRole("row", { name: /^Total/ }).getByRole("cell");
+    await expect(total).toHaveAttribute("aria-busy", "false");
+
     try {
       await expect(total).toHaveText(EXPECTED_TOTAL);
     } catch (failure) {

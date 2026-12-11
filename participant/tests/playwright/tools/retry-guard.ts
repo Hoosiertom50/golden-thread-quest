@@ -42,7 +42,7 @@ for (const suite of report.suites ?? []) walk(suite, [suite.title]);
 const reportErrors: string[] = (report.errors ?? []).map((e: any) => String(e?.message ?? e).split("\n")[0]);
 if (reportErrors.length > 0 && entries.length === 0) {
   // The usual way this happens: the app didn't start, so no test ran. Say why, and fail the build.
-  console.log(`retry-guard 1.2.0: no test ran; Playwright reported ${reportErrors.length} error(s) outside the tests:`);
+  console.log(`retry-guard 1.3.0: no test ran; Playwright reported ${reportErrors.length} error(s) outside the tests:`);
   for (const e of reportErrors) console.log(`    ${e.replace(/\u001b\[[0-9;]*m/g, "")}`);
   console.log("RESULT: BUILD FAILS. No test ran.");
   process.exit(1);
@@ -52,12 +52,20 @@ if (entries.length === 0) {
   process.exit(2);
 }
 
-const neededRetry = entries.filter((e) => e.tries.length > 1 && e.tries[e.tries.length - 1] === "passed");
-const failed = entries.filter((e) => e.tries.length === 0 || e.tries[e.tries.length - 1] !== "passed");
+// A test skipped on purpose (test.skip, or a fixme) ran nothing: it is listed but neither passes nor fails.
+const skipped = entries.filter((e) => e.status === "skipped");
+const ran = entries.filter((e) => e.status !== "skipped");
+if (ran.length === 0) {
+  console.error(`retry-guard: all ${entries.length} test(s) in the report were skipped, so there is nothing to vouch for`);
+  process.exit(2);
+}
+const neededRetry = ran.filter((e) => e.tries.length > 1 && e.tries[e.tries.length - 1] === "passed");
+const failed = ran.filter((e) => e.tries.length === 0 || e.tries[e.tries.length - 1] !== "passed");
 const label = (e: Entry) => `${e.run ? `${e.run.replace(/-try-[0-9]+$/, "")}: ` : ""}${e.tries.join(" -> ")}`;
 
-console.log(`retry-guard 1.2.0: ${entries.length} test run(s) in ${file.replace(/^.*\/test-results\//, "test-results/")}`);
-console.log(`  passed first time: ${entries.length - neededRetry.length - failed.length}`);
+console.log(`retry-guard 1.3.0: ${entries.length} test run(s) in ${file.replace(/^.*\/test-results\//, "test-results/")}`);
+console.log(`  passed first time: ${ran.length - neededRetry.length - failed.length}`);
+console.log(`  skipped on purpose (not run): ${skipped.length}`);
 console.log(`  passed only after a retry: ${neededRetry.length}`);
 for (const e of neededRetry) console.log(`    ${label(e)}`);
 console.log(`  failed on every try: ${failed.length}`);
@@ -71,4 +79,4 @@ if (neededRetry.length > 0 || failed.length > 0 || reportErrors.length > 0) {
   );
   process.exit(1);
 }
-console.log("RESULT: BUILD PASSES. Every test passed the first time.");
+console.log("RESULT: BUILD PASSES. Every test that ran passed the first time.");

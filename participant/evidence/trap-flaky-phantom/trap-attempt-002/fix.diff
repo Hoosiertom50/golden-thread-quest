@@ -15,7 +15,7 @@ or skips: each added code line compares two numbers and returns.
 
 --- a/review.html
 +++ b/review.html
-@@ -81,11 +81,17 @@
+@@ -96,11 +96,17 @@
            if (!response.ok) throw new Error("status " + response.status);
            answer = await response.json();
          } catch {

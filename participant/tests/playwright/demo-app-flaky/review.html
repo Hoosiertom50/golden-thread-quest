@@ -56,6 +56,9 @@
       const problem = document.getElementById("order-problem");
       const choice = document.getElementById("quantity-choice");
       const total = document.getElementById("order-total");
+      // How many totals are still on their way. While any is, the total is marked busy (aria-busy), so a
+      // screen reader, or a test, can tell a settled total from one that may still change.
+      let pending = 0;
       if (!event) {
         problem.textContent = "That event isn't on sale. Go back to events to choose one.";
         problem.hidden = false;
@@ -71,8 +74,20 @@
         showSaveForm(eventId, () => Number(choice.value));
       }
 
-      // Asks the total service for the total of this many tickets and shows the answer.
+      // Asks for the total of this many tickets, marking the total busy until every answer is handled.
       async function showTotal(tickets) {
+        pending++;
+        total.setAttribute("aria-busy", "true");
+        try {
+          await fetchAndShowTotal(tickets);
+        } finally {
+          pending--;
+          if (pending === 0) total.setAttribute("aria-busy", "false");
+        }
+      }
+
+      // Asks the total service for the total of this many tickets and shows the answer.
+      async function fetchAndShowTotal(tickets) {
         const query = new URLSearchParams({ event: eventId, quantity: String(tickets) });
         if (run !== "") query.set("run", run);
         let answer;
