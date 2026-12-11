@@ -12,7 +12,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
-const VERSION = "1.3.0";
+const VERSION = "1.4.0";
 const KEY = /^[A-Z][A-Z0-9]{1,9}-\d{1,6}$/;
 
 const i = process.argv.indexOf("--workspace");
@@ -41,7 +41,7 @@ process.on("uncaughtException", (e) => {
   console.log(`notes-new: STOPPED: ${e.code ?? e.name}${e.path ? " on " + path.basename(e.path) : ""}. Files created before this point stay; nothing was changed.`);
   process.exit(4);
 });
-const created = [], kept = [];
+const created = [], kept = [], blocked = [];
 const names = fs.readdirSync(synced, { withFileTypes: true }).filter((d) => d.isFile() && d.name.endsWith(".md")).map((d) => d.name).sort();
 for (const name of names) {
   const key = name.replace(/\.md$/, "");
@@ -54,8 +54,14 @@ for (const name of names) {
     created.push(`notes/${key}.md`);
   } catch (e) {
     if (e.code !== "EEXIST") throw e;
-    kept.push(`notes/${key}.md`);
+    // Something is already there. Leave it untouched either way; only a regular file is a usable notes area.
+    if (fs.lstatSync(path.join(notes, `${key}.md`)).isFile()) kept.push(`notes/${key}.md`);
+    else blocked.push(`notes/${key}.md`);
   }
 }
 console.log(`notes-new ${VERSION}: created ${created.length} empty notes file(s), left ${kept.length} existing file(s) alone`);
 for (const c of created) console.log(`  created: ${c}`);
+if (blocked.length) {
+  console.log(`notes-new: input problem: not a regular file, so no usable notes area (left untouched): ${blocked.join(", ")}`);
+  process.exit(2);
+}

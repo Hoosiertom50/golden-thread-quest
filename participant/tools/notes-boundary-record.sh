@@ -30,7 +30,8 @@ notes_new() {
   echo "\$ node --permission --allow-fs-read=<workspace> --allow-fs-read=participant/tools --allow-fs-write=<workspace>/notes participant/tools/notes-new.mjs --workspace <workspace>"
   node --permission --allow-fs-read="$W" --allow-fs-read="$ROOT/participant/tools" --allow-fs-write="$W/notes" \
     "$ROOT/participant/tools/notes-new.mjs" --workspace "$W"
-  echo "exit code: $?"
+  local code=$?; echo "exit code: $code"
+  if [ $code != 0 ]; then echo "CHECK FAIL: the create-only step exited $code"; FAILS=$((FAILS + 1)); fi
 }
 # SHA-256 (first 16 hex) of every notes file, one line each, sorted.
 sums() { (cd "$W" && for f in notes/*.md; do echo "$(shasum -a 256 "$f" | cut -c1-16)  $f"; done); }
@@ -64,6 +65,7 @@ echo "Checksums are SHA-256, first 16 hex digits. Tracker exports: $T/ (syntheti
 echo
 echo "===== 1. First sync (tracker of 11-02-2026, seven items), then the create-only step"
 sync 1-11-02-2026.json 11-02-2026
+check "the first sync created no notes file: notes/ is still empty (criterion 2)" '[ -z "$(ls -A "$W/notes")" ]'
 notes_new
 echo
 echo "===== 2. A person writes a week of notes on four items (their own edit, not the sync)"
@@ -146,7 +148,7 @@ echo "===== 1. A sync with a deliberate bug: it writes notes/SHOP-12.md directly
 BEFORE=$(sums)
 sync 5-12-07-2026.json 12-07-2026 --simulate-bug SHOP-12 > "$W/../bug.out" 2>&1; CODE=$?
 cat "$W/../bug.out"
-check "the lock (ERR_ACCESS_DENIED, not the code's own guard) refused the write and the sync stopped (exit code 3)" '[ $CODE = 3 ] && command grep -q "STOPPED: access refused (ERR_ACCESS_DENIED)" "$W/../bug.out"'
+check "the lock (ERR_ACCESS_DENIED, not the code's own guard) refused the write and the sync stopped (exit code 3)" '[ $CODE = 3 ] && command grep -q "STOPPED: access refused (ERR_ACCESS_DENIED): the permission lock allows writes only in synced/ and archive/" "$W/../bug.out"'
 rm -f "$W/../bug.out"
 compare "$BEFORE" "$(sums)" "no note changed"
 echo

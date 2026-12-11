@@ -26,13 +26,13 @@
 // is --simulate-bug, which exists only so the boundary check can prove the lock catches such a bug.
 //
 // Exit 0 when the sync finished (conflicts and missing items are reported, not errors); 2 for bad input
-// (including a workspace folder that is a symlink, or a link inside synced/ or archive/); 3 when the lock or the guard refused an access; 4 for any
+// (including a workspace folder that is a symlink, or a link inside synced/, notes/ or archive/); 3 when the lock or the guard refused an access; 4 for any
 // other error (for example a folder where a file should be). Prints only workspace-relative paths. Node 22, no packages.
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
 
-const VERSION = "1.3.0";
+const VERSION = "1.4.0";
 const FIELDS = ["title", "status", "assignee", "priority", "updated"];
 const KEY = /^[A-Z][A-Z0-9]{1,9}-\d{1,6}$/;
 const DATE = /^(\d{2})-(\d{2})-(\d{4})$/;
@@ -78,7 +78,7 @@ function readTracker(file) {
   if (!Array.isArray(data?.items)) throw new InputProblem("tracker file has no items list");
   const items = new Map();
   for (const item of data.items) {
-    if (!KEY.test(item?.key ?? "")) throw new InputProblem(`tracker item key ${JSON.stringify(item?.key)} isn't like SHOP-12`);
+    if (typeof item?.key !== "string" || !KEY.test(item.key)) throw new InputProblem(`tracker item key ${JSON.stringify(item?.key)} isn't like SHOP-12`);
     if (items.has(item.key)) throw new InputProblem(`tracker lists ${item.key} twice`);
     const clean = { key: item.key };
     for (const f of FIELDS) {
@@ -163,10 +163,11 @@ function main() {
 
   const existing = new Map();
   const files = (dir) => fs.readdirSync(dir, { withFileTypes: true }).filter((d) => d.isFile() && d.name.endsWith(".md")).map((d) => d.name).sort();
-  // No links inside synced/ or archive/: the sync owns these folders, and a link there could point at a note.
-  for (const name of ["synced", "archive"]) {
+  // No links inside any of the three folders: in synced/ or archive/ a link could point at a note, and a
+  // note that links to a synced file would change whenever the sync rewrote that file.
+  for (const name of ["synced", "notes", "archive"]) {
     const link = fs.readdirSync(dirs[name], { withFileTypes: true }).find((d) => d.isSymbolicLink());
-    if (link) throw new InputProblem(`${name}/${link.name} is a link; the sync's folders may hold only its own files (no links)`);
+    if (link) throw new InputProblem(`${name}/${link.name} is a link; the workspace may hold no links`);
   }
   for (const name of files(dirs.synced)) {
     const key = name.replace(/\.md$/, "");

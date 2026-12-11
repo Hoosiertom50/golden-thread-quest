@@ -49,7 +49,7 @@ How this is enforced, not just promised:
    and `archive/`. A write anywhere else, `notes/` included, is refused by the runtime and the sync stops
    with exit code 3. Node's lock checks a path as written and follows links, so the sync first refuses to
    run (exit code 2) if `synced/`, `notes/` or `archive/` is a link or isn't a real folder in the
-   workspace, or if anything inside `synced/` or `archive/` is a link: otherwise a `synced/` that links to
+   workspace, or if anything inside them is a link: otherwise a `synced/` that links to
    `notes/` would let a locked write land in a note. Its temporary files get random names and are opened
    "create; fail if it exists", so they can't follow a link either. (The exact command is at the top of `participant/tools/notes-sync.mjs`.)
 2. **Every write in the sync's code goes through one guard** that refuses a path outside those two folders.
@@ -74,4 +74,4 @@ How this is enforced, not just promised:
 The boundary holds only while people keep to it. It fails if someone types notes into a `synced/` file (the
 next sync overwrites them), runs the sync without its lock and with a bug that writes notes, deletes
 `notes/` by hand, or swaps a folder for a link while a sync is running (the folder check runs once, at
-the start). The sync refuses to run if `synced/` or `archive/`, or anything in them, is a link. Keep a backup of `notes/` that is newer than your notes.
+the start). The sync refuses to run if any of the three folders, or anything in them, is a link. Keep a backup of `notes/` that is newer than your notes.
