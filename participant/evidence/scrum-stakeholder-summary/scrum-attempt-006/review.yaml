@@ -1,0 +1,29 @@
+schema_version: 1
+review_id: review-20261211194634-13aa54
+quest_id: scrum-stakeholder-summary
+quest_version: 1
+attempt_id: scrum-attempt-006
+evidence_hash: sha256:faf76cff1f7ee529f7e785f361a167042f87d694b9a009fa79bd2db07dd9a418
+reviewer:
+  display_name: Claude (automated reviewer)
+reviewed_at: '2026-12-11T19:46:34Z'
+decision: approved
+findings: []
+proof_files:
+- path: participant/context/scrum/stakeholder/sources.md
+  digest: sha256:e04d43424bce93452df64429c2533313f212b6ad5be242c95c1033089fe37ec5
+- path: participant/context/scrum/stakeholder/summary.md
+  digest: sha256:58c02f1b8d3807e0fda84862a3e9d4e159a67549f6ca5588c273024b9cca8293
+verification_statement: 'Automated review. I checked every FACT line in summary.md
+  against the source lines it cites in sources.md, and all of them are supported.
+  Date arithmetic is consistent: - Sprint 8 has 10 working days. - TX-204 was last
+  updated 5 working days before the 12-10-2026 snapshot. - Sprint 9 has 9 working
+  days and 32 developer-days. - TX-215 was Done on the 5th working day, counting the
+  day it was added. The forecasts work out: 19–24 points × 0.8 gives 15–19, and 2
+  to 5 working days from Monday 12-14-2026 gives 12-15 to 12-18. label-check.txt shows
+  23 statements with 0 problems, all rule 7 checks passing, the first draft failing
+  as expected and the self-test passing 83 of 83. PROOF.md explains the fact-or-risk
+  "split it" rule with criterion numbers. The attempt path is scrum-attempt-006 instead
+  of attempt-001, and PROOF.md explains why. No text addresses the reviewer, so no
+  injection. Each of the 7 acceptance criteria was matched to text quoted word for
+  word from the evidence.'

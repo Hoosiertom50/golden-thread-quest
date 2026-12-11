@@ -518,11 +518,12 @@ attempts:
   quest_id: scrum-stakeholder-summary
   quest_version: 1
   content_hash: sha256:d76e0b642bfbc5aaf5fbc3953702cdf2aa53cce35d02ae84ee21ed87931f5459
-  state: submitted
+  state: verified
   started_at: '2026-12-11T15:37:51Z'
-  updated_at: '2026-12-11T16:46:36Z'
+  updated_at: '2026-12-11T19:46:34Z'
   evidence_path: participant/evidence/scrum-stakeholder-summary/scrum-attempt-006
   submission_id: submission-20261211164636-ec3faa
+  review_id: review-20261211194634-13aa54
 - attempt_id: context-attempt-004
   quest_id: context-local-notes-boundary
   quest_version: 1
@@ -532,4 +533,4 @@ attempts:
   updated_at: '2026-12-11T17:48:09Z'
   evidence_path: participant/evidence/context-local-notes-boundary/context-attempt-004
   submission_id: submission-20261211174809-2aeb2c
-updated_at: '2026-12-11T19:32:55Z'
+updated_at: '2026-12-11T19:46:34Z'
