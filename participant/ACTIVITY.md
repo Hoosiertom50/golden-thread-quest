@@ -329,3 +329,8 @@ Every change this application made to your files, newest last.
 - `2026-12-11T15:20:07Z` trap-flaky-phantom: evidence_ready → locally_validated (Record that every required validator returned a qualifying result.)
 - `2026-12-11T15:20:32Z` trap-flaky-phantom: locally_validated → submitted (Ask a reviewer to decide.)
 - `2026-12-11T15:20:32Z` Submitted trap-flaky-phantom for review as submission-20261211152032-2441fe.
+- `2026-12-11T15:28:45Z` trap-flaky-phantom: submitted → in_progress (Withdraw a submission before a reviewer has decided.)
+- `2026-12-11T15:29:54Z` trap-flaky-phantom: in_progress → evidence_ready (Assert that the required proof is assembled.)
+- `2026-12-11T15:30:25Z` trap-flaky-phantom: evidence_ready → locally_validated (Record that every required validator returned a qualifying result.)
+- `2026-12-11T15:30:55Z` trap-flaky-phantom: locally_validated → submitted (Ask a reviewer to decide.)
+- `2026-12-11T15:30:55Z` Submitted trap-flaky-phantom for review as submission-20261211153055-1b50fe.
