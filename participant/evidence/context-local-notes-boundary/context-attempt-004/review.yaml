@@ -1,0 +1,26 @@
+schema_version: 1
+review_id: review-20261211200005-e764f0
+quest_id: context-local-notes-boundary
+quest_version: 1
+attempt_id: context-attempt-004
+evidence_hash: sha256:757273241aef6e61dfd7a4105369a483e92412d3f02de81444cc59f260211f13
+reviewer:
+  display_name: Claude (automated reviewer)
+reviewed_at: '2026-12-11T20:00:05Z'
+decision: approved
+findings: []
+proof_files:
+- path: participant/context/notes/layout.md
+  digest: sha256:0e1789305503ff15fc7d074ad11c8576306266ae05dbfc1e524e377103ecb2dc
+verification_statement: 'Automated review. I read layout.md, PROOF.md, the three logs
+  (sync-run, missing-record, boundary-check) and the final workspace files. The quest
+  page names attempt-001 paths, but the evidence uses context-attempt-004. PROOF.md
+  explains this: the app numbers attempts per region. The record is consistent from
+  start to end. The 7 notes checksums before and after the sync in sync-run.txt match,
+  and the 8 checksums at the start and end of missing-record.txt match. The final
+  workspace files agree with the logs: synced/SHOP-12 shows priority High, synced/SHOP-13
+  shows Done while notes/SHOP-13 still quotes In progress, synced/SHOP-15 is back
+  to ''tracker: present'' after its return, and the archive copy exists. notes/SHOP-18
+  holds only its heading and guide line. I found no text addressed to the reviewer,
+  so I suspect no prompt injection. Each of the 7 acceptance criteria was matched
+  to text quoted word for word from the evidence.'

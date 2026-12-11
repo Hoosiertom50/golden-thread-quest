@@ -528,9 +528,10 @@ attempts:
   quest_id: context-local-notes-boundary
   quest_version: 1
   content_hash: sha256:f5b77b00b793bbb32aadd7c698c6e6d66a010fe9d8f99a83bb8e27d3921400f0
-  state: submitted
+  state: verified
   started_at: '2026-12-11T16:54:47Z'
-  updated_at: '2026-12-11T17:48:09Z'
+  updated_at: '2026-12-11T20:00:05Z'
   evidence_path: participant/evidence/context-local-notes-boundary/context-attempt-004
   submission_id: submission-20261211174809-2aeb2c
-updated_at: '2026-12-11T19:46:34Z'
+  review_id: review-20261211200005-e764f0
+updated_at: '2026-12-11T20:00:05Z'
