@@ -19,3 +19,7 @@ playwright/.cache/
 demo-app/data/*.tmp
 # The demo app's lock on its orders file, while it runs.
 demo-app/data/orders.json.lock
+
+# The flaky copy of the demo app (trap-flaky-phantom quest): the same two leftovers as the real one.
+demo-app-flaky/data/*.tmp
+demo-app-flaky/data/orders.json.lock

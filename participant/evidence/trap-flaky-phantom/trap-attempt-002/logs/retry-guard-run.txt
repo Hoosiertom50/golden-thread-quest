@@ -1,0 +1,149 @@
+phantom-runs 1.5.0, series started 12-11-2026 10:07:24 AM EST, finished 12-11-2026 10:11:45 AM EST
+Series: fix reverted, 3 retries
+App under test: a throwaway copy of demo-app-flaky/ (test-results/phantom-app-fix-reverted-3-retries/) with participant/evidence/trap-flaky-phantom/trap-attempt-002/fix.diff taken out again (patch -R); its review.html: SHA-256 first 16 hex 1ed5de6c9a216ebd
+Server: answers 28 in 100 total requests slowly (250 to 350 ms) and the rest in 5 to 40 ms, at random with no fixed seed (SLOW_CHANCE in demo-app-flaky/server.js).
+Test: phantom.spec.ts (open the review page for 1 ticket, choose 2, wait for both totals to arrive, expect $55.00).
+Command, from participant/tests/playwright: npx playwright test -c phantom.config.ts --repeat-each 100 --workers 1 --retries 3
+Configuration phantom.config.ts: retries 0 in the file (overridden to 3 on the command line for this series); 1 worker(s); Playwright's default time limits (5 s a check, 30 s a test), none raised.
+Files that must not change between series (SHA-256 first 16 hex): phantom.config.ts ad0fc36680189ab8, phantom.spec.ts 8d39a8e562c375ac, demo-app-flaky/server.js 74dee082942afd13
+Playwright exit code: 0
+
+Runs: 100   failed on the first try: 29 of 100 (29%)   passed on the first try: 71
+With 3 retries: passed only on a retry (Playwright calls this "flaky"): 29; failed every try (red): 0
+
+Each run's first try, in order (. passed, F failed):
+  001-050  ..FFF...FFF.F...F....F....F.....F..F.....F...F....
+  051-100  .............F......F.F...F...FF..FFF..FFFFF...F..
+
+Gap between the request for 1 ticket and the request for 2 (server's log), every attempt: shortest 21.9 ms, median 22.9 ms, longest 27.2 ms
+Attempts where the server sent the answer for 1 ticket AFTER the answer for 2 (out of order): 34 of 134
+Attempts that failed: 34 of 134
+Server: total requests refused (not status 200): 0; answers with a total other than quantity x $27.50: 0
+
+Failing attempts, with what the page showed and the evidence kept:
+  run-003-try-0: showed $27.50 (expected $55.00)
+     server: asked for 1 ticket at 2173.3 ms (waited 312.9 ms), for 2 at 2196.5 ms (waited 21 ms); the answer for 1 went out 268.1 ms AFTER the answer for 2
+  run-004-try-0: showed $27.50 (expected $55.00)
+     server: asked for 1 ticket at 8547.6 ms (waited 289.6 ms), for 2 at 8570.2 ms (waited 19.3 ms); the answer for 1 went out 247.3 ms AFTER the answer for 2
+  run-005-try-0: showed $27.50 (expected $55.00)
+     server: asked for 1 ticket at 15177.7 ms (waited 295.7 ms), for 2 at 15200.7 ms (waited 25.7 ms); the answer for 1 went out 245.7 ms AFTER the answer for 2
+  run-009-try-0: showed $27.50 (expected $55.00)
+     server: asked for 1 ticket at 23465.9 ms (waited 346.8 ms), for 2 at 23488.9 ms (waited 9.9 ms); the answer for 1 went out 313.5 ms AFTER the answer for 2
+  run-010-try-0: showed $27.50 (expected $55.00)
+     server: asked for 1 ticket at 30139.7 ms (waited 302.6 ms), for 2 at 30162.5 ms (waited 37 ms); the answer for 1 went out 242.8 ms AFTER the answer for 2
+  run-011-try-0: showed $27.50 (expected $55.00)
+     server: asked for 1 ticket at 36869.6 ms (waited 39 ms), for 2 at 36893.4 ms (waited 12.9 ms); the answer for 1 went out 2.6 ms AFTER the answer for 2
+  run-013-try-0: showed $27.50 (expected $55.00)
+     server: asked for 1 ticket at 43425.7 ms (waited 39.4 ms), for 2 at 43449 ms (waited 15.6 ms); the answer for 1 went out 0.2 ms AFTER the answer for 2
+  run-017-try-0: showed $27.50 (expected $55.00)
+     server: asked for 1 ticket at 51956.2 ms (waited 329.3 ms), for 2 at 51978.4 ms (waited 304.6 ms); the answer for 1 went out 1.9 ms AFTER the answer for 2
+  run-022-try-0: showed $27.50 (expected $55.00)
+     server: asked for 1 ticket at 60800.1 ms (waited 303.8 ms), for 2 at 60823.9 ms (waited 39.3 ms); the answer for 1 went out 240.8 ms AFTER the answer for 2
+  run-027-try-0: showed $27.50 (expected $55.00)
+     server: asked for 1 ticket at 69719.8 ms (waited 296.2 ms), for 2 at 69743.2 ms (waited 16.1 ms); the answer for 1 went out 257 ms AFTER the answer for 2
+  run-033-try-0: showed $27.50 (expected $55.00)
+     server: asked for 1 ticket at 80384.2 ms (waited 297.9 ms), for 2 at 80407.5 ms (waited 6.8 ms); the answer for 1 went out 268.7 ms AFTER the answer for 2
+  run-036-try-0: showed $27.50 (expected $55.00)
+     server: asked for 1 ticket at 87768.9 ms (waited 311.2 ms), for 2 at 87792.6 ms (waited 8.1 ms); the answer for 1 went out 279.9 ms AFTER the answer for 2
+  run-042-try-0: showed $27.50 (expected $55.00)
+     server: asked for 1 ticket at 97001.9 ms (waited 317.7 ms), for 2 at 97024.7 ms (waited 265.3 ms); the answer for 1 went out 28.2 ms AFTER the answer for 2
+  run-042-try-1: showed $27.50 (expected $55.00)
+     server: asked for 1 ticket at 102837.5 ms (waited 253.9 ms), for 2 at 102861 ms (waited 31.7 ms); the answer for 1 went out 198.7 ms AFTER the answer for 2
+  run-046-try-0: showed $27.50 (expected $55.00)
+     server: asked for 1 ticket at 111276.2 ms (waited 317.8 ms), for 2 at 111299 ms (waited 18.6 ms); the answer for 1 went out 276.8 ms AFTER the answer for 2
+  run-064-try-0: showed $27.50 (expected $55.00)
+     server: asked for 1 ticket at 127002.5 ms (waited 319.8 ms), for 2 at 127025.6 ms (waited 11.5 ms); the answer for 1 went out 285.6 ms AFTER the answer for 2
+  run-064-try-1: showed $27.50 (expected $55.00)
+     server: asked for 1 ticket at 132842.5 ms (waited 303.3 ms), for 2 at 132865 ms (waited 14.4 ms); the answer for 1 went out 268.9 ms AFTER the answer for 2
+  run-071-try-0: showed $27.50 (expected $55.00)
+     server: asked for 1 ticket at 143655.7 ms (waited 311.9 ms), for 2 at 143678.4 ms (waited 18.6 ms); the answer for 1 went out 271 ms AFTER the answer for 2
+  run-071-try-1: showed $27.50 (expected $55.00)
+     server: asked for 1 ticket at 149486.5 ms (waited 320.5 ms), for 2 at 149509.1 ms (waited 6.6 ms); the answer for 1 went out 291.9 ms AFTER the answer for 2
+  run-071-try-2: showed $27.50 (expected $55.00)
+     server: asked for 1 ticket at 155325.8 ms (waited 281.7 ms), for 2 at 155348.5 ms (waited 38.9 ms); the answer for 1 went out 220.7 ms AFTER the answer for 2
+  run-073-try-0: showed $27.50 (expected $55.00)
+     server: asked for 1 ticket at 162445.3 ms (waited 36.6 ms), for 2 at 162468.6 ms (waited 10.5 ms); the answer for 1 went out 2.6 ms AFTER the answer for 2
+  run-077-try-0: showed $27.50 (expected $55.00)
+     server: asked for 1 ticket at 170951.8 ms (waited 315.4 ms), for 2 at 170974.2 ms (waited 22.7 ms); the answer for 1 went out 270.7 ms AFTER the answer for 2
+  run-081-try-0: showed $27.50 (expected $55.00)
+     server: asked for 1 ticket at 179134.4 ms (waited 36.1 ms), for 2 at 179156.9 ms (waited 12.9 ms); the answer for 1 went out 0.3 ms AFTER the answer for 2
+  run-082-try-0: showed $27.50 (expected $55.00)
+     server: asked for 1 ticket at 185155.8 ms (waited 298.9 ms), for 2 at 185178.4 ms (waited 22.1 ms); the answer for 1 went out 253.7 ms AFTER the answer for 2
+  run-085-try-0: showed $27.50 (expected $55.00)
+     server: asked for 1 ticket at 192489.7 ms (waited 344.7 ms), for 2 at 192512.7 ms (waited 19 ms); the answer for 1 went out 302.7 ms AFTER the answer for 2
+  run-085-try-1: showed $27.50 (expected $55.00)
+     server: asked for 1 ticket at 198383.1 ms (waited 34.4 ms), for 2 at 198406.5 ms (waited 8.2 ms); the answer for 1 went out 2.5 ms AFTER the answer for 2
+  run-086-try-0: showed $27.50 (expected $55.00)
+     server: asked for 1 ticket at 204440.8 ms (waited 288.7 ms), for 2 at 204464.3 ms (waited 253.3 ms); the answer for 1 went out 10.9 ms AFTER the answer for 2
+  run-087-try-0: showed $27.50 (expected $55.00)
+     server: asked for 1 ticket at 210759.5 ms (waited 349.8 ms), for 2 at 210782.8 ms (waited 308.1 ms); the answer for 1 went out 17.7 ms AFTER the answer for 2
+  run-090-try-0: showed $27.50 (expected $55.00)
+     server: asked for 1 ticket at 218211 ms (waited 291.7 ms), for 2 at 218234.2 ms (waited 32.6 ms); the answer for 1 went out 235.7 ms AFTER the answer for 2
+  run-091-try-0: showed $27.50 (expected $55.00)
+     server: asked for 1 ticket at 224832.9 ms (waited 347.2 ms), for 2 at 224855.8 ms (waited 33.9 ms); the answer for 1 went out 290.7 ms AFTER the answer for 2
+  run-092-try-0: showed $27.50 (expected $55.00)
+     server: asked for 1 ticket at 231621 ms (waited 301.2 ms), for 2 at 231648.2 ms (waited 38 ms); the answer for 1 went out 236.2 ms AFTER the answer for 2
+  run-093-try-0: showed $27.50 (expected $55.00)
+     server: asked for 1 ticket at 238303.8 ms (waited 327 ms), for 2 at 238326.9 ms (waited 21.8 ms); the answer for 1 went out 282.8 ms AFTER the answer for 2
+  run-094-try-0: showed $27.50 (expected $55.00)
+     server: asked for 1 ticket at 244674.1 ms (waited 333.5 ms), for 2 at 244696.8 ms (waited 24.4 ms); the answer for 1 went out 286.4 ms AFTER the answer for 2
+  run-098-try-0: showed $27.50 (expected $55.00)
+     server: asked for 1 ticket at 252918 ms (waited 325 ms), for 2 at 252940.7 ms (waited 24.1 ms); the answer for 1 went out 276.9 ms AFTER the answer for 2
+
+PASS  at least 30 runs (100)
+PASS  the server's log has both answers for every attempt
+PASS  the server refused nothing and every total it sent was right for its quantity
+RESULT: REPORTED
+
+===== appended =====
+
+Retry guard, 12-11-2026 10:11 AM, from participant/tests/playwright: node tools/retry-guard.ts test-results/retry-demo.json
+retry-guard 1.4.0: 100 test run(s) in test-results/retry-demo.json
+  as expected the first time: 71
+  skipped on purpose (not run): 0
+  passed only after a retry: 29
+    run-003: failed -> passed
+    run-004: failed -> passed
+    run-005: failed -> passed
+    run-009: failed -> passed
+    run-010: failed -> passed
+    run-011: failed -> passed
+    run-013: failed -> passed
+    run-017: failed -> passed
+    run-022: failed -> passed
+    run-027: failed -> passed
+    run-033: failed -> passed
+    run-036: failed -> passed
+    run-042: failed -> failed -> passed
+    run-046: failed -> passed
+    run-064: failed -> failed -> passed
+    run-071: failed -> failed -> failed -> passed
+    run-073: failed -> passed
+    run-077: failed -> passed
+    run-081: failed -> passed
+    run-082: failed -> passed
+    run-085: failed -> failed -> passed
+    run-086: failed -> passed
+    run-087: failed -> passed
+    run-090: failed -> passed
+    run-091: failed -> passed
+    run-092: failed -> passed
+    run-093: failed -> passed
+    run-094: failed -> passed
+    run-098: failed -> passed
+  not as expected on every try: 0
+  errors outside the tests: 0
+RESULT: BUILD FAILS. 29 run(s) passed only because of a retry, 0 not as expected and 0 error(s) came from outside the tests. A pass on a retry means the test can fail: find the cause; don't raise the retries.
+retry-guard exit code: 1
+
+===== appended =====
+
+Retry guard, 12-11-2026 10:11 AM, from participant/tests/playwright: node tools/retry-guard.ts test-results/phantom-after-the-fix.json
+retry-guard 1.4.0: 100 test run(s) in test-results/phantom-after-the-fix.json
+  as expected the first time: 100
+  skipped on purpose (not run): 0
+  passed only after a retry: 0
+  not as expected on every try: 0
+  errors outside the tests: 0
+RESULT: BUILD PASSES. Every test that ran passed the first time.
+retry-guard exit code: 0

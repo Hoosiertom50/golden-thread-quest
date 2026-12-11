@@ -1,0 +1,129 @@
+phantom-runs 1.5.0, series started 12-11-2026 10:02:35 AM EST, finished 12-11-2026 10:03:38 AM EST
+Series: after the fix
+App under test: demo-app-flaky/ as it is now; its review.html: SHA-256 first 16 hex 35efbe953bf79fa1
+Server: answers 28 in 100 total requests slowly (250 to 350 ms) and the rest in 5 to 40 ms, at random with no fixed seed (SLOW_CHANCE in demo-app-flaky/server.js).
+Test: phantom.spec.ts (open the review page for 1 ticket, choose 2, wait for both totals to arrive, expect $55.00).
+Command, from participant/tests/playwright: npx playwright test -c phantom.config.ts --repeat-each 100 --workers 1 --retries 0
+Configuration phantom.config.ts: retries 0 in the file; 1 worker(s); Playwright's default time limits (5 s a check, 30 s a test), none raised.
+Files that must not change between series (SHA-256 first 16 hex): phantom.config.ts ad0fc36680189ab8, phantom.spec.ts 8d39a8e562c375ac, demo-app-flaky/server.js 74dee082942afd13
+Playwright exit code: 0
+
+Runs: 100   failed on the first try: 0 of 100 (0%)   passed on the first try: 100
+
+Each run's first try, in order (. passed, F failed):
+  001-050  ..................................................
+  051-100  ..................................................
+
+Gap between the request for 1 ticket and the request for 2 (server's log), every attempt: shortest 21.8 ms, median 22.8 ms, longest 23.8 ms
+Attempts where the server sent the answer for 1 ticket AFTER the answer for 2 (out of order): 22 of 100
+Attempts that failed: 0 of 100
+Server: total requests refused (not status 200): 0; answers with a total other than quantity x $27.50: 0
+
+Out-of-order answers happened in 22 of 100 attempts, and every one of them passed: the page ignored the late answer.
+
+PASS  at least 30 runs (100)
+PASS  the server's log has both answers for every attempt
+PASS  the server refused nothing and every total it sent was right for its quantity
+PASS  no attempt failed (0 failed)
+PASS  no retries were allowed
+PASS  at least 100 runs to show a fix (100)
+RESULT: CLEAN
+
+===== appended =====
+
+phantom-runs 1.5.0, series started 12-11-2026 10:03:38 AM EST, finished 12-11-2026 10:06:36 AM EST
+Series: fix reverted
+App under test: a throwaway copy of demo-app-flaky/ (test-results/phantom-app-fix-reverted/) with participant/evidence/trap-flaky-phantom/trap-attempt-002/fix.diff taken out again (patch -R); its review.html: SHA-256 first 16 hex 1ed5de6c9a216ebd
+Server: answers 28 in 100 total requests slowly (250 to 350 ms) and the rest in 5 to 40 ms, at random with no fixed seed (SLOW_CHANCE in demo-app-flaky/server.js).
+Test: phantom.spec.ts (open the review page for 1 ticket, choose 2, wait for both totals to arrive, expect $55.00).
+Command, from participant/tests/playwright: npx playwright test -c phantom.config.ts --repeat-each 100 --workers 1 --retries 0
+Configuration phantom.config.ts: retries 0 in the file; 1 worker(s); Playwright's default time limits (5 s a check, 30 s a test), none raised.
+Files that must not change between series (SHA-256 first 16 hex): phantom.config.ts ad0fc36680189ab8, phantom.spec.ts 8d39a8e562c375ac, demo-app-flaky/server.js 74dee082942afd13
+Playwright exit code: 1
+
+Runs: 100   failed on the first try: 22 of 100 (22%)   passed on the first try: 78
+
+Each run's first try, in order (. passed, F failed):
+  001-050  F.............F......F.....F..F..F....F..F.F......
+  051-100  ......F.F.F..F....FFFFF.........F.......F...F.F...
+
+Gap between the request for 1 ticket and the request for 2 (server's log), every attempt: shortest 21.8 ms, median 22.9 ms, longest 25.2 ms
+Attempts where the server sent the answer for 1 ticket AFTER the answer for 2 (out of order): 22 of 100
+Attempts that failed: 22 of 100
+Server: total requests refused (not status 200): 0; answers with a total other than quantity x $27.50: 0
+
+Failing attempts, with what the page showed and the evidence kept:
+  run-001-try-0: showed $27.50 (expected $55.00)
+     server: asked for 1 ticket at 443.7 ms (waited 267.6 ms), for 2 at 465.8 ms (waited 38.8 ms); the answer for 1 went out 206.7 ms AFTER the answer for 2
+     kept: participant/evidence/trap-flaky-phantom/trap-attempt-002/failing-runs-fix-reverted/run-001-try-0/ (browser-answer-order.txt, server-answer-order.txt, screenshot.png, trace.zip, error.txt)
+  run-015-try-0: showed $27.50 (expected $55.00)
+     server: asked for 1 ticket at 13450 ms (waited 36.5 ms), for 2 at 13472.3 ms (waited 7.9 ms); the answer for 1 went out 7.2 ms AFTER the answer for 2
+     kept: participant/evidence/trap-flaky-phantom/trap-attempt-002/failing-runs-fix-reverted/run-015-try-0/ (browser-answer-order.txt, server-answer-order.txt, screenshot.png, trace.zip, error.txt)
+  run-022-try-0: showed $27.50 (expected $55.00)
+     server: asked for 1 ticket at 22676.8 ms (waited 341.5 ms), for 2 at 22700.3 ms (waited 33.2 ms); the answer for 1 went out 284.8 ms AFTER the answer for 2
+     kept: participant/evidence/trap-flaky-phantom/trap-attempt-002/failing-runs-fix-reverted/run-022-try-0/ (browser-answer-order.txt, server-answer-order.txt, screenshot.png, trace.zip, error.txt)
+  run-028-try-0: showed $27.50 (expected $55.00)
+     server: asked for 1 ticket at 31717.7 ms (waited 341.6 ms), for 2 at 31740.2 ms (waited 37.1 ms); the answer for 1 went out 281.7 ms AFTER the answer for 2
+     kept: participant/evidence/trap-flaky-phantom/trap-attempt-002/failing-runs-fix-reverted/run-028-try-0/ (browser-answer-order.txt, server-answer-order.txt, screenshot.png, error.txt)
+  run-031-try-0: showed $27.50 (expected $55.00)
+     server: asked for 1 ticket at 38581.3 ms (waited 293.4 ms), for 2 at 38603.4 ms (waited 13.2 ms); the answer for 1 went out 258.8 ms AFTER the answer for 2
+     kept: participant/evidence/trap-flaky-phantom/trap-attempt-002/failing-runs-fix-reverted/run-031-try-0/ (browser-answer-order.txt, server-answer-order.txt, screenshot.png, error.txt)
+  run-034-try-0: showed $27.50 (expected $55.00)
+     server: asked for 1 ticket at 45413.4 ms (waited 263.5 ms), for 2 at 45436.5 ms (waited 36.2 ms); the answer for 1 went out 204 ms AFTER the answer for 2
+     kept: participant/evidence/trap-flaky-phantom/trap-attempt-002/failing-runs-fix-reverted/run-034-try-0/ (browser-answer-order.txt, server-answer-order.txt, screenshot.png, error.txt)
+  run-039-try-0: showed $27.50 (expected $55.00)
+     server: asked for 1 ticket at 53528.5 ms (waited 336.6 ms), for 2 at 53551.3 ms (waited 15.6 ms); the answer for 1 went out 298.8 ms AFTER the answer for 2
+     kept: participant/evidence/trap-flaky-phantom/trap-attempt-002/failing-runs-fix-reverted/run-039-try-0/ (browser-answer-order.txt, server-answer-order.txt, screenshot.png, error.txt)
+  run-042-try-0: showed $27.50 (expected $55.00)
+     server: asked for 1 ticket at 61114.6 ms (waited 286.1 ms), for 2 at 61137.8 ms (waited 25.6 ms); the answer for 1 went out 237.4 ms AFTER the answer for 2
+     kept: participant/evidence/trap-flaky-phantom/trap-attempt-002/failing-runs-fix-reverted/run-042-try-0/ (browser-answer-order.txt, server-answer-order.txt, screenshot.png, error.txt)
+  run-044-try-0: showed $27.50 (expected $55.00)
+     server: asked for 1 ticket at 67422.8 ms (waited 328.5 ms), for 2 at 67445.1 ms (waited 278.4 ms); the answer for 1 went out 27 ms AFTER the answer for 2
+     kept: participant/evidence/trap-flaky-phantom/trap-attempt-002/failing-runs-fix-reverted/run-044-try-0/ (browser-answer-order.txt, server-answer-order.txt, screenshot.png, error.txt)
+  run-057-try-0: showed $27.50 (expected $55.00)
+     server: asked for 1 ticket at 81563.5 ms (waited 258.2 ms), for 2 at 81586.8 ms (waited 31 ms); the answer for 1 went out 204.7 ms AFTER the answer for 2
+     kept: participant/evidence/trap-flaky-phantom/trap-attempt-002/failing-runs-fix-reverted/run-057-try-0/ (browser-answer-order.txt, server-answer-order.txt, screenshot.png, error.txt)
+  run-059-try-0: showed $27.50 (expected $55.00)
+     server: asked for 1 ticket at 87823.8 ms (waited 273.5 ms), for 2 at 87846.7 ms (waited 9 ms); the answer for 1 went out 240.8 ms AFTER the answer for 2
+     kept: participant/evidence/trap-flaky-phantom/trap-attempt-002/failing-runs-fix-reverted/run-059-try-0/ (browser-answer-order.txt, server-answer-order.txt, screenshot.png, error.txt)
+  run-061-try-0: showed $27.50 (expected $55.00)
+     server: asked for 1 ticket at 94466.4 ms (waited 39.6 ms), for 2 at 94488.2 ms (waited 9.2 ms); the answer for 1 went out 8.1 ms AFTER the answer for 2
+     kept: participant/evidence/trap-flaky-phantom/trap-attempt-002/failing-runs-fix-reverted/run-061-try-0/ (browser-answer-order.txt, server-answer-order.txt, screenshot.png, error.txt)
+  run-064-try-0: showed $27.50 (expected $55.00)
+     server: asked for 1 ticket at 101356.3 ms (waited 318.4 ms), for 2 at 101379 ms (waited 37.4 ms); the answer for 1 went out 258.9 ms AFTER the answer for 2
+     kept: participant/evidence/trap-flaky-phantom/trap-attempt-002/failing-runs-fix-reverted/run-064-try-0/ (browser-answer-order.txt, server-answer-order.txt, screenshot.png, error.txt)
+  run-069-try-0: showed $27.50 (expected $55.00)
+     server: asked for 1 ticket at 109862.6 ms (waited 266.3 ms), for 2 at 109885.2 ms (waited 27.1 ms); the answer for 1 went out 216.7 ms AFTER the answer for 2
+     kept: participant/evidence/trap-flaky-phantom/trap-attempt-002/failing-runs-fix-reverted/run-069-try-0/ (browser-answer-order.txt, server-answer-order.txt, screenshot.png, error.txt)
+  run-070-try-0: showed $27.50 (expected $55.00)
+     server: asked for 1 ticket at 115654.5 ms (waited 285.9 ms), for 2 at 115677 ms (waited 32.8 ms); the answer for 1 went out 229.8 ms AFTER the answer for 2
+     kept: participant/evidence/trap-flaky-phantom/trap-attempt-002/failing-runs-fix-reverted/run-070-try-0/ (browser-answer-order.txt, server-answer-order.txt, screenshot.png, error.txt)
+  run-071-try-0: showed $27.50 (expected $55.00)
+     server: asked for 1 ticket at 121456.6 ms (waited 284.1 ms), for 2 at 121479.5 ms (waited 18.8 ms); the answer for 1 went out 242.9 ms AFTER the answer for 2
+     kept: participant/evidence/trap-flaky-phantom/trap-attempt-002/failing-runs-fix-reverted/run-071-try-0/ (browser-answer-order.txt, server-answer-order.txt, screenshot.png, error.txt)
+  run-072-try-0: showed $27.50 (expected $55.00)
+     server: asked for 1 ticket at 127265.6 ms (waited 348.8 ms), for 2 at 127287.8 ms (waited 23.9 ms); the answer for 1 went out 302.9 ms AFTER the answer for 2
+     kept: participant/evidence/trap-flaky-phantom/trap-attempt-002/failing-runs-fix-reverted/run-072-try-0/ (browser-answer-order.txt, server-answer-order.txt, screenshot.png, error.txt)
+  run-073-try-0: showed $27.50 (expected $55.00)
+     server: asked for 1 ticket at 133142.3 ms (waited 39.2 ms), for 2 at 133165.5 ms (waited 8.5 ms); the answer for 1 went out 8.1 ms AFTER the answer for 2
+     kept: participant/evidence/trap-flaky-phantom/trap-attempt-002/failing-runs-fix-reverted/run-073-try-0/ (browser-answer-order.txt, server-answer-order.txt, screenshot.png, error.txt)
+  run-083-try-0: showed $27.50 (expected $55.00)
+     server: asked for 1 ticket at 143718.7 ms (waited 298.1 ms), for 2 at 143741.6 ms (waited 31.1 ms); the answer for 1 went out 244.1 ms AFTER the answer for 2
+     kept: participant/evidence/trap-flaky-phantom/trap-attempt-002/failing-runs-fix-reverted/run-083-try-0/ (browser-answer-order.txt, server-answer-order.txt, screenshot.png, error.txt)
+  run-091-try-0: showed $27.50 (expected $55.00)
+     server: asked for 1 ticket at 154684.4 ms (waited 311.4 ms), for 2 at 154707.8 ms (waited 30 ms); the answer for 1 went out 257.9 ms AFTER the answer for 2
+     kept: participant/evidence/trap-flaky-phantom/trap-attempt-002/failing-runs-fix-reverted/run-091-try-0/ (browser-answer-order.txt, server-answer-order.txt, screenshot.png, error.txt)
+  run-095-try-0: showed $27.50 (expected $55.00)
+     server: asked for 1 ticket at 162746.6 ms (waited 250.4 ms), for 2 at 162771 ms (waited 9.7 ms); the answer for 1 went out 218.1 ms AFTER the answer for 2
+     kept: participant/evidence/trap-flaky-phantom/trap-attempt-002/failing-runs-fix-reverted/run-095-try-0/ (browser-answer-order.txt, server-answer-order.txt, screenshot.png, error.txt)
+  run-097-try-0: showed $27.50 (expected $55.00)
+     server: asked for 1 ticket at 169071 ms (waited 257.2 ms), for 2 at 169094.7 ms (waited 35.1 ms); the answer for 1 went out 199.1 ms AFTER the answer for 2
+     kept: participant/evidence/trap-flaky-phantom/trap-attempt-002/failing-runs-fix-reverted/run-097-try-0/ (browser-answer-order.txt, server-answer-order.txt, screenshot.png, error.txt)
+
+PASS  at least 30 runs (100)
+PASS  the server's log has both answers for every attempt
+PASS  the server refused nothing and every total it sent was right for its quantity
+PASS  failure rate between 1 in 5 and 1 in 3: 22 of 100 (22%); for 100 runs that is 20 to 33
+PASS  the failing attempts are exactly the attempts whose answers the server sent out of order
+PASS  evidence kept from every failing attempt (22 of 22)
+RESULT: FLAKY AS REQUIRED

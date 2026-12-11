@@ -324,3 +324,8 @@ Every change this application made to your files, newest last.
 - `2026-12-10T21:06:11Z` trello-read-board: locally_validated → submitted (Ask a reviewer to decide.)
 - `2026-12-10T21:06:11Z` Submitted trello-read-board for review as submission-20261210210611-2fdc7e.
 - `2026-12-10T21:20:18Z` Review of trello-read-board: approved by Claude (automated reviewer).
+- `2026-12-11T13:43:54Z` Started trap-flaky-phantom as attempt trap-attempt-002.
+- `2026-12-11T15:19:38Z` trap-flaky-phantom: in_progress → evidence_ready (Assert that the required proof is assembled.)
+- `2026-12-11T15:20:07Z` trap-flaky-phantom: evidence_ready → locally_validated (Record that every required validator returned a qualifying result.)
+- `2026-12-11T15:20:32Z` trap-flaky-phantom: locally_validated → submitted (Ask a reviewer to decide.)
+- `2026-12-11T15:20:32Z` Submitted trap-flaky-phantom for review as submission-20261211152032-2441fe.

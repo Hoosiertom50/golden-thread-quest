@@ -1,0 +1,22 @@
+Error: expect(locator).toHaveText(expected) failed
+
+Locator:  getByRole('table', { name: 'Order summary' }).getByRole('row', { name: /^Total/ }).getByRole('cell')
+Expected: "$55.00"
+Received: "$27.50"
+Timeout:  5000ms
+
+Call log:
+  - Expect "toHaveText" getByRole('table', { name: 'Order summary' }).getByRole('row', { name: /^Total/ }).getByRole('cell') with timeout 5000ms
+  - waiting for getByRole('table', { name: 'Order summary' }).getByRole('row', { name: /^Total/ }).getByRole('cell')
+    14 × locator resolved to <td id="order-total" aria-busy="false">$27.50</td>
+       - unexpected value "$27.50"
+
+
+  75 |
+  76 |     try {
+> 77 |       await expect(total).toHaveText(EXPECTED_TOTAL);
+     |                           ^
+  78 |     } catch (failure) {
+  79 |       // Kept with the failing run (next to its trace and screenshot): both sides of the timing.
+  80 |       await testInfo.attach("browser-answer-order.txt", {
+    at ./phantom.spec.ts:77:27

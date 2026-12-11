@@ -1,0 +1,15 @@
+schema_version: 1
+submission_id: submission-20261211152032-2441fe
+quest_id: trap-flaky-phantom
+quest_version: 1
+attempt_id: trap-attempt-002
+content_hash: sha256:941ad2553b62dde71d0e4e88c692328334f2a553743b4068f70ad5a3163ef7c0
+evidence_hash: sha256:803a8a9ab5bd32f607d030376f15bb12bf000c4bbb19b92cdac896077718378a
+submitted_at: '2026-12-11T15:20:32Z'
+submitted_by: thomascarter
+secret_scan_clean: true
+proof_files:
+- path: participant/context/traps/phantom/diagnosis.md
+  digest: sha256:f2318f5ec45e19cc053fcd4a1b19fdd154f110420115d8ea402b047faf820bae
+- path: participant/tests/playwright/phantom.spec.ts
+  digest: sha256:6693367fda52c4f545973f31e48ceeffac96086fbf167604c9d5bf74d54a4330

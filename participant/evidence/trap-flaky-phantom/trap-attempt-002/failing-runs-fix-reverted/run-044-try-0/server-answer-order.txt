@@ -1,0 +1,3 @@
+Server times are milliseconds since the server started; listed in the order the server answered.
+received 67445.1 ms, answered 67724.9 ms (waited 278.4 ms): total for 2 ticket(s), status 200, $55.00
+received 67422.8 ms, answered 67751.9 ms (waited 328.5 ms): total for 1 ticket(s), status 200, $27.50
