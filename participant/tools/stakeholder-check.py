@@ -47,7 +47,7 @@ import unicodedata
 from datetime import datetime
 from pathlib import Path
 
-VERSION = "2.5.0"
+VERSION = "2.6.0"
 LABELS = ("FACT", "RISK", "FORECAST", "DECISION")
 STATEMENT = re.compile(r"^(?:\*\*Headline:\*\* )?(?:[-*] )?\*\*(?P<label>[A-Z ]+):\*\* (?P<text>.+)$")
 CITATION = re.compile(r"\[([HC]-\d{2})\]")
@@ -136,7 +136,7 @@ def range_value(text):
     date = DATE.match(text, start)
     if date:
         return real_date(date.group(0))
-    number = re.compile(r"(-)?(\d+(?:\.\d+)?)").match(text, start)
+    number = re.compile(r"([+-])?(\d+(?:\.\d+)?)").match(text, start)
     return float((number.group(1) or "") + number.group(2)) if number else None
 
 
@@ -263,8 +263,12 @@ def check(summary_text, sources_text):
             if not field(text, "Assumes"):
                 problems.append("forecast states no assumptions (rule 3)")
             # The assumptions may describe existing work ("the 26-point commitment"); everything else may not promise.
-            assumes = field(text, "Assumes") or ""
-            promise = PROMISE_WORDS.search(text.replace(assumes, "")) or FACT_PROMISE.search(assumes)
+            # Check the Assumes span itself (cut out by position, not by matching its text elsewhere) with the
+            # promise words minus the history words "commitment" and "committed".
+            span = re.search(rf"\bAssumes: (.*?)(?=\s*\b(?:{FIELD_NAMES}):|$)", text)
+            rest, assumes = (text[:span.start(1)] + text[span.end(1):], span.group(1)) if span else (text, "")
+            promise = PROMISE_WORDS.search(rest) or next(
+                (m for m in PROMISE_WORDS.finditer(assumes) if m.group(0).lower() not in ("commitment", "committed")), None)
             if promise:
                 problems.append(f'forecast reads as a promise ("{promise.group(0)}") (rule 3, safety)')
         elif label == "DECISION":
@@ -397,6 +401,9 @@ SELF_TEST_CASES = [
     ("- **FACT:** The last 3 sprints completed 21, 24 and 19 points. [H-18]", None),
     ("- **FORECAST:** Done soon. Range: 15 to 19 points. Assumes: the sprint 8 commitment of 26 points stays the same.", None),
     ("- **FORECAST:** Done soon. Range: 15 to 19 points. Assumes: we commit to no new work.", "reads as a promise"),
+    ("- **FORECAST:** We expect net scope growth. Range: +3 to +5 points. Assumes: no new blocker.", None),
+    ("- **FORECAST:** Done soon. Range: 15 to 19 points. Assumes: no new blocker. We will deliver TX-212.", "reads as a promise"),
+    ("- **FORECAST:** We will deliver TX-212. Range: 15 to 19 points. Assumes: We will deliver TX-212.", "reads as a promise"),
     ("- **DECISION:** Order? Decision: Rosa M. picks. Options: (A) prioritize TX-212; (B)\tNeeded by: 12-14-2026.", "two or more different options"),
     ("- **FORECAST:** We are committing to finish TX-212. Range: 12-15-2026 to 12-18-2026. Assumes: no new blocker.", "reads as a promise"),
     ("- **FACT:** 7 of 11 items are Done. [H-05] **DECISION:** Please approve the budget.", "a second label"),
