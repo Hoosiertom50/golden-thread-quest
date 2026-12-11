@@ -1,0 +1,15 @@
+schema_version: 1
+submission_id: submission-20261211164636-ec3faa
+quest_id: scrum-stakeholder-summary
+quest_version: 1
+attempt_id: scrum-attempt-006
+content_hash: sha256:d76e0b642bfbc5aaf5fbc3953702cdf2aa53cce35d02ae84ee21ed87931f5459
+evidence_hash: sha256:faf76cff1f7ee529f7e785f361a167042f87d694b9a009fa79bd2db07dd9a418
+submitted_at: '2026-12-11T16:46:36Z'
+submitted_by: thomascarter
+secret_scan_clean: true
+proof_files:
+- path: participant/context/scrum/stakeholder/sources.md
+  digest: sha256:e04d43424bce93452df64429c2533313f212b6ad5be242c95c1033089fe37ec5
+- path: participant/context/scrum/stakeholder/summary.md
+  digest: sha256:58c02f1b8d3807e0fda84862a3e9d4e159a67549f6ca5588c273024b9cca8293

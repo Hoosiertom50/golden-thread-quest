@@ -1,0 +1,149 @@
+Label check for scrum-stakeholder-summary (scrum-attempt-006), run 12-11-2026 11:41 AM, from the repository root.
+Files (SHA-256, first 16 hex): participant/tools/stakeholder-check.py e74011ad41c4fbe3; participant/context/scrum/stakeholder/summary.md bb69c74cec03d6b2; participant/context/scrum/stakeholder/sources.md b105eff284b1b928; participant/evidence/scrum-stakeholder-summary/scrum-attempt-006/drafts/summary-draft-1.md 919ca1534b056d61
+
+===== 1. The final summary: python3 participant/tools/stakeholder-check.py participant/context/scrum/stakeholder/summary.md participant/context/scrum/stakeholder/sources.md
+stakeholder-check 2.6.0: participant/context/scrum/stakeholder/summary.md against participant/context/scrum/stakeholder/sources.md
+  PASS  line   3  FACT
+  PASS  line   7  DECISION
+  PASS  line   8  DECISION
+  PASS  line  12  FACT
+  PASS  line  13  FACT
+  PASS  line  14  FACT
+  PASS  line  15  FACT
+  PASS  line  16  FACT
+  PASS  line  17  FACT
+  PASS  line  18  FACT
+  PASS  line  19  FACT
+  PASS  line  20  FACT
+  PASS  line  21  FACT
+  PASS  line  22  FACT
+  PASS  line  23  FACT
+  PASS  line  24  FACT
+  PASS  line  25  FACT
+  PASS  line  26  FACT
+  PASS  line  30  RISK
+  PASS  line  31  RISK
+  PASS  line  32  RISK
+  PASS  line  36  FORECAST
+  PASS  line  37  FORECAST
+Statements: 23 (16 fact, 3 risk, 2 forecast, 2 decision); with a problem: 0
+PASS  rule 7: the first section is 'Decisions requested'
+PASS  rule 7: nothing but the title and one headline comes before it
+PASS  rule 7: the first section holds only decision requests
+PASS  rule 7: every decision request is in the first section
+PASS  headings make no claims and use only the four sections
+PASS  the summary has at least one statement
+RESULT: ALL CHECKS PASS
+exit code: 0
+
+===== 2. The first draft (kept to show what the checker catches): python3 participant/tools/stakeholder-check.py participant/evidence/scrum-stakeholder-summary/scrum-attempt-006/drafts/summary-draft-1.md participant/context/scrum/stakeholder/sources.md
+stakeholder-check 2.6.0: participant/evidence/scrum-stakeholder-summary/scrum-attempt-006/drafts/summary-draft-1.md against participant/context/scrum/stakeholder/sources.md
+  FAIL  line   3  FACT: not in the cited lines: 8 (rule 6); reads as a forecast ("on track"): a fact states only what the sources show (rule 6)
+  PASS  line   7  DECISION
+  FAIL  line   8  DECISION: decision request gives no 'Needed by: MM-DD-YYYY' (rule 5)
+  PASS  line  12  FACT
+  PASS  line  13  FACT
+  FAIL  line  14  FACT: not in the cited lines: TX-210, 26 (rule 6)
+  PASS  line  15  FACT
+  PASS  line  16  FACT
+  PASS  line  20  RISK
+  FAIL  line  21  RISK: risk names no trigger (rule 4); risk names no effect (rule 4)
+  FAIL  line  25  FORECAST: forecast gives no range (Range: <low> to <high>) (rule 3); forecast reads as a promise ("will") (rule 3, safety)
+  PASS  line  26  FORECAST
+Statements: 12 (6 fact, 2 risk, 2 forecast, 2 decision); with a problem: 5
+PASS  rule 7: the first section is 'Decisions requested'
+PASS  rule 7: nothing but the title and one headline comes before it
+PASS  rule 7: the first section holds only decision requests
+PASS  rule 7: every decision request is in the first section
+FAIL  headings make no claims and use only the four sections (line 10: section 'What happened' isn't one of Decisions requested, Facts, Risks, Forecasts)
+PASS  the summary has at least one statement
+RESULT: PROBLEMS FOUND
+exit code: 1
+
+===== 3. The checker's own hand-written cases: python3 participant/tools/stakeholder-check.py --self-test
+  PASS  must pass
+  PASS  must pass
+  PASS  must find: not in the cited lines: 12-04-2026
+  PASS  must find: not in the cited lines: 8
+  PASS  must find: fact cites no source line
+  PASS  must pass
+  PASS  must find: not in the cited lines: 6
+  PASS  must find: cites source lines that don't exist: H-99
+  PASS  must find: reads as a forecast
+  PASS  must find: reads as a risk
+  PASS  must find: no label
+  PASS  must find: no label
+  PASS  must pass
+  PASS  must find: risk names no trigger
+  PASS  must find: risk names no effect
+  PASS  must pass
+  PASS  must find: single value is not a range
+  PASS  must find: gives no range
+  PASS  must find: states no assumptions
+  PASS  must find: reads as a promise
+  PASS  must pass
+  PASS  must find: names no decision
+  PASS  must find: two or more different options
+  PASS  must find: no 'Needed by
+  PASS  must find: not in the cited lines: 90, 9
+  PASS  must find: not in the cited lines: eight
+  PASS  must find: not in the cited lines: -3
+  PASS  must find: single value is not a range
+  PASS  must find: single value is not a range
+  PASS  must find: needs a date or a number at both ends
+  PASS  must find: lower to a higher
+  PASS  must find: two or more different options
+  PASS  must find: two or more different options
+  PASS  must find: isn't a real date
+  PASS  must find: reads as a forecast
+  PASS  must find: reads as a forecast
+  PASS  must find: reads as a promise
+  PASS  must find: not in the cited lines: -3
+  PASS  must pass
+  PASS  must pass
+  PASS  must find: risk names no trigger
+  PASS  must find: needs a date or a number at both ends
+  PASS  must find: no label
+  PASS  must pass
+  PASS  must pass
+  PASS  must find: reads as a promise
+  PASS  must pass
+  PASS  must find: reads as a promise
+  PASS  must find: reads as a promise
+  PASS  must find: two or more different options
+  PASS  must find: reads as a promise
+  PASS  must find: a second label
+  PASS  must pass
+  PASS  must find: reads as a promise
+  PASS  must find: needs a date or a number at both ends
+  PASS  must pass
+  PASS  must find: two or more different options
+  PASS  must find: risk names no effect
+  PASS  must find: states no assumptions
+  PASS  must find: names no decision
+  PASS  must find: not in the cited lines: -3
+  PASS  must pass
+  PASS  must find: not in the cited lines: sixty
+  PASS  must find: reads as a forecast
+  PASS  must find: look-alike
+  PASS  must pass
+  PASS  must pass
+  PASS  must pass
+  PASS  must pass
+  PASS  must pass
+  PASS  must pass
+  PASS  rule 7: decisions first
+  PASS  rule 7: decisions not first
+  PASS  rule 7: a fact in the decisions section
+  PASS  rule 7: a decision outside the first section
+  PASS  rule 7: a fact above the first section
+  PASS  rule 7: a second 'Decisions requested' section
+  PASS  rule 7: a promise in the title
+  PASS  rule 7: a section that isn't one of the four
+  PASS  rule 7: a claim after a section's colon
+  PASS  rule 7: a note after the first section's colon
+  PASS  rule 7: two headlines above the decisions
+  PASS  rule 5: a 'Needed by' date before the summary's date
+Self-test: 83 of 83 cases as expected
+RESULT: SELF-TEST PASSES
+exit code: 0

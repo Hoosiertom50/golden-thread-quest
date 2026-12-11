@@ -513,4 +513,13 @@ attempts:
   updated_at: '2026-12-11T15:30:55Z'
   evidence_path: participant/evidence/trap-flaky-phantom/trap-attempt-002
   submission_id: submission-20261211153055-1b50fe
-updated_at: '2026-12-11T15:30:55Z'
+- attempt_id: scrum-attempt-006
+  quest_id: scrum-stakeholder-summary
+  quest_version: 1
+  content_hash: sha256:d76e0b642bfbc5aaf5fbc3953702cdf2aa53cce35d02ae84ee21ed87931f5459
+  state: submitted
+  started_at: '2026-12-11T15:37:51Z'
+  updated_at: '2026-12-11T16:46:36Z'
+  evidence_path: participant/evidence/scrum-stakeholder-summary/scrum-attempt-006
+  submission_id: submission-20261211164636-ec3faa
+updated_at: '2026-12-11T16:46:36Z'

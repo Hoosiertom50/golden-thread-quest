@@ -334,3 +334,8 @@ Every change this application made to your files, newest last.
 - `2026-12-11T15:30:25Z` trap-flaky-phantom: evidence_ready → locally_validated (Record that every required validator returned a qualifying result.)
 - `2026-12-11T15:30:55Z` trap-flaky-phantom: locally_validated → submitted (Ask a reviewer to decide.)
 - `2026-12-11T15:30:55Z` Submitted trap-flaky-phantom for review as submission-20261211153055-1b50fe.
+- `2026-12-11T15:37:51Z` Started scrum-stakeholder-summary as attempt scrum-attempt-006.
+- `2026-12-11T16:45:09Z` scrum-stakeholder-summary: in_progress → evidence_ready (Assert that the required proof is assembled.)
+- `2026-12-11T16:46:07Z` scrum-stakeholder-summary: evidence_ready → locally_validated (Record that every required validator returned a qualifying result.)
+- `2026-12-11T16:46:36Z` scrum-stakeholder-summary: locally_validated → submitted (Ask a reviewer to decide.)
+- `2026-12-11T16:46:36Z` Submitted scrum-stakeholder-summary for review as submission-20261211164636-ec3faa.
