@@ -1,0 +1,139 @@
+Missing record and conflict for context-local-notes-boundary, recorded 12-11-2026 12:33 PM, continuing the workspace of sync-run.txt.
+Checksums are SHA-256, first 16 hex digits.
+
+===== 1. Checksums of every notes file BEFORE
+a0cb7ead1b68b468  notes/SHOP-11.md
+2ee53fdafa37cabf  notes/SHOP-12.md
+430d709ecd2f2f6c  notes/SHOP-13.md
+a8d5cec7fd242522  notes/SHOP-14.md
+8b35fb9a289e9443  notes/SHOP-15.md
+e4dd0e97ea27f9ec  notes/SHOP-16.md
+d7d4e3a2d899ef53  notes/SHOP-17.md
+138a147de213c7a4  notes/SHOP-18.md
+----- notes/SHOP-13.md
+    # Notes on SHOP-13 · Order history page
+    
+    <!-- Your notes on this item. The sync never writes this file. To quote a tracker value so the sync warns you when it changes, write it as `status: In progress`. -->
+    
+    11-03-2026: The tracker shows `status: In progress`, so I held off testing; Mara L. said the paging isn't built yet.
+    11-05-2026: Test plan drafted: 0 orders, 1 order, 25 orders (one page), 26 orders (two pages).
+    11-06-2026: Question for Mara L.: are cancelled orders listed, and if so, how are they marked?
+
+===== 2. Sync with the tracker of 11-16-2026: SHOP-15 is gone; SHOP-13 changed In progress -> Done
+$ node --permission --allow-fs-read=<workspace> --allow-fs-read=participant/context/notes/tracker --allow-fs-read=participant/tools --allow-fs-write=<workspace>/synced --allow-fs-write=<workspace>/archive participant/tools/notes-sync.mjs --tracker participant/context/notes/tracker/3-11-16-2026.json --workspace <workspace> --today 11-16-2026
+notes-sync 1.4.0: tracker 3-11-16-2026.json, today 11-16-2026, 7 items in the tracker
+New (synced file written; empty notes area to be made by the create-only step): 0
+Changed: 1
+  - SHOP-13 (status: In progress -> Done; updated: 10-29-2026 -> 11-13-2026)
+Unchanged: 6
+  - SHOP-11
+  - SHOP-12
+  - SHOP-14
+  - SHOP-16
+  - SHOP-17
+  - SHOP-18
+Returned to the tracker (Missing mark cleared, notes untouched): 0
+Newly missing from the tracker (flagged, file and notes kept): 1
+  - SHOP-15
+Still missing: 0
+Conflicts between a note and the tracker (reported; nothing changed): 1
+  - SHOP-13: notes/SHOP-13.md quotes `status: In progress`, the tracker now says `status: Done`
+Notes archived (missing 14+ days; originals kept): 0
+Files written: synced/ 2, archive/ 0; every write went through the guard that allows only these two folders.
+exit code: 0
+----- synced/SHOP-15.md
+    <!-- Written by the sync from the tracker. Don't edit: the next sync rewrites this file. Your notes go in notes/SHOP-15.md -->
+    # SHOP-15 · Buyer name on the review page
+    
+    - status: In review
+    - assignee: Ben T.
+    - priority: Medium
+    - updated: 10-31-2026
+    - tracker: Missing from the tracker since 11-16-2026
+CHECK PASS: SHOP-15's synced file is kept and flagged Missing (criterion 5)
+CHECK PASS: SHOP-15's notes file is kept (criterion 5)
+CHECK PASS: the conflict on SHOP-13 is reported with both values (criterion 6)
+CHECK PASS: the note still says In progress: the conflict was not resolved silently (criterion 6)
+CHECK PASS: the synced file shows the tracker's Done: neither side was changed to match
+CHECK PASS: the sync changed no note: 8 of 8 notes files byte-identical
+
+===== 3. Sync with the tracker of 12-02-2026: SHOP-15 still missing (16 days), so its notes are archived (stretch goal)
+$ node --permission --allow-fs-read=<workspace> --allow-fs-read=participant/context/notes/tracker --allow-fs-read=participant/tools --allow-fs-write=<workspace>/synced --allow-fs-write=<workspace>/archive participant/tools/notes-sync.mjs --tracker participant/context/notes/tracker/4-12-02-2026.json --workspace <workspace> --today 12-02-2026
+notes-sync 1.4.0: tracker 4-12-02-2026.json, today 12-02-2026, 7 items in the tracker
+New (synced file written; empty notes area to be made by the create-only step): 0
+Changed: 0
+Unchanged: 7
+  - SHOP-11
+  - SHOP-12
+  - SHOP-13
+  - SHOP-14
+  - SHOP-16
+  - SHOP-17
+  - SHOP-18
+Returned to the tracker (Missing mark cleared, notes untouched): 0
+Newly missing from the tracker (flagged, file and notes kept): 0
+Still missing: 1
+  - SHOP-15 (since 11-16-2026, 16 days)
+Conflicts between a note and the tracker (reported; nothing changed): 1
+  - SHOP-13: notes/SHOP-13.md quotes `status: In progress`, the tracker now says `status: Done`
+Notes archived (missing 14+ days; originals kept): 1
+  - notes/SHOP-15.md -> archive/SHOP-15-notes-missing-since-11-16-2026.md
+Files written: synced/ 0, archive/ 1; every write went through the guard that allows only these two folders.
+exit code: 0
+----- archive/SHOP-15-notes-missing-since-11-16-2026.md
+    <!-- Copy made by the sync on 12-02-2026: SHOP-15 has been missing from the tracker since 11-16-2026. The original stays in notes/SHOP-15.md. -->
+    # Notes on SHOP-15 · Buyer name on the review page
+    
+    <!-- Your notes on this item. The sync never writes this file. To quote a tracker value so the sync warns you when it changes, write it as `status: In progress`. -->
+    
+    11-03-2026: Found while reviewing: a name with an apostrophe (O'Neil) shows as O&#39;Neil.
+    11-04-2026: Reproduced on the review page only; the order email shows the name correctly.
+    11-06-2026: Worth keeping even if the item is closed: the same escaping is used on the receipt page.
+CHECK PASS: the archive copy holds the note exactly, below a one-line header
+CHECK PASS: archiving kept the original note unchanged: 8 of 8 notes files byte-identical
+
+===== 4. Sync with the tracker of 12-07-2026: SHOP-15 is back, unchanged
+$ node --permission --allow-fs-read=<workspace> --allow-fs-read=participant/context/notes/tracker --allow-fs-read=participant/tools --allow-fs-write=<workspace>/synced --allow-fs-write=<workspace>/archive participant/tools/notes-sync.mjs --tracker participant/context/notes/tracker/5-12-07-2026.json --workspace <workspace> --today 12-07-2026
+notes-sync 1.4.0: tracker 5-12-07-2026.json, today 12-07-2026, 8 items in the tracker
+New (synced file written; empty notes area to be made by the create-only step): 0
+Changed: 0
+Unchanged: 7
+  - SHOP-11
+  - SHOP-12
+  - SHOP-13
+  - SHOP-14
+  - SHOP-16
+  - SHOP-17
+  - SHOP-18
+Returned to the tracker (Missing mark cleared, notes untouched): 1
+  - SHOP-15 (missing since 11-16-2026; unchanged)
+Newly missing from the tracker (flagged, file and notes kept): 0
+Still missing: 0
+Conflicts between a note and the tracker (reported; nothing changed): 1
+  - SHOP-13: notes/SHOP-13.md quotes `status: In progress`, the tracker now says `status: Done`
+Notes archived (missing 14+ days; originals kept): 0
+Files written: synced/ 1, archive/ 0; every write went through the guard that allows only these two folders.
+exit code: 0
+----- synced/SHOP-15.md
+    <!-- Written by the sync from the tracker. Don't edit: the next sync rewrites this file. Your notes go in notes/SHOP-15.md -->
+    # SHOP-15 · Buyer name on the review page
+    
+    - status: In review
+    - assignee: Ben T.
+    - priority: Medium
+    - updated: 10-31-2026
+    - tracker: present
+CHECK PASS: SHOP-15's Missing mark is cleared
+
+===== 5. Checksums of every notes file AFTER all three syncs
+a0cb7ead1b68b468  notes/SHOP-11.md
+2ee53fdafa37cabf  notes/SHOP-12.md
+430d709ecd2f2f6c  notes/SHOP-13.md
+a8d5cec7fd242522  notes/SHOP-14.md
+8b35fb9a289e9443  notes/SHOP-15.md
+e4dd0e97ea27f9ec  notes/SHOP-16.md
+d7d4e3a2d899ef53  notes/SHOP-17.md
+138a147de213c7a4  notes/SHOP-18.md
+CHECK PASS: notes after three syncs, a missing record, an archive and a return: 8 of 8 notes files byte-identical
+
+RESULT: ALL CHECKS PASS

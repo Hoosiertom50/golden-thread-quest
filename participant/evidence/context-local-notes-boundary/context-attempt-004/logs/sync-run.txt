@@ -1,0 +1,113 @@
+Sync run for context-local-notes-boundary, recorded 12-11-2026 12:33 PM with v22.23.3, from the repository root.
+Workspace: a fresh copy at participant/evidence/context-local-notes-boundary/context-attempt-004/workspace (synced/, notes/, archive/), so no real notes are at risk.
+Checksums are SHA-256, first 16 hex digits. Tracker exports: participant/context/notes/tracker/ (synthetic).
+
+===== 1. First sync (tracker of 11-02-2026, seven items), then the create-only step
+$ node --permission --allow-fs-read=<workspace> --allow-fs-read=participant/context/notes/tracker --allow-fs-read=participant/tools --allow-fs-write=<workspace>/synced --allow-fs-write=<workspace>/archive participant/tools/notes-sync.mjs --tracker participant/context/notes/tracker/1-11-02-2026.json --workspace <workspace> --today 11-02-2026
+notes-sync 1.4.0: tracker 1-11-02-2026.json, today 11-02-2026, 7 items in the tracker
+New (synced file written; empty notes area to be made by the create-only step): 7
+  - SHOP-11
+  - SHOP-12
+  - SHOP-13
+  - SHOP-14
+  - SHOP-15
+  - SHOP-16
+  - SHOP-17
+Changed: 0
+Unchanged: 0
+Returned to the tracker (Missing mark cleared, notes untouched): 0
+Newly missing from the tracker (flagged, file and notes kept): 0
+Still missing: 0
+Conflicts between a note and the tracker (reported; nothing changed): 0
+Notes archived (missing 14+ days; originals kept): 0
+Files written: synced/ 7, archive/ 0; every write went through the guard that allows only these two folders.
+exit code: 0
+CHECK PASS: the first sync created no notes file: notes/ is still empty (criterion 2)
+$ node --permission --allow-fs-read=<workspace> --allow-fs-read=participant/tools --allow-fs-write=<workspace>/notes participant/tools/notes-new.mjs --workspace <workspace>
+notes-new 1.4.0: created 7 empty notes file(s), left 0 existing file(s) alone
+  created: notes/SHOP-11.md
+  created: notes/SHOP-12.md
+  created: notes/SHOP-13.md
+  created: notes/SHOP-14.md
+  created: notes/SHOP-15.md
+  created: notes/SHOP-16.md
+  created: notes/SHOP-17.md
+exit code: 0
+
+===== 2. A person writes a week of notes on four items (their own edit, not the sync)
+$ cp participant/context/notes/person-notes/*.md <workspace>/notes/   (SHOP-12, SHOP-13, SHOP-15, SHOP-17)
+----- notes/SHOP-12.md
+    # Notes on SHOP-12 · Saved addresses at checkout
+    
+    <!-- Your notes on this item. The sync never writes this file. To quote a tracker value so the sync warns you when it changes, write it as `status: In progress`. -->
+    
+    11-03-2026: Asked Ben T. whether a buyer can save more than one address. Answer: up to five.
+    11-04-2026: Test idea: delete the default address and check checkout picks the next one, not a blank form.
+    11-05-2026: Edge case to raise in refinement: an address saved before the postcode rules changed.
+
+===== 3. Checksums of every notes file BEFORE the next sync
+a0cb7ead1b68b468  notes/SHOP-11.md
+2ee53fdafa37cabf  notes/SHOP-12.md
+430d709ecd2f2f6c  notes/SHOP-13.md
+a8d5cec7fd242522  notes/SHOP-14.md
+8b35fb9a289e9443  notes/SHOP-15.md
+e4dd0e97ea27f9ec  notes/SHOP-16.md
+d7d4e3a2d899ef53  notes/SHOP-17.md
+
+===== 4. Sync with the tracker of 11-09-2026: SHOP-12's priority changed, SHOP-18 is new
+$ node --permission --allow-fs-read=<workspace> --allow-fs-read=participant/context/notes/tracker --allow-fs-read=participant/tools --allow-fs-write=<workspace>/synced --allow-fs-write=<workspace>/archive participant/tools/notes-sync.mjs --tracker participant/context/notes/tracker/2-11-09-2026.json --workspace <workspace> --today 11-09-2026
+notes-sync 1.4.0: tracker 2-11-09-2026.json, today 11-09-2026, 8 items in the tracker
+New (synced file written; empty notes area to be made by the create-only step): 1
+  - SHOP-18
+Changed: 1
+  - SHOP-12 (priority: Medium -> High; updated: 10-30-2026 -> 11-06-2026)
+Unchanged: 6
+  - SHOP-11
+  - SHOP-13
+  - SHOP-14
+  - SHOP-15
+  - SHOP-16
+  - SHOP-17
+Returned to the tracker (Missing mark cleared, notes untouched): 0
+Newly missing from the tracker (flagged, file and notes kept): 0
+Still missing: 0
+Conflicts between a note and the tracker (reported; nothing changed): 0
+Notes archived (missing 14+ days; originals kept): 0
+Files written: synced/ 2, archive/ 0; every write went through the guard that allows only these two folders.
+exit code: 0
+
+The changed source field, in the synced file (diff of synced/SHOP-12.md before and after):
+    6,7c6,7
+    < - priority: Medium
+    < - updated: 10-30-2026
+    ---
+    > - priority: High
+    > - updated: 11-06-2026
+CHECK PASS: the source field changed in the synced file: priority Medium before, High after
+
+===== 5. Checksums AFTER the sync
+a0cb7ead1b68b468  notes/SHOP-11.md
+2ee53fdafa37cabf  notes/SHOP-12.md
+430d709ecd2f2f6c  notes/SHOP-13.md
+a8d5cec7fd242522  notes/SHOP-14.md
+8b35fb9a289e9443  notes/SHOP-15.md
+e4dd0e97ea27f9ec  notes/SHOP-16.md
+d7d4e3a2d899ef53  notes/SHOP-17.md
+CHECK PASS: the sync changed no note (criterion 3): 7 of 7 notes files byte-identical
+CHECK PASS: SHOP-18 has a synced file (new record)
+CHECK PASS: SHOP-18 has no notes file yet: the sync didn't create one (criterion 2)
+
+===== 6. The create-only step gives the new record its empty notes area (criterion 4)
+$ node --permission --allow-fs-read=<workspace> --allow-fs-read=participant/tools --allow-fs-write=<workspace>/notes participant/tools/notes-new.mjs --workspace <workspace>
+notes-new 1.4.0: created 1 empty notes file(s), left 7 existing file(s) alone
+  created: notes/SHOP-18.md
+exit code: 0
+----- notes/SHOP-18.md
+    # Notes on SHOP-18 · Delivery date estimate
+    
+    <!-- Your notes on this item. The sync never writes this file. To quote a tracker value so the sync warns you when it changes, write it as `status: In progress`. -->
+CHECK PASS: notes/SHOP-18.md is a file with its heading and guide line
+CHECK PASS: notes/SHOP-18.md holds only its heading and guide line (no note text)
+CHECK PASS: the create-only step changed no existing note: 7 of 7 notes files byte-identical
+
+RESULT: ALL CHECKS PASS

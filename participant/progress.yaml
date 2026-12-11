@@ -522,4 +522,13 @@ attempts:
   updated_at: '2026-12-11T16:46:36Z'
   evidence_path: participant/evidence/scrum-stakeholder-summary/scrum-attempt-006
   submission_id: submission-20261211164636-ec3faa
-updated_at: '2026-12-11T16:46:36Z'
+- attempt_id: context-attempt-004
+  quest_id: context-local-notes-boundary
+  quest_version: 1
+  content_hash: sha256:f5b77b00b793bbb32aadd7c698c6e6d66a010fe9d8f99a83bb8e27d3921400f0
+  state: submitted
+  started_at: '2026-12-11T16:54:47Z'
+  updated_at: '2026-12-11T17:48:09Z'
+  evidence_path: participant/evidence/context-local-notes-boundary/context-attempt-004
+  submission_id: submission-20261211174809-2aeb2c
+updated_at: '2026-12-11T17:48:09Z'

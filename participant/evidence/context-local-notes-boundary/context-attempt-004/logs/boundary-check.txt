@@ -1,0 +1,41 @@
+Boundary check for context-local-notes-boundary (stretch goal: fail if a sync step writes a note), recorded 12-11-2026 12:33 PM.
+It fails (exit 1) if a sync with a deliberate bug writes a note or doesn't stop.
+
+===== 1. A sync with a deliberate bug: it writes notes/SHOP-12.md directly, bypassing the code's own guard
+$ node --permission --allow-fs-read=<workspace> --allow-fs-read=participant/context/notes/tracker --allow-fs-read=participant/tools --allow-fs-write=<workspace>/synced --allow-fs-write=<workspace>/archive participant/tools/notes-sync.mjs --tracker participant/context/notes/tracker/5-12-07-2026.json --workspace <workspace> --today 12-07-2026 --simulate-bug SHOP-12
+notes-sync: STOPPED: access refused (ERR_ACCESS_DENIED): the permission lock allows writes only in synced/ and archive/. Nothing after this point ran.
+exit code: 3
+CHECK PASS: the lock (ERR_ACCESS_DENIED, not the code's own guard) refused the write and the sync stopped (exit code 3)
+CHECK PASS: no note changed: 8 of 8 notes files byte-identical
+
+===== 2. The create-only step run again: every notes file exists, so it creates nothing and changes nothing
+$ node --permission --allow-fs-read=<workspace> --allow-fs-read=participant/tools --allow-fs-write=<workspace>/notes participant/tools/notes-new.mjs --workspace <workspace>
+notes-new 1.4.0: created 0 empty notes file(s), left 8 existing file(s) alone
+exit code: 0
+CHECK PASS: the create-only step left every note alone: 8 of 8 notes files byte-identical
+
+===== 3. A workspace whose synced/ is a link to notes/ (the lock follows links, so this would let a write land in a note)
+    (a throwaway workspace: synced -> notes, with a copy of notes/SHOP-12.md)
+$ node --permission <same lock, for the throwaway workspace> participant/tools/notes-sync.mjs --tracker participant/context/notes/tracker/1-11-02-2026.json --workspace <throwaway> --today 11-02-2026
+notes-sync: input problem: synced/ must be a real folder in the workspace, not a link or a file: a link could send the sync's writes into notes/
+exit code: 2
+CHECK PASS: the sync refused a linked synced/ folder before writing anything (exit code 2)
+CHECK PASS: the throwaway note is byte-identical
+
+    The same for a link inside synced/: a temporary-file name pointing at a note (throwaway workspace)
+$ node --permission <same lock, for the throwaway workspace> participant/tools/notes-sync.mjs --tracker participant/context/notes/tracker/1-11-02-2026.json --workspace <throwaway> --today 11-02-2026
+notes-sync: input problem: synced/SHOP-12.md.tmp-planted is a link; the workspace may hold no links
+exit code: 2
+CHECK PASS: the sync refused a link inside synced/ before writing anything (exit code 2)
+CHECK PASS: the throwaway note is byte-identical
+
+===== 4. The same sync run without the lock (to show what the lock adds): the bug writes the note
+    (run on a throwaway copy of notes/SHOP-12.md, never the workspace)
+$ node participant/tools/notes-sync.mjs --tracker participant/context/notes/tracker/5-12-07-2026.json --workspace <throwaway copy> --today 12-07-2026 --simulate-bug SHOP-12   (no --permission)
+Files written: synced/ 0, archive/ 0; plus one deliberate write to notes/SHOP-12.md that bypassed the guard (--simulate-bug).
+exit code: 0
+The throwaway notes/SHOP-12.md now reads:
+    overwritten by a buggy sync
+CHECK PASS: unlocked, the buggy sync overwrote the throwaway note (so the lock is what stopped it above)
+
+RESULT: ALL CHECKS PASS

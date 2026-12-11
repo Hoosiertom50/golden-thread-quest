@@ -1,0 +1,13 @@
+schema_version: 1
+submission_id: submission-20261211174809-2aeb2c
+quest_id: context-local-notes-boundary
+quest_version: 1
+attempt_id: context-attempt-004
+content_hash: sha256:f5b77b00b793bbb32aadd7c698c6e6d66a010fe9d8f99a83bb8e27d3921400f0
+evidence_hash: sha256:757273241aef6e61dfd7a4105369a483e92412d3f02de81444cc59f260211f13
+submitted_at: '2026-12-11T17:48:09Z'
+submitted_by: thomascarter
+secret_scan_clean: true
+proof_files:
+- path: participant/context/notes/layout.md
+  digest: sha256:0e1789305503ff15fc7d074ad11c8576306266ae05dbfc1e524e377103ecb2dc
