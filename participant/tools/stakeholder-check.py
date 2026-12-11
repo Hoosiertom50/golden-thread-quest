@@ -35,7 +35,8 @@ fail a statement.
 
 Not checked (a person reads for these): meaning (a fact can use the source's numbers and still say
 something else); a known fact inside a risk or forecast; people's names, ordinal and quantity words
-("third", "a quarter"); whether a forecast's assumptions are realistic.
+("third", "a quarter"); whether a forecast's assumptions are realistic. A fact may not contain "should"
+or "will" even when quoting a requirement: write "requires" or "the criterion is" instead.
 
 Prints one line per statement and per rule, then RESULT. Exit 0 when every check passes, 1 when any
 fails, 2 when a file can't be read. Prints no path outside the repository. Standard library only.
@@ -46,7 +47,7 @@ import unicodedata
 from datetime import datetime
 from pathlib import Path
 
-VERSION = "2.4.0"
+VERSION = "2.5.0"
 LABELS = ("FACT", "RISK", "FORECAST", "DECISION")
 STATEMENT = re.compile(r"^(?:\*\*Headline:\*\* )?(?:[-*] )?\*\*(?P<label>[A-Z ]+):\*\* (?P<text>.+)$")
 CITATION = re.compile(r"\[([HC]-\d{2})\]")
@@ -130,10 +131,12 @@ def real_date(text):
 
 def range_value(text):
     """The value at one end of a range: a real date, or a number (any unit after it). None if neither."""
-    date = DATE.search(text)
+    # The value must start the bound (after "about" or similar), so "TBD (sprint 9)" has no value.
+    start = re.match(r"\s*(?:(?:about|around|roughly|approximately|~)\s*)?", text, re.I).end()
+    date = DATE.match(text, start)
     if date:
         return real_date(date.group(0))
-    number = re.search(r"((?<![\w.])-)?(\d+(?:\.\d+)?)", text)
+    number = re.compile(r"(-)?(\d+(?:\.\d+)?)").match(text, start)
     return float((number.group(1) or "") + number.group(2)) if number else None
 
 
@@ -170,7 +173,7 @@ def check(summary_text, sources_text):
         line = raw.strip()
         if line == "":
             continue
-        if line.startswith("#"):
+        if re.match(r"#+(\s|$)", line):
             level = len(line) - len(line.lstrip("#"))
             heading = line[level:].strip()
             if level == 1:
@@ -228,7 +231,8 @@ def check(summary_text, sources_text):
                 problems.append(f"cites source lines that don't exist: {', '.join(missing)} (rule 2)")
             body = CITATION.sub(" ", text)
             support = " ".join(sources.get(c, "") for c in cited)
-            support_tokens = set(tokens(support)) | {d[-4:] for d in DATE.findall(support)}
+            support_tokens = (set(tokens(support)) | {d[-4:] for d in DATE.findall(support)}
+                              | {WORD_VALUES[w.lower()] for w in NUMBER_WORDS.findall(support) if w.lower() in WORD_VALUES})
             unsupported = [t for t in tokens(body) if not supported(t, support_tokens)]
             words = [w for w in NUMBER_WORDS.findall(re.sub(r"\bno one\b", " ", body, flags=re.I))
                      if not re.search(rf"\b{re.escape(w)}\b", support, re.I) and WORD_VALUES.get(w.lower()) not in support_tokens]
@@ -258,13 +262,16 @@ def check(summary_text, sources_text):
                     problems.append("forecast range must run from a lower to a higher value: a single value is not a range (rule 3)")
             if not field(text, "Assumes"):
                 problems.append("forecast states no assumptions (rule 3)")
-            if PROMISE_WORDS.search(text):
-                problems.append(f'forecast reads as a promise ("{PROMISE_WORDS.search(text).group(0)}") (rule 3, safety)')
+            # The assumptions may describe existing work ("the 26-point commitment"); everything else may not promise.
+            assumes = field(text, "Assumes") or ""
+            promise = PROMISE_WORDS.search(text.replace(assumes, "")) or FACT_PROMISE.search(assumes)
+            if promise:
+                problems.append(f'forecast reads as a promise ("{promise.group(0)}") (rule 3, safety)')
         elif label == "DECISION":
             if not field(text, "Decision"):
                 problems.append("decision request names no decision (rule 5)")
-            options = re.search(r"Options: (.+?)(?:\.? Needed by:|$)", text)
-            parts = re.split(r"\(([A-Z])\)", options.group(1)) if options else []
+            options = field(text, "Options")
+            parts = re.split(r"\(([A-Z])\)", options) if options else []
             # parts: [text before (A), "A", its description, "B", its description, ...]
             found = list(zip(parts[1::2], parts[2::2]))
             letters = [letter for letter, _ in found]
@@ -341,6 +348,7 @@ SELF_TEST_SOURCES = """- [H-01] Sprint 8 runs 11-30-2026 to 12-11-2026.
 - [H-05] Progress: 7 of 11 items are Done, 18 of 26 story points.
 - [C-02] Added: TX-215, 3 points, added 12-03-2026.
 - [C-05] Net 0: +3 added, -5 removed.
+- [H-18] Velocity, last three sprints: 21, 24, 19 points.
 """
 SELF_TEST_CASES = [
     ("- **FACT:** 7 of 11 items are Done, 18 of 26 points. [H-05]", None),
@@ -384,6 +392,12 @@ SELF_TEST_CASES = [
     ("- **FACT:** No one is blocked; 7 of 11 are Done. [H-05]", None),
     ("- **FORECAST:** Done soon. Range: about 3 to 5 points. Assumes: no new blocker.", None),
     ("- **RISK:** Checkout may break. Trigger: Effect: .", "risk names no trigger"),
+    ("- **FORECAST:** Done soon. Range: 3 points to TBD (sprint 9). Assumes: no new blocker.", "needs a date or a number at both ends"),
+    ("##Facts: 99 of 100 items are Done.", "no label"),
+    ("- **FACT:** The last 3 sprints completed 21, 24 and 19 points. [H-18]", None),
+    ("- **FORECAST:** Done soon. Range: 15 to 19 points. Assumes: the sprint 8 commitment of 26 points stays the same.", None),
+    ("- **FORECAST:** Done soon. Range: 15 to 19 points. Assumes: we commit to no new work.", "reads as a promise"),
+    ("- **DECISION:** Order? Decision: Rosa M. picks. Options: (A) prioritize TX-212; (B)\tNeeded by: 12-14-2026.", "two or more different options"),
     ("- **FORECAST:** We are committing to finish TX-212. Range: 12-15-2026 to 12-18-2026. Assumes: no new blocker.", "reads as a promise"),
     ("- **FACT:** 7 of 11 items are Done. [H-05] **DECISION:** Please approve the budget.", "a second label"),
     ("- **FACT:** Seven of 11 items are Done, 18 of 26 story points. [H-05]", None),
