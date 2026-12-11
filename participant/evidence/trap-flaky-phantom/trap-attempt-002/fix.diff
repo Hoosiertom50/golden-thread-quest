@@ -1,0 +1,55 @@
+Fix for the Flaky Phantom (trap-flaky-phantom), made 12-11-2026.
+
+Application: demo-app-flaky/review.html, function fetchAndShowTotal. Paths below are relative to demo-app-flaky/,
+so it applies from inside that folder with: patch -p1 -i <this file>. tools/phantom-runs.ts --reverse-fix
+takes it out again (patch -R) to show the failure returns.
+
+The fix: the page numbers each request for a total, and when an answer (or a failure) arrives it drops
+it unless it belongs to the latest request, that is, the quantity chosen last. The same one-line check is
+in two places: before an answer is shown, and before a failed answer clears the total. Numbering the
+requests (not comparing quantities) also covers 1 -> 2 -> 1, where two requests ask for 1 ticket.
+
+Playwright configuration: no change. phantom.config.ts (retries: 0, Playwright's default time limits) and
+phantom.spec.ts are the same files in every series, before the fix and after it; each run log prints their
+SHA-256. Nothing was added to the app, the configuration or the test that retries, sleeps, waits longer
+or skips: the added code numbers the requests, and each check compares two numbers and returns.
+
+--- a/review.html
++++ b/review.html
+@@ -59,6 +59,9 @@
+       // How many totals are still on their way. While any is, the total is marked busy (aria-busy), so a
+       // screen reader, or a test, can tell a settled total from one that may still change.
+       let pending = 0;
++      // Which request is the latest: each choice's request is numbered, and only the latest one's answer
++      // (or failure) may change the page.
++      let latest = 0;
+       if (!event) {
+         problem.textContent = "That event isn't on sale. Go back to events to choose one.";
+         problem.hidden = false;
+@@ -88,6 +91,7 @@
+ 
+       // Asks the total service for the total of this many tickets and shows the answer.
+       async function fetchAndShowTotal(tickets) {
++        const request = ++latest;
+         const query = new URLSearchParams({ event: eventId, quantity: String(tickets) });
+         if (run !== "") query.set("run", run);
+         let answer;
+@@ -96,11 +100,18 @@
+           if (!response.ok) throw new Error("status " + response.status);
+           answer = await response.json();
+         } catch {
++          // A failed answer to an earlier choice is dropped too (see below): it mustn't blank the total
++          // for the latest choice.
++          if (request !== latest) return;
+           total.textContent = "";
+           problem.textContent = "Couldn't get the total. Reload the page to try again.";
+           problem.hidden = false;
+           return;
+         }
++        // Only the answer to the latest choice is shown. Answers can arrive in any order: one to an
++        // earlier choice that arrives late is dropped, so it can't replace the newer total. (Numbering the
++        // requests, not comparing quantities, also covers 1 -> 2 -> 1, where two requests ask for 1.)
++        if (request !== latest) return;
+         total.textContent = "$" + (answer.totalCents / 100).toFixed(2);
+         problem.hidden = true;
+       }
