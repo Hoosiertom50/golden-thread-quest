@@ -1,0 +1,27 @@
+schema_version: 1
+review_id: review-20261211193255-968b05
+quest_id: trap-flaky-phantom
+quest_version: 1
+attempt_id: trap-attempt-002
+evidence_hash: sha256:803a8a9ab5bd32f607d030376f15bb12bf000c4bbb19b92cdac896077718378a
+reviewer:
+  display_name: Claude (automated reviewer)
+reviewed_at: '2026-12-11T19:32:55Z'
+decision: approved
+findings: []
+proof_files:
+- path: participant/context/traps/phantom/diagnosis.md
+  digest: sha256:f2318f5ec45e19cc053fcd4a1b19fdd154f110420115d8ea402b047faf820bae
+- path: participant/tests/playwright/phantom.spec.ts
+  digest: sha256:6693367fda52c4f545973f31e48ceeffac96086fbf167604c9d5bf74d54a4330
+verification_statement: 'Automated review. Read PROOF.md, diagnosis.md, fix.diff,
+  phantom.spec.ts, all four logs and the kept failing-run files. Cross-checked the
+  logs: the F marks in failure-rate-run.txt count to 25 and match the 25 listed runs
+  and folders. The fix-reverted series has 22 F marks, matching its 22 folders. In
+  the 3-retry run, 29 first-try failures plus 5 failed retries make 34 failures in
+  134 attempts, as logged. Run-009''s server and browser files match the numbers quoted
+  in the diagnosis. Test and configuration SHA-256s are the same in every log, and
+  fix.diff only adds request numbering and two return checks. The evidence sits under
+  trap-attempt-002 rather than the attempt-001 paths the quest names; PROOF.md explains
+  why. No text in the evidence addresses the reviewer. Each of the 7 acceptance criteria
+  was matched to text quoted word for word from the evidence.'
