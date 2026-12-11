@@ -224,7 +224,7 @@ function main() {
 
   const list = (label, xs) => console.log(`${label}: ${xs.length}${xs.length ? "\n" + xs.map((x) => `  - ${x}`).join("\n") : ""}`);
   console.log(`notes-sync ${VERSION}: tracker ${path.basename(opt.tracker)}, today ${today}, ${tracker.size} items in the tracker`);
-  list("New (synced file written; notes area made by the create-only step)", report.new);
+  list("New (synced file written; empty notes area to be made by the create-only step)", report.new);
   list("Changed", report.changed);
   list("Unchanged", report.unchanged);
   list("Returned to the tracker (Missing mark cleared, notes untouched)", report.returned);

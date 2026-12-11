@@ -172,6 +172,7 @@ echo
 echo "    The same for a link inside synced/: a temporary-file name pointing at a note (throwaway workspace)"
 LW=$(cd "$(mktemp -d)" && pwd -P); mkdir -p "$LW/synced" "$LW/notes" "$LW/archive"; cp "$W/notes/SHOP-12.md" "$LW/notes/"
 ln -s ../notes/SHOP-12.md "$LW/synced/SHOP-12.md.tmp-planted"; LSUM=$(shasum -a 256 < "$LW/notes/SHOP-12.md")
+echo "\$ node --permission <same lock, for the throwaway workspace> participant/tools/notes-sync.mjs --tracker $T/1-11-02-2026.json --workspace <throwaway> --today 11-02-2026"
 node --permission --allow-fs-read="$LW" --allow-fs-read="$ROOT/$T" --allow-fs-read="$ROOT/participant/tools" \
   --allow-fs-write="$LW/synced" --allow-fs-write="$LW/archive" \
   participant/tools/notes-sync.mjs --tracker "$ROOT/$T/1-11-02-2026.json" --workspace "$LW" --today 11-02-2026 > "$LW.out" 2>&1; LCODE=$?

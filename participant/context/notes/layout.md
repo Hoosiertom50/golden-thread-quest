@@ -54,7 +54,7 @@ How this is enforced, not just promised:
    "create; fail if it exists", so they can't follow a link either. (The exact command is at the top of `participant/tools/notes-sync.mjs`.)
 2. **Every write in the sync's code goes through one guard** that refuses a path outside those two folders.
    The one exception is a test switch, `--simulate-bug`, that writes a note directly on purpose so the
-   boundary check (4) can prove the lock in (1) catches such a bug.
+   boundary check (point 4 below) can prove the lock (point 1) catches such a bug.
 3. **New notes files come from a separate create-only step** (`participant/tools/notes-new.mjs`), locked to
    `notes/` and opening each file with "create; fail if it exists", so it can't change an existing note.
 4. **A boundary check** runs a sync with a deliberate bug that tries to overwrite a note, and fails if the
@@ -73,5 +73,5 @@ How this is enforced, not just promised:
 
 The boundary holds only while people keep to it. It fails if someone types notes into a `synced/` file (the
 next sync overwrites them), runs the sync without its lock and with a bug that writes notes, deletes
-`notes/` by hand, or swaps a folder for a link while a sync is running (the folder check runs once, at
-the start). The sync refuses to run if any of the three folders, or anything in them, is a link. Keep a backup of `notes/` that is newer than your notes.
+`notes/` by hand, or swaps a folder for a link while a sync is running (the folder and link checks run
+once, at the start). Keep a backup of `notes/` that is newer than your notes.
